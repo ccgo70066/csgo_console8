@@ -221,7 +221,7 @@ php webman restart
 
 | 项 | 影响 | 建议 |
 |---|---|---|
-| `ext-mongodb` 缺失 | `error_log_out()` 写 Mongo 报 `Class "MongoDB\Driver\BulkWrite" not found`；`/admin/DebugLog` 页面不可用 | 生产 PHP 8.5 必须编译/安装 `mongodb` 扩展；本地静态版未带，无法验证 |
+| `ext-mongodb` 缺失 | ①启动即报 `Class "MongoDB\Driver\Command" not found`（`webman/think-orm` 的 `DbManager` 会对 `config/thinkorm.php` 里**所有**连接做心跳，`mongo` 连接每轮心跳抛一次，日志持续刷屏，但工作进程不受影响、HTTP 正常）；②`error_log_out()` 写 Mongo 报 `Class "MongoDB\Driver\BulkWrite" not found`；③`/admin/DebugLog` 页面不可用 | 生产 PHP 8.5 必须编译/安装 `mongodb` 扩展；本地静态版未带，无法验证。**不要通过删 `mongo` 连接配置来消音**，否则 `error_log_out` 会变成更难排查的 "connection not found" |
 | `app/queue/redis/` 下插件消费者（`app/queue/redis/PromotionRechargeReorder.php`） | `redis-queue` 2.1.1 的 `Consumer` 接口签名未变，已适配；但 `redis-queue/app.php` 的 `enable` 仍为 `true`，若生产不需要应关闭 | 按业务确认 |
 | 本地测试库缺表/缺视图 | §7 的 30 条 `Table doesn't exist` | 生产库为 `jk_` 前缀，需确认这些表/视图存在 |
 | `developer/stubs/plugin_init/*` 5 个模板 | 7.4 下也 `parse error`（含占位符的代码生成模板，非真实 PHP） | 无需处理 |

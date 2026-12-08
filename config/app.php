@@ -17,6 +17,9 @@ use support\Request;
 return [
 
     'debug'              => getenv('app_debug') ?: false,
+    // 弃用告警由 support/bootstrap.php 的 error handler 记录而不抛异常，见 deprecation_as_error。
+    'deprecation_as_error' => false,
+    'controller_suffix'  => '',
     'support_php_files'  => false,
     'controller_reuse'   => false,
     'default_timezone'   => getenv('default_timezone') ?: 'Asia/Shanghai',

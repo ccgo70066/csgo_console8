@@ -2,7 +2,6 @@
 
 namespace app\common\model\system;
 
-use support\Db;
 use think\Model;
 
 

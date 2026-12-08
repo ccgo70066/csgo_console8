@@ -2,7 +2,6 @@
 
 namespace app\common\model\luck;
 
-use support\Db;
 use think\Model;
 
 /**

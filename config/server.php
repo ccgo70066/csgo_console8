@@ -22,7 +22,9 @@ return [
     'user'             => '',
     'group'            => '',
     'reusePort'        => false,
-    'event_loop'       => '',
+    // rabbitmq 3.x 基于 workerman/coroutine，建连时要求处于 Fiber 上下文，
+    // 必须显式指定 Fiber 事件循环（需 revolt/event-loop）
+    'event_loop'       => Workerman\Events\Fiber::class,
     'stop_timeout'     => 2,
     'pid_file'         => runtime_path() . '/webman.pid',
     'status_file'      => runtime_path() . '/webman.status',

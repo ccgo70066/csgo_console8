@@ -14,22 +14,36 @@ class DingTalkRobotEvent
     /**
      * 发送钉钉机器人
      * @param array $args
+     * @param array $config
+     * @param string $name
+     * @param string $text
      * @return bool|string
      */
-    public static function dingTalkRobot(array $args)
+    public static function dingTalkRobot(array $args, array $config, string $name = '', string $text = '')
     {
-        $config =  config('plugin.tinywan.exception-handler.app.exception_handler.event_trigger.ding_talk');
+        $config =  $config['event_trigger']['dingtalk'];
         $accessToken = $config['accessToken'];
         $secret = $config['secret'];
         $title = $config['title'];
-        $message = ' --- ' . " \n";
-        $message .= ' - 请求时间：' . $args['timestamp'] . " \n";
+        $message  = ' - <font color="#dd00dd">监控来源： ' .$title. "</font> \n";
+        if (!empty($name)) {
+            $title = $name;
+            $message = ' - <font color="#dd0000">监控来源： ' .$title. "</font> \n";
+        }
+
+        if (!empty($text)) {
+            $message .= $text;
+        }
+
+        $message .= ' - 响应错误： ' .$args['message']. " \n";
+        $message .= ' - 详细错误：' . $args['error'] . " \n";
+        $message .= ' - 请求域名：' . $args['domain'] . " \n";
         $message .= ' - 请求路由：' . $args['request_url'] . " \n";
-        $message .= " - 请求IP：" . $args['client_ip'] . " \n";
-        $message .= ' - 请求参数：' . json_encode($args['request_param']) . " \n";
-        $message .= ' - 异常消息：' . $args['message'] . " \n";
+        $message .= ' - 请求IP：' . $args['client_ip'] . " \n";
+        $message .= ' - 请求时间：' . $args['timestamp'] . " \n";
+        $message .= ' - 请求参数：' . json_encode($args['request_param'], JSON_UNESCAPED_UNICODE) . " \n";
         $message .= ' - 异常文件：' . $args['file'] . " \n";
-        $message .= ' - 异常文件行数：' . $args['line'] . " \n";
+        $message .= ' - 文件行数：' . $args['line'] . " \n";
         $data = [
             'msgtype' => 'markdown',
             'markdown' => [
@@ -37,7 +51,7 @@ class DingTalkRobotEvent
                 'text' => $message
             ],
             'at' => [
-                'isAtAll' => true
+                'isAtAll' => false
             ]
         ];
         $orderPayUrl = 'https://oapi.dingtalk.com/robot/send?access_token=' . $accessToken;
@@ -57,7 +71,12 @@ class DingTalkRobotEvent
         $timestamp = (float)sprintf('%.0f', (floatval($s1) + floatval($s2)) * 1000);
         $data = $timestamp . "\n" . $secret;
         $signStr = base64_encode(hash_hmac('sha256', $data, $secret, true));
-        $signStr = utf8_encode(urlencode($signStr));
+        if(PHP_VERSION_ID < 82000){
+            $signStr = mb_convert_encoding($signStr, 'UTF-8', 'ISO-8859-1');
+        } else {
+            $signStr = utf8_encode(urlencode($signStr));
+        }
+        $signStr = mb_convert_encoding(urlencode($signStr), 'UTF-8', 'ISO-8859-1');
         return $url . "&timestamp=$timestamp&sign=$signStr";
     }
 
@@ -80,7 +99,6 @@ class DingTalkRobotEvent
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         $data = curl_exec($ch);
-        curl_close($ch);
         return $data;
     }
 }

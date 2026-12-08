@@ -335,7 +335,7 @@ class Upload
      * @param string|null $url
      * @return array|false
      */
-    public function download(string $url = null)
+    public function download(?string $url = null)
     {
         if (empty($url)) {
             $this->setError(__('download_url_required'));
@@ -392,7 +392,7 @@ class Upload
      * @param string|null $mimeType
      * @return false|void
      */
-    public function attachment($file, string $source, string $mimeType = null)
+    public function attachment($file, string $source, ?string $mimeType = null)
     {
         try{
             $file = new \Webman\Http\UploadFile($file, $source, $mimeType, 200);
@@ -466,7 +466,7 @@ class Upload
      * @param string|null $dir
      * @return void
      */
-    public function getFileSavePath(object $file, string $dir = null)
+    public function getFileSavePath(object $file, ?string $dir = null)
     {
         $this->filename = uniqid() . '.' . strtolower($file->getUploadExtension());
         $this->filepath = DS . $this->config['upload_path'] . DS . ($dir ?: $this->fileClass) . DS . date($this->config['upload_style']);

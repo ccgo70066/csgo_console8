@@ -2,7 +2,6 @@
 
 namespace app\common\model\goods;
 
-use support\Db;
 use think\Model;
 
 /**

@@ -160,7 +160,7 @@ class BaseController
      */
     protected function success(
         $msg = '',
-        string $url = null,
+        ?string $url = null,
         $data = '',
         int $count = 0,
         int $code = 200,

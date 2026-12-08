@@ -18,5 +18,7 @@ return [
         base_path() . '/app/business.php',
         base_path() . '/support/Request.php',
         base_path() . '/support/Response.php',
+        // think-cache 2.x 门面兼容（think\facade\Cache → support\think\Cache）
+        base_path() . '/support/think_cache_compat.php',
     ]
 ];

@@ -15,17 +15,17 @@
 return [
 
     'type'                  => 'redis',    // or redis or redis_cluster
-    'handler'               => Webman\Session\RedisSessionHandler::class,
+    'handler'               => Workerman\Protocols\Http\Session\RedisSessionHandler::class,
     'config'                => [
         'file'          => [
             'save_path' => runtime_path() . '/sessions',
         ],
         'redis'         => [
             'host'     => getenv('cache_hostname') ?: '127.0.0.1',
-            'port'     => getenv('CACHE_HOSTPROT') ?: 6379,
+            'port'     => (int)(getenv('cache_hostport') ?: 6379),
             'auth'     => getenv('cache_password') ?: '123456',
             'timeout'  => 2,
-            'database' => getenv('cache_select') ?? 0,
+            'database' => (int)(getenv('cache_select') ?? 0),
             'prefix'   => 'session:',
         ],
         'redis_cluster' => [

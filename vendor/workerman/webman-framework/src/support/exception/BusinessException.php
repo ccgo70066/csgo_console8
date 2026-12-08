@@ -14,13 +14,11 @@
 
 namespace support\exception;
 
-use Exception;
-
 /**
  * Class BusinessException
- * @package Support\Exception
+ * @package support\exception
  */
-class BusinessException extends Exception
+class BusinessException extends \Webman\Exception\BusinessException
 {
 
 }

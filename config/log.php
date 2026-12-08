@@ -12,21 +12,29 @@
  * @license   http://www.opensource.org/licenses/mit-license.php MIT License
  */
 
+$defaultHandlers = [
+    [
+        'class'       => Monolog\Handler\RotatingFileHandler::class,
+        'constructor' => [
+            runtime_path() . '/logs/webman.log',
+            7, //$maxFiles
+            Monolog\Level::Debug,
+        ],
+        'formatter'   => [
+            'class'       => Monolog\Formatter\LineFormatter::class,
+            'constructor' => [null, 'Y-m-d H:i:s', true],
+        ],
+    ],
+];
+
 return [
     'default' => [
-        'handlers' => [
-            [
-                'class'       => Monolog\Handler\RotatingFileHandler::class,
-                'constructor' => [
-                    runtime_path() . '/logs/webman.log',
-                    7, //$maxFiles
-                    Monolog\Logger::DEBUG,
-                ],
-                'formatter'   => [
-                    'class'       => Monolog\Formatter\LineFormatter::class,
-                    'constructor' => [null, 'Y-m-d H:i:s', true],
-                ],
-            ]
-        ],
+        'handlers' => $defaultHandlers,
+    ],
+    // webman/redis-queue 2.x 的 Client::connection() 固定调用
+    // Log::channel('plugin.webman.redis-queue.default')，而 2.x 的 support\Log::channel()
+    // 不再回退到 default 通道，缺键会抛 Undefined array key 把消费进程打死，这里显式声明。
+    'plugin.webman.redis-queue.default' => [
+        'handlers' => $defaultHandlers,
     ],
 ];

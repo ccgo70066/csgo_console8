@@ -2,7 +2,6 @@
 
 namespace app\common\model\box;
 
-use support\Db;
 use think\Model;
 
 

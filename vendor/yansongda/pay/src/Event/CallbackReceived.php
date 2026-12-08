@@ -4,31 +4,19 @@ declare(strict_types=1);
 
 namespace Yansongda\Pay\Event;
 
-use Yansongda\Pay\Rocket;
+use Psr\Http\Message\ServerRequestInterface;
+use Yansongda\Artful\Event\Event;
+use Yansongda\Artful\Rocket;
 
 class CallbackReceived extends Event
 {
-    /**
-     * @var string
-     */
-    public $provider;
+    public string $provider;
 
-    /**
-     * @var array|\Psr\Http\Message\ServerRequestInterface|null
-     */
-    public $contents;
+    public ?array $params = null;
 
-    /**
-     * @var array|null
-     */
-    public $params;
+    public array|ServerRequestInterface|null $contents;
 
-    /**
-     * Bootstrap.
-     *
-     * @param array|\Psr\Http\Message\ServerRequestInterface|null $contents
-     */
-    public function __construct(string $provider, $contents, ?array $params, ?Rocket $rocket)
+    public function __construct(string $provider, array|ServerRequestInterface|null $contents, ?array $params = null, ?Rocket $rocket = null)
     {
         $this->provider = $provider;
         $this->contents = $contents;

@@ -3,7 +3,6 @@
 namespace app\common\model\goods;
 
 use app\common\model\user\User;
-use support\Db;
 use think\Model;
 
 /**

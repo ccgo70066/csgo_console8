@@ -16,41 +16,58 @@ use Dotenv\Dotenv;
 use support\Log;
 use Webman\Bootstrap;
 use Webman\Config;
-use Webman\Route;
 use Webman\Middleware;
+use Webman\Route;
 use Webman\Util;
+use Workerman\Events\Select;
+use Workerman\Worker;
 
 $worker = $worker ?? null;
 
-if ($timezone = config('app.default_timezone')) {
-    date_default_timezone_set($timezone);
+if (empty(Worker::$eventLoopClass)) {
+    Worker::$eventLoopClass = Select::class;
 }
 
 set_error_handler(function ($level, $message, $file = '', $line = 0) {
-    if (error_reporting() & $level) {
-        throw new ErrorException($message, 0, $level, $file, $line);
+    if (!(error_reporting() & $level)) {
+        return false;
     }
+    // PHP 8.5 过渡期策略：弃用告警只落盘、不抛异常，避免 vendor 的 E_DEPRECATED 直接变成 500。
+    // 日志中 Deprecated 归零后，把 config/app.php 的 deprecation_as_error 置为 true 即恢复严格模式。
+    if ($level === E_DEPRECATED || $level === E_USER_DEPRECATED) {
+        static $reported = [];
+        $key = $message . '@' . $file . ':' . $line;
+        if (!isset($reported[$key]) && !config('app.deprecation_as_error', false)) {
+            $reported[$key] = true;
+            try {
+                Log::warning("[deprecated] $message in $file:$line");
+            } catch (\Throwable $e) {
+                // 日志组件自身异常时不递归抛出
+            }
+        }
+        return true;
+    }
+    throw new ErrorException($message, 0, $level, $file, $line);
 });
 
 if ($worker) {
-    register_shutdown_function(function ($start_time) {
-        if (time() - $start_time <= 1) {
+    register_shutdown_function(function ($startTime) {
+        if (time() - $startTime <= 0.1) {
             sleep(1);
         }
     }, time());
 }
 
-if (class_exists('Dotenv\Dotenv') && file_exists(base_path() . '/.env')) {
-    if (method_exists('Dotenv\Dotenv', 'createUnsafeImmutable')) {
-        Dotenv::createUnsafeImmutable(base_path())->load();
+if (class_exists('Dotenv\Dotenv') && file_exists(base_path(false) . '/.env')) {
+    if (method_exists('Dotenv\Dotenv', 'createUnsafeMutable')) {
+        Dotenv::createUnsafeMutable(base_path(false))->load();
     } else {
-        Dotenv::createMutable(base_path())->load();
+        Dotenv::createMutable(base_path(false))->load();
     }
 }
 
-Support\App::loadAllConfig(['route']);
-
-// 热重载(SIGUSR1)时主进程内存里仍是改动前的配置，需在重新加载配置后再应用一次时区
+Config::clear();
+support\App::loadAllConfig(['route']);
 if ($timezone = config('app.default_timezone')) {
     date_default_timezone_set($timezone);
 }
@@ -72,30 +89,30 @@ foreach (config('plugin', []) as $firm => $projects) {
     }
 }
 
-Middleware::load(config('middleware', []), '');
+Middleware::load(config('middleware', []));
 foreach (config('plugin', []) as $firm => $projects) {
     foreach ($projects as $name => $project) {
         if (!is_array($project) || $name === 'static') {
             continue;
         }
-        Middleware::load($project['middleware'] ?? [], '');
+        Middleware::load($project['middleware'] ?? []);
     }
     Middleware::load($projects['middleware'] ?? [], $firm);
-    if ($static_middlewares = config("plugin.$firm.static.middleware")) {
-        Middleware::load(['__static__' => $static_middlewares], $firm);
+    if ($staticMiddlewares = config("plugin.$firm.static.middleware")) {
+        Middleware::load(['__static__' => $staticMiddlewares], $firm);
     }
 }
-Middleware::load(['__static__' => config('static.middleware', [])], '');
+Middleware::load(['__static__' => config('static.middleware', [])]);
 
-foreach (config('bootstrap', []) as $class_name) {
-    if (!class_exists($class_name)) {
-        $log = "Warning: Class $class_name setting in config/bootstrap.php not found\r\n";
+foreach (config('bootstrap', []) as $className) {
+    if (!class_exists($className)) {
+        $log = "Warning: Class $className setting in config/bootstrap.php not found\r\n";
         echo $log;
         Log::error($log);
         continue;
     }
-    /** @var Bootstrap $class_name */
-    $class_name::start($worker);
+    /** @var Bootstrap $className */
+    $className::start($worker);
 }
 
 foreach (config('plugin', []) as $firm => $projects) {
@@ -103,26 +120,27 @@ foreach (config('plugin', []) as $firm => $projects) {
         if (!is_array($project)) {
             continue;
         }
-        foreach ($project['bootstrap'] ?? [] as $class_name) {
-            if (!class_exists($class_name)) {
-                $log = "Warning: Class $class_name setting in config/plugin/$firm/$name/bootstrap.php not found\r\n";
+        foreach ($project['bootstrap'] ?? [] as $className) {
+            if (!class_exists($className)) {
+                $log = "Warning: Class $className setting in config/plugin/$firm/$name/bootstrap.php not found\r\n";
                 echo $log;
                 Log::error($log);
                 continue;
             }
-            /** @var Bootstrap $class_name */
-            $class_name::start($worker);
+            /** @var Bootstrap $className */
+            $className::start($worker);
         }
     }
-    foreach ($projects['bootstrap'] ?? [] as $class_name) {
-        if (!class_exists($class_name)) {
-            $log = "Warning: Class $class_name setting in plugin/$firm/config/bootstrap.php not found\r\n";
+    foreach ($projects['bootstrap'] ?? [] as $className) {
+        /** @var string $className */
+        if (!class_exists($className)) {
+            $log = "Warning: Class $className setting in plugin/$firm/config/bootstrap.php not found\r\n";
             echo $log;
             Log::error($log);
             continue;
         }
-        /** @var Bootstrap $class_name */
-        $class_name::start($worker);
+        /** @var Bootstrap $className */
+        $className::start($worker);
     }
 }
 
@@ -135,4 +153,7 @@ foreach (Util::scanDir($directory) as $path) {
 }
 Route::load($paths);
 
+// webman 2.x 骨架不再调用 gateway_init()，但本项目 push 依赖 GatewayClient 的注册中心地址，
+// 该函数定义在 app/business.php（由 config/autoload.php 提前载入），必须在此补回调用。
 gateway_init();
+

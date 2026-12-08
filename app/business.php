@@ -284,20 +284,38 @@ function clear_cache($user_id)
  * @return bool
  */
 function mq_sync_publish(
-    \Workbunny\WebmanRabbitMQ\FastBuilder $builder,
+    $builder,
     string $body,
     $data = [],
     ?array $headers = null
 ): bool {
-    $message = $builder->getMessage();
-    if (($message->getExchangeType() !== \Workbunny\WebmanRabbitMQ\Constants::DELAYED and $headers['x-delay'] ?? 0) or
-        ($message->getExchangeType() === \Workbunny\WebmanRabbitMQ\Constants::DELAYED and !($headers['x-delay'] ?? 0))
+    // 兼容 webman-rabbitmq 1.x（csgo_console / csgo_pay）与 3.x（csgo_api）：
+    // 3.x 的 Builder 基于 BuilderConfig，提供 getBuilderConfig()；1.x 的 FastBuilder 提供 getMessage()。
+    // 两个分支的类名均在运行时解析，未安装的一方不会触发自动加载。
+    $isV3 = method_exists($builder, 'getBuilderConfig');
+
+    $exchangeType = $isV3
+        ? $builder->getBuilderConfig()->getExchangeType()
+        : $builder->getMessage()->getExchangeType();
+
+    if (($exchangeType !== \Workbunny\WebmanRabbitMQ\Constants::DELAYED and $headers['x-delay'] ?? 0) or
+        ($exchangeType === \Workbunny\WebmanRabbitMQ\Constants::DELAYED and !($headers['x-delay'] ?? 0))
     ) {
         throw new \Workbunny\WebmanRabbitMQ\Exceptions\WebmanRabbitMQException('Invalid publish. ');
     }
-    $message->setBody($body);
-    if ($headers !== null) {
-        $message->setHeaders(array_merge($message->getHeaders(), $headers));
+
+    if ($isV3) {
+        $config = $builder->getBuilderConfig();
+        $config->setBody($body);
+        if ($headers !== null) {
+            $config->setHeaders(array_merge($config->getHeaders(), $headers));
+        }
+    } else {
+        $message = $builder->getMessage();
+        $message->setBody($body);
+        if ($headers !== null) {
+            $message->setHeaders(array_merge($message->getHeaders(), $headers));
+        }
     }
 
     $user_id = $data['user_id'] ?? 'none';
@@ -322,8 +340,18 @@ function mq_sync_publish(
             break;
         }
         try {
-            $conn = new \Workbunny\WebmanRabbitMQ\SyncConnection();
-            $push_res = $conn->publish($message);
+            if ($isV3) {
+                // 3.x：从连接池借连接，由 Builder 自行声明交换机/队列并投递
+                $push_res = \Workbunny\WebmanRabbitMQ\ConnectionsManagement::action(
+                    function ($connection) use ($builder, $config) {
+                        return $builder->publish($connection, $config);
+                    },
+                    $builder->getConnectionName()
+                );
+            } else {
+                $conn = new \Workbunny\WebmanRabbitMQ\SyncConnection();
+                $push_res = $conn->publish($message);
+            }
             if (getenv('app_server') == 'test' || getenv('app_server') == 'dev') {
                 \support\Log::error(sprintf('%s, user_id:%s, 投递任务结果:%s', $action, $user_id, ($push_res ? '成功' : '失败')));
             }
@@ -338,7 +366,11 @@ function mq_sync_publish(
                 )
             );
         } finally {
-            isset($conn) && $conn instanceof \Workbunny\WebmanRabbitMQ\SyncConnection && $conn->close();
+            // 1.x 需要显式关闭同步连接；3.x 的连接由连接池回收
+            if (isset($conn) && $conn instanceof \Workbunny\WebmanRabbitMQ\SyncConnection) {
+                $conn->close();
+                unset($conn);
+            }
         }
         $i++;
     } while (!$push_res);

@@ -345,7 +345,7 @@ class Auth
      * @throws \think\db\exception\DbException
      * @throws \think\db\exception\ModelNotFoundException
      */
-    public function checkRuleOrCateNodes($rules = null, string $type = null, string $class = 'pri'): bool
+    public function checkRuleOrCateNodes($rules = null, ?string $type = null, string $class = 'pri'): bool
     {
         if (!$this->superAdmin() && !empty($rules)) {
             $type = !empty($type) ? $type : AUTH_RULES;

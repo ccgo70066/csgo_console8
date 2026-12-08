@@ -16,13 +16,13 @@ return [
     'default' => [
         'host'     => getenv('cache_hostname') ?: '127.0.0.1',
         'password' => getenv('cache_password') ?: '123456',
-        'port'     => getenv('cache_hostport') ?: 6379,
-        'database' => getenv('cache_select') ?: 1,
+        'port'     => (int)(getenv('cache_hostport') ?: 6379),
+        'database' => (int)(getenv('cache_select') ?: 1),
     ],
     'cache' => [
         'host'     => getenv('cache_hostname') ?: '127.0.0.1',
         'password' => getenv('cache_password') ?: '123456',
-        'port'     => getenv('cache_hostport') ?: 6379,
-        'database' => getenv('cache_select') ?: 1,
+        'port'     => (int)(getenv('cache_hostport') ?: 6379),
+        'database' => (int)(getenv('cache_select') ?: 1),
     ],
 ];

@@ -3,7 +3,6 @@
 namespace app\common\model\goods;
 
 use app\common\ConstDefined\GoodsConst;
-use support\Db;
 use think\Model;
 
 /**

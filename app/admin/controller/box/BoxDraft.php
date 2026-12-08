@@ -116,8 +116,8 @@ class BoxDraft extends AdminController
                     $percent[$item['goods_color']] = 0;
                 }
                 $percent[$item['goods_color']] += $item['percentage'];
-                $item['percentage']      = (double) $item['percentage'] > 0 ? round($item['percentage'], 4) : 0;
-                $item['rate']            = (double)$item['rate'];
+                $item['percentage']      = (float) $item['percentage'] > 0 ? round($item['percentage'], 4) : 0;
+                $item['rate']            = (float)$item['rate'];
                 $item['goods_image']     = cdnurl($item['goods_image']);
                 $item['price_change']    = 0;
                 if ($item['original_price'] <> $item['goods_price']) {
@@ -278,7 +278,7 @@ class BoxDraft extends AdminController
                     $percent[$item['goods_color']] = 0;
                 }
                 $percent[$item['goods_color']] += $item['percentage'];
-                $item['percentage']      = (double) $item['percentage'] > 0 ? round($item['percentage'], 2) : 0;
+                $item['percentage']      = (float) $item['percentage'] > 0 ? round($item['percentage'], 2) : 0;
                 $item['goods_image']     = cdnurl($item['goods_image']);
                 $item['price_change']    = 0;
                 if ($item['original_price'] <> $item['goods_price']) {

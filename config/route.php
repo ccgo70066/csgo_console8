@@ -34,7 +34,8 @@ Route::any('/', function () {
 Route::any('/captcha', [\app\admin\controller\Login::class, 'captcha']);
 
 
-Route::fallback(function ($request) {
+// webman 2.x 要求回调参数带类型声明，否则参数注入失败（404 会变成 400）
+Route::fallback(function (\Webman\Http\Request $request) {
     $pathInfo = parse_url(request()->url());
     if (!isset($pathInfo['path'])) {
         $parseApp = ['index'];

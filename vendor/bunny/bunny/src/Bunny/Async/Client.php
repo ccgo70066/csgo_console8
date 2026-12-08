@@ -64,7 +64,7 @@ class Client extends AbstractClient
      * @param LoopInterface $eventLoop
      * @param array $options see {@link AbstractClient} for available options
      */
-    public function __construct(LoopInterface $eventLoop = null, array $options = [])
+    public function __construct(?LoopInterface $eventLoop = null, array $options = [])
     {
         $options["async"] = true;
         parent::__construct($options);
@@ -297,7 +297,16 @@ class Client extends AbstractClient
      */
     public function onDataAvailable()
     {
-        $this->read();
+        try {
+            $this->read();
+        } catch (\Throwable $e) {
+            foreach ($this->awaitCallbacks as $k => $callback) {
+                if ($callback($e) === true) {
+                    unset($this->awaitCallbacks[$k]);
+                    break;
+                }
+            }
+        }
 
         while (($frame = $this->reader->consumeFrame($this->readBuffer)) !== null) {
             foreach ($this->awaitCallbacks as $k => $callback) {

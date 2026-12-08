@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is part of webman.
  *
@@ -14,19 +15,69 @@
 
 namespace Webman;
 
+use ArrayObject;
 use Closure;
+use Exception;
 use FastRoute\Dispatcher;
-use Monolog\Logger;
+use Illuminate\Database\Eloquent\Model;
+use Psr\Log\LoggerInterface;
+use ReflectionEnum;
+use support\exception\InputValueException;
+use support\exception\PageNotFoundException;
+use think\Model as ThinkModel;
+use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use Psr\Container\NotFoundExceptionInterface;
+use ReflectionClass;
+use ReflectionException;
+use ReflectionFunction;
+use ReflectionFunctionAbstract;
+use ReflectionMethod;
+use support\exception\MissingInputException;
+use support\exception\RecordNotFoundException;
+use support\exception\InputTypeException;
 use Throwable;
 use Webman\Exception\ExceptionHandler;
 use Webman\Exception\ExceptionHandlerInterface;
 use Webman\Http\Request;
 use Webman\Http\Response;
 use Webman\Route\Route as RouteObject;
+use support\annotation\route\Route as RouteAttribute;
 use Workerman\Connection\TcpConnection;
 use Workerman\Protocols\Http;
 use Workerman\Worker;
+use function array_merge;
+use function array_pop;
+use function array_reduce;
+use function array_splice;
+use function array_values;
+use function class_exists;
+use function clearstatcache;
+use function count;
+use function current;
+use function end;
+use function explode;
+use function get_class_methods;
+use function gettype;
+use function implode;
+use function is_a;
+use function is_array;
+use function is_dir;
+use function is_file;
+use function is_numeric;
+use function is_object;
+use function is_string;
+use function key;
+use function method_exists;
+use function ob_get_clean;
+use function ob_start;
+use function pathinfo;
+use function scandir;
+use function str_replace;
+use function strpos;
+use function strtolower;
+use function substr;
+use function trim;
 
 /**
  * Class App
@@ -36,109 +87,114 @@ class App
 {
 
     /**
-     * @var array
+     * @var callable[]
      */
-    protected static $_callbacks = [];
+    protected static $callbacks = [];
+
+    /**
+     * @var array<string, ReflectionFunctionAbstract>
+     */
+    protected static array $reflectorCache = [];
+
+    /**
+     * @var array<string, array<int, array<string, mixed>>>
+     */
+    protected static array $parameterMetadataCache = [];
 
     /**
      * @var Worker
      */
-    protected static $_worker = null;
+    protected static $worker = null;
 
     /**
-     * @var ContainerInterface
+     * @var ?LoggerInterface
      */
-    protected static $_container = null;
-
-    /**
-     * @var Logger
-     */
-    protected static $_logger = null;
+    protected static ?LoggerInterface $logger = null;
 
     /**
      * @var string
      */
-    protected static $_appPath = '';
+    protected static $appPath = '';
 
     /**
      * @var string
      */
-    protected static $_publicPath = '';
+    protected static $publicPath = '';
 
     /**
      * @var string
      */
-    protected static $_configPath = '';
-
-    /**
-     * @var TcpConnection
-     */
-    protected static $_connection = null;
-
-    /**
-     * @var Request
-     */
-    protected static $_request = null;
-
-    /**
-     * @var string
-     */
-    protected static $_requestClass = '';
+    protected static $requestClass = '';
 
     /**
      * App constructor.
-     *
-     * @param string $request_class
-     * @param Logger $logger
-     * @param string $app_path
-     * @param string $public_path
+     * @param string $requestClass
+     * @param LoggerInterface $logger
+     * @param string $appPath
+     * @param string $publicPath
      */
-    public function __construct(string $request_class, Logger $logger, string $app_path, string $public_path)
+    public function __construct(string $requestClass, LoggerInterface $logger, string $appPath, string $publicPath)
     {
-        static::$_requestClass = $request_class;
-        static::$_logger = $logger;
-        static::$_publicPath = $public_path;
-        static::$_appPath = $app_path;
+        static::$requestClass = $requestClass;
+        static::$logger = $logger;
+        static::$publicPath = $publicPath;
+        static::$appPath = $appPath;
     }
 
     /**
-     * @param TcpConnection $connection
-     * @param Request $request
+     * OnMessage.
+     * @param TcpConnection|mixed $connection
+     * @param Request|mixed $request
      * @return null
+     * @throws Throwable
      */
     public function onMessage($connection, $request)
     {
         try {
-            static::$_request = $request;
-            static::$_connection = $connection;
+            Context::reset(new ArrayObject([Request::class => $request]));
             $path = $request->path();
             $key = $request->method() . $path;
-            if (isset(static::$_callbacks[$key])) {
-                [$callback, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$_callbacks[$key];
-                return static::send($connection, $callback($request), $request);
+            if (isset(static::$callbacks[$key])) {
+                [$callback, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$callbacks[$key];
+                static::send($connection, $callback($request), $request);
+                return null;
             }
 
-            if (static::unsafeUri($connection, $path, $request) ||
+            $status = 200;
+            if (
+                static::unsafeUri($connection, $path, $request) ||
                 static::findFile($connection, $path, $key, $request) ||
-                static::findRoute($connection, $path, $key, $request)
+                static::findRoute($connection, $path, $key, $request, $status)
             ) {
                 return null;
             }
 
-            $controller_and_action = static::parseControllerAction($path);
-            if (!$controller_and_action || Route::hasDisableDefaultRoute()) {
-                $callback = static::getFallback();
+            $controllerAndAction = static::parseControllerAction($path);
+            $plugin = $controllerAndAction['plugin'] ?? static::getPluginByPath($path);
+            if (!$controllerAndAction || \Webman\Route::isDefaultRouteDisabled($plugin, $controllerAndAction['app'] ?: '*') ||
+                \Webman\Route::isDefaultRouteDisabled($controllerAndAction['controller']) ||
+                \Webman\Route::isDefaultRouteDisabled([$controllerAndAction['controller'], $controllerAndAction['action']])) {
+                $request->plugin = $plugin;
+                $callback = static::getFallback($plugin, $status);
                 $request->app = $request->controller = $request->action = '';
                 static::send($connection, $callback($request), $request);
                 return null;
             }
-            $plugin = $controller_and_action['plugin'];
-            $app = $controller_and_action['app'];
-            $controller = $controller_and_action['controller'];
-            $action = $controller_and_action['action'];
+            $app = $controllerAndAction['app'];
+            $controller = $controllerAndAction['controller'];
+            $action = $controllerAndAction['action'];
+
+            if ($methodNotAllowed = static::defaultRouteMethodNotAllowedResponse($controller, $action, $request->method())) {
+                $callback = $methodNotAllowed;
+                static::collectCallbacks($key, [$callback, $plugin, $app, $controller, $action, null]);
+                [$callback, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$callbacks[$key];
+                static::send($connection, $callback($request), $request);
+                return null;
+            }
+
             $callback = static::getCallback($plugin, $app, [$controller, $action]);
             static::collectCallbacks($key, [$callback, $plugin, $app, $controller, $action, null]);
-            [$callback, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$_callbacks[$key];
+            [$callback, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$callbacks[$key];
             static::send($connection, $callback($request), $request);
         } catch (Throwable $e) {
             static::send($connection, static::exceptionResponse($e, $request), $request);
@@ -147,153 +203,280 @@ class App
     }
 
     /**
+     * Method allowlist for default route (no explicit route path).
+     * If action method has Route attributes with empty path, they are treated as allowed methods.
+     * Returns a cached callback producing 405 response when current method is not allowed, otherwise null.
+     * @param string $controllerClass
+     * @param string $action
+     * @param string $httpMethod
+     * @return callable|null
+     */
+    protected static function defaultRouteMethodNotAllowedResponse(string $controllerClass, string $action, string $httpMethod): ?callable
+    {
+        $httpMethod = strtoupper($httpMethod);
+        static $allowedCache = [];
+        $cacheKey = $controllerClass . '::' . $action;
+
+        if (!isset($allowedCache[$cacheKey])) {
+            $allowed = [];
+            try {
+                if (method_exists($controllerClass, $action)) {
+                    $ref = new ReflectionMethod($controllerClass, $action);
+                    $attrs = $ref->getAttributes(RouteAttribute::class, \ReflectionAttribute::IS_INSTANCEOF);
+                    foreach ($attrs as $attr) {
+                        /** @var RouteAttribute $route */
+                        $route = $attr->newInstance();
+                        if ($route->path !== null) {
+                            continue;
+                        }
+                        foreach ($route->methods as $m) {
+                            $m = strtoupper((string)$m);
+                            $allowed[$m] = $m;
+                        }
+                    }
+                }
+            } catch (Throwable $e) {
+            }
+            $allowedCache[$cacheKey] = $allowed;
+            if (count($allowedCache) > 1024) {
+                unset($allowedCache[key($allowedCache)]);
+            }
+        } else {
+            $allowed = $allowedCache[$cacheKey];
+        }
+
+        if (!$allowed || isset($allowed[$httpMethod])) {
+            return null;
+        }
+
+        $allowHeader = implode(', ', array_values($allowed));
+        return static function () use ($allowHeader) {
+            return new Response(405, ['Allow' => $allowHeader], '405 Method Not Allowed');
+        };
+    }
+
+    /**
+     * OnWorkerStart.
      * @param $worker
      * @return void
      */
     public function onWorkerStart($worker)
     {
-        static::$_worker = $worker;
-        Http::requestClass(static::$_requestClass);
+        static::$worker = $worker;
+        Http::requestClass(static::$requestClass);
     }
 
     /**
+     * CollectCallbacks.
      * @param string $key
      * @param array $data
      * @return void
      */
     protected static function collectCallbacks(string $key, array $data)
     {
-        static::$_callbacks[$key] = $data;
-        if (\count(static::$_callbacks) >= 1024) {
-            unset(static::$_callbacks[\key(static::$_callbacks)]);
+        static::$callbacks[$key] = $data;
+        if (count(static::$callbacks) > 1024) {
+            unset(static::$callbacks[key(static::$callbacks)]);
         }
     }
 
     /**
+     * UnsafeUri.
      * @param TcpConnection $connection
      * @param string $path
      * @param $request
      * @return bool
      */
-    protected static function unsafeUri(TcpConnection $connection, string $path, $request)
+    protected static function unsafeUri(TcpConnection $connection, string $path, $request): bool
     {
-        if (\strpos($path, '..') !== false ||
-            \strpos($path, "\\") !== false ||
-            \strpos($path, "\0") !== false ||
-            \strpos($path, '//') !== false || !$path) {
-            $callback = static::getFallback();
-            $request->app = $request->controller = $request->action = '';
-            static::send($connection, $callback($request), $request);
+        if (!$path || $path[0] !== '/' || static::containsPathTraversal($path)) {
+            $callback = static::getFallback('', 400);
+            $request->plugin = $request->app = $request->controller = $request->action = '';
+            static::send($connection, $callback($request, 400), $request);
             return true;
         }
         return false;
     }
 
     /**
-     * @return Closure
+     * Check if a path contains directory traversal or dangerous sequences.
+     * @param string $path
+     * @return bool
      */
-    protected static function getFallback()
+    protected static function containsPathTraversal(string $path): bool
     {
-        // when route, controller and action not found, try to use Route::fallback
-        return Route::getFallback() ?: function () {
-            return new Response(404, [], \file_get_contents(static::$_publicPath . '/404.html'));
+        return strpos($path, '/../') !== false
+            || substr($path, -3) === '/..'
+            || strpos($path, "\\") !== false
+            || strpos($path, "\0") !== false;
+    }
+
+    /**
+     * GetFallback.
+     * @param string $plugin
+     * @param int $status
+     * @return Closure
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws ReflectionException
+     */
+    protected static function getFallback(string $plugin = '', int $status = 404): Closure
+    {
+        // When route, controller and action not found, try to use Route::fallback
+        return \Webman\Route::getFallback($plugin, $status) ?: function ($req = null) {
+            throw new PageNotFoundException();
         };
     }
 
     /**
+     * ExceptionResponse.
      * @param Throwable $e
      * @param $request
-     * @return string|Response
+     * @return Response
      */
-    protected static function exceptionResponse(Throwable $e, $request)
+    protected static function exceptionResponse(Throwable $e, $request): Response
     {
         try {
             $app = $request->app ?: '';
             $plugin = $request->plugin ?: '';
-            $exception_config = static::config($plugin, 'exception');
-            $default_exception = $exception_config[''] ?? ExceptionHandler::class;
-            $exception_handler_class = $exception_config[$app] ?? $default_exception;
+            $exceptionConfig = static::config($plugin, 'exception');
+            $appExceptionConfig = static::config("", 'exception');
+            if (!isset($exceptionConfig['']) && isset($appExceptionConfig['@'])) {
+                //如果插件没有配置自己的异常处理器并且配置了全局@异常处理器 则使用全局异常处理器
+                $defaultException = $appExceptionConfig['@'] ?? ExceptionHandler::class;
+            } else {
+                $defaultException = $exceptionConfig[''] ?? ExceptionHandler::class;
+            }
+            $exceptionHandlerClass = $exceptionConfig[$app] ?? $defaultException;
 
-            /** @var ExceptionHandlerInterface $exception_handler */
-            $exception_handler = static::container($plugin)->make($exception_handler_class, [
-                'logger' => static::$_logger,
+            /** @var ExceptionHandlerInterface $exceptionHandler */
+            $exceptionHandler = (static::container($plugin) ?? static::container(''))->make($exceptionHandlerClass, [
+                'logger' => static::$logger,
                 'debug' => static::config($plugin, 'app.debug')
             ]);
-            $exception_handler->report($e);
-            $response = $exception_handler->render($request, $e);
+            $exceptionHandler->report($e);
+            $response = $exceptionHandler->render($request, $e);
             $response->exception($e);
             return $response;
         } catch (Throwable $e) {
-            $response = new Response(500, [], static::config($plugin, 'app.debug') ? (string)$e : $e->getMessage());
+            $response = new Response(500, [], static::config($plugin ?? '', 'app.debug') ? (string)$e : $e->getMessage());
             $response->exception($e);
             return $response;
         }
     }
 
     /**
-     * @param $app
+     * GetCallback.
+     * @param string $plugin
+     * @param string $app
      * @param $call
-     * @param null $args
-     * @param bool $with_global_middleware
-     * @param RouteObject $route
+     * @param array $args
+     * @param bool $withGlobalMiddleware
+     * @param RouteObject|null $route
      * @return callable
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws ReflectionException
      */
-    protected static function getCallback(string $plugin, string $app, $call, array $args = null, bool $with_global_middleware = true, RouteObject $route = null)
+    public static function getCallback(string $plugin, string $app, $call, array $args = [], bool $withGlobalMiddleware = true, ?RouteObject $route = null)
     {
-        $args = $args === null ? null : \array_values($args);
-        $middlewares = [];
-        if ($route) {
-            $route_middlewares = \array_reverse($route->getMiddleware());
-            foreach ($route_middlewares as $class_name) {
-                $middlewares[] = [$class_name, 'process'];
-            }
-        }
-        $middlewares = \array_merge($middlewares, Middleware::getMiddleware($plugin, $app, $with_global_middleware));
+        $isController = is_array($call) && is_string($call[0]);
+        $middlewares = Middleware::getMiddleware($plugin, $app, $call, $route, $withGlobalMiddleware);
 
+        $container = static::container($plugin) ?? static::container('');
         foreach ($middlewares as $key => $item) {
-            $middlewares[$key][0] = static::container($plugin)->get($item[0]);
-        }
-        $controller_reuse = static::config($plugin, 'app.controller_reuse', true);
-        if (\is_array($call) && \is_string($call[0])) {
-            if (!$controller_reuse) {
-                $call = function ($request, ...$args) use ($call, $plugin) {
-                    $call[0] = static::container($plugin)->make($call[0]);
-                    return $call($request, ...$args);
-                };
-            } else {
-                $call[0] = static::container($plugin)->get($call[0]);
+            $middleware = $item[0];
+            if (is_string($middleware)) {
+                $middleware = $container->get($middleware);
+            } elseif ($middleware instanceof Closure) {
+                $middleware = call_user_func($middleware, $container);
             }
+            $middlewares[$key][0] = $middleware;
+        }
+
+        $needInject = static::isNeedInject($call, $args);
+        $anonymousArgs = array_values($args);
+        // Pre-compute return type for Response check optimization in middleware chain
+        $alwaysReturnsResponse = false;
+        if ($middlewares) {
+            try {
+                $returnType = static::getReflector($call)->getReturnType();
+                $alwaysReturnsResponse = $returnType instanceof \ReflectionNamedType
+                    && !$returnType->allowsNull()
+                    && is_a($returnType->getName(), Response::class, true);
+            } catch (Throwable $e) {
+            }
+        }
+        if ($isController) {
+            $controllerReuse = static::config($plugin, 'app.controller_reuse', true);
+            if (!$controllerReuse) {
+                if ($needInject) {
+                    // Pre-compute metadata at closure creation time
+                    $reflector = static::getReflector($call);
+                    $metadataList = static::getMethodParameterMetadata($reflector);
+                    $debug = static::config($plugin, 'app.debug');
+                    $call = function ($request) use ($call, $plugin, $args, $container, $metadataList, $debug) {
+                        $call[0] = $container->make($call[0]);
+                        $inputs = $args ? array_merge($request->all(), $args) : $request->all();
+                        $resolvedArgs = array_values(static::resolveMethodDependenciesFromMetadata($container, $request, $inputs, $metadataList, $debug));
+                        return $call(...$resolvedArgs);
+                    };
+                    $needInject = false;
+                } else {
+                    $call = function ($request, ...$anonymousArgs) use ($call, $plugin, $container) {
+                        $call[0] = $container->make($call[0]);
+                        return $call($request, ...$anonymousArgs);
+                    };
+                }
+            } else {
+                $call[0] = $container->get($call[0]);
+            }
+        }
+
+        if ($needInject) {
+            $call = static::resolveInject($container, $call, $args, static::config($plugin, 'app.debug'));
         }
 
         if ($middlewares) {
-            $callback = \array_reduce($middlewares, function ($carry, $pipe) {
-                return function ($request) use ($carry, $pipe) {
-                    return $pipe($request, $carry);
+            if ($alwaysReturnsResponse) {
+                $innermost = function ($request) use ($call, $anonymousArgs) {
+                    try {
+                        return $call($request, ...$anonymousArgs);
+                    } catch (Throwable $e) {
+                        return static::exceptionResponse($e, $request);
+                    }
                 };
-            }, function ($request) use ($call, $args) {
-                try {
-                    if ($args === null) {
-                        $response = $call($request);
-                    } else {
-                        $response = $call($request, ...$args);
+            } else {
+                $innermost = function ($request) use ($call, $anonymousArgs) {
+                    try {
+                        $response = $call($request, ...$anonymousArgs);
+                    } catch (Throwable $e) {
+                        return static::exceptionResponse($e, $request);
                     }
-                } catch (Throwable $e) {
-                    return static::exceptionResponse($e, $request);
-                }
-                if (!$response instanceof Response) {
-                    if (\is_array($response)) {
-                        $response = 'Array';
+                    if (!$response instanceof Response) {
+                        if (!is_string($response)) {
+                            $response = static::stringify($response);
+                        }
+                        $response = new Response(200, [], $response);
                     }
-                    $response = new Response(200, [], $response);
-                }
-                return $response;
-            });
+                    return $response;
+                };
+            }
+            $callback = array_reduce($middlewares, function ($carry, $pipe) {
+                return function ($request) use ($carry, $pipe) {
+                    try {
+                        return $pipe($request, $carry);
+                    } catch (Throwable $e) {
+                        return static::exceptionResponse($e, $request);
+                    }
+                };
+            }, $innermost);
         } else {
-            if ($args === null) {
+            if (!$anonymousArgs) {
                 $callback = $call;
             } else {
-                $callback = function ($request) use ($call, $args) {
-                    return $call($request, ...$args);
+                $callback = function ($request) use ($call, $anonymousArgs) {
+                    return $call($request, ...$anonymousArgs);
                 };
             }
         }
@@ -301,6 +484,387 @@ class App
     }
 
     /**
+     * ResolveInject.
+     * @param ContainerInterface $container
+     * @param array|Closure $call
+     * @param array $args
+     * @param bool $debug
+     * @return Closure
+     * @see Dependency injection through reflection information
+     */
+    protected static function resolveInject(ContainerInterface $container, $call, array $args, bool $debug): Closure
+    {
+        // Pre-compute metadata at closure creation time (once), not at execution time (every request)
+        $metadataList = static::getMethodParameterMetadata(static::getReflector($call));
+
+        return function (Request $request) use ($container, $call, $args, $metadataList, $debug) {
+            $inputs = $args ? array_merge($request->all(), $args) : $request->all();
+            $resolvedArgs = array_values(static::resolveMethodDependenciesFromMetadata(
+                $container, $request, $inputs, $metadataList, $debug
+            ));
+            return $call(...$resolvedArgs);
+        };
+    }
+
+    /**
+     * Check whether inject is required.
+     * @param $call
+     * @param array $args
+     * @return bool
+     * @throws ReflectionException
+     */
+    protected static function isNeedInject($call, array &$args): bool
+    {
+        if (is_array($call) && !method_exists($call[0], $call[1])) {
+            return false;
+        }
+        $reflector = static::getReflector($call);
+        $reflectionParameters = $reflector->getParameters();
+        if (!$reflectionParameters) {
+            return false;
+        }
+        $firstParameter = current($reflectionParameters);
+        unset($reflectionParameters[key($reflectionParameters)]);
+        $adaptersList = ['int', 'string', 'bool', 'array', 'object', 'float', 'mixed', 'resource'];
+        $keys = [];
+        $needInject = false;
+        foreach ($reflectionParameters as $parameter) {
+            $parameterName = $parameter->name;
+            $keys[] = $parameterName;
+            if ($parameter->hasType()) {
+                $type = $parameter->getType();
+                if (!$type instanceof \ReflectionNamedType) {
+                    throw new \RuntimeException(
+                        sprintf('Union/intersection types are not supported for controller parameter $%s. Use a single type instead.', $parameter->name)
+                    );
+                }
+                $typeName = $type->getName();
+                if (!in_array($typeName, $adaptersList)) {
+                    $needInject = true;
+                    continue;
+                }
+                if (!array_key_exists($parameterName, $args)) {
+                    $needInject = true;
+                    continue;
+                }
+                switch ($typeName) {
+                    case 'int':
+                    case 'float':
+                        if (!is_numeric($args[$parameterName])) {
+                            return true;
+                        }
+                        $args[$parameterName] = $typeName === 'int' ? (int)$args[$parameterName]: (float)$args[$parameterName];
+                        break;
+                    case 'bool':
+                        $args[$parameterName] = (bool)$args[$parameterName];
+                        break;
+                    case 'array':
+                    case 'object':
+                        if (!is_array($args[$parameterName])) {
+                            return true;
+                        }
+                        $args[$parameterName] = $typeName === 'array' ? $args[$parameterName] : (object)$args[$parameterName];
+                        break;
+                    case 'string':
+                    case 'mixed':
+                    case 'resource':
+                        break;
+                }
+            }
+        }
+        if (array_keys($args) !== $keys) {
+            return true;
+        }
+        if (!$firstParameter->hasType()) {
+            return $firstParameter->getName() !== 'request';
+        }
+        $firstType = $firstParameter->getType();
+        if (!$firstType instanceof \ReflectionNamedType) {
+            return true;
+        }
+        if (!is_a(static::$requestClass, $firstType->getName(), true)) {
+            return true;
+        }
+
+        return $needInject;
+    }
+
+    /**
+     * Get reflector.
+     * @param $call
+     * @return ReflectionFunction|ReflectionMethod
+     * @throws ReflectionException
+     */
+    protected static function getReflector($call)
+    {
+        $cacheKey = static::getReflectorCacheKey($call);
+        if ($cacheKey !== null && isset(static::$reflectorCache[$cacheKey])) {
+            return static::$reflectorCache[$cacheKey];
+        }
+
+        if ($call instanceof Closure || is_string($call)) {
+            $reflector = new ReflectionFunction($call);
+        } else {
+            $reflector = new ReflectionMethod($call[0], $call[1]);
+        }
+
+        if ($cacheKey !== null) {
+            static::$reflectorCache[$cacheKey] = $reflector;
+            if (count(static::$reflectorCache) > 1024) {
+                unset(static::$reflectorCache[key(static::$reflectorCache)]);
+            }
+        }
+
+        return $reflector;
+    }
+
+    /**
+     * Get reflector cache key.
+     * @param mixed $call
+     * @return string|null
+     */
+    protected static function getReflectorCacheKey($call): ?string
+    {
+        if (is_string($call)) {
+            return 'func:' . $call;
+        }
+        if (is_array($call) && isset($call[0], $call[1])) {
+            $class = is_object($call[0]) ? get_class($call[0]) : $call[0];
+            return 'method:' . $class . '::' . $call[1];
+        }
+        // Closures may be short-lived; avoid caching to prevent key reuse risks.
+        return null;
+    }
+
+    /**
+     * Return dependent parameters
+     * @param ContainerInterface $container
+     * @param Request $request
+     * @param array $inputs
+     * @param ReflectionFunctionAbstract $reflector
+     * @param bool $debug
+     * @return array
+     * @throws ReflectionException
+     */
+    protected static function resolveMethodDependencies(ContainerInterface $container, Request $request, array $inputs, ReflectionFunctionAbstract $reflector, bool $debug): array
+    {
+        $metadataList = static::getMethodParameterMetadata($reflector);
+        return static::resolveMethodDependenciesFromMetadata($container, $request, $inputs, $metadataList, $debug);
+    }
+
+    /**
+     * Return dependent parameters from pre-computed metadata.
+     * @param ContainerInterface $container
+     * @param Request $request
+     * @param array $inputs
+     * @param array $metadataList
+     * @param bool $debug
+     * @return array
+     * @throws ReflectionException
+     */
+    protected static function resolveMethodDependenciesFromMetadata(ContainerInterface $container, Request $request, array $inputs, array $metadataList, bool $debug): array
+    {
+        $parameters = [];
+        foreach ($metadataList as $metadata) {
+            $parameterName = $metadata['name'];
+            $typeName = $metadata['type'];
+
+            if (!empty($metadata['isRequest'])) {
+                $parameters[$parameterName] = $request;
+                continue;
+            }
+
+            if (!array_key_exists($parameterName, $inputs)) {
+                if (!$metadata['hasDefault']) {
+                    if (!$typeName || (!$metadata['isClass'] && !$metadata['isEnum']) || $metadata['isEnum']) {
+                        throw (new MissingInputException())->data([
+                            'parameter' => $parameterName,
+                        ])->debug($debug);
+                    }
+                } else {
+                    $parameters[$parameterName] = $metadata['default'];
+                    continue;
+                }
+            }
+
+            $parameterValue = $inputs[$parameterName] ?? null;
+
+            switch ($typeName) {
+                case 'int':
+                case 'float':
+                    if (!is_numeric($parameterValue)) {
+                        throw (new InputTypeException())->data([
+                            'parameter' => $parameterName,
+                            'exceptType' => $typeName,
+                            'actualType' => gettype($parameterValue),
+                        ])->debug($debug);
+                    }
+                    $parameters[$parameterName] = $typeName === 'float' ? (float)$parameterValue :  (int)$parameterValue;
+                    break;
+                case 'bool':
+                    $parameters[$parameterName] = (bool)$parameterValue;
+                    break;
+                case 'array':
+                case 'object':
+                    if (!is_array($parameterValue)) {
+                        throw (new InputTypeException())->data([
+                            'parameter' => $parameterName,
+                            'exceptType' => $typeName,
+                            'actualType' => gettype($parameterValue),
+                        ])->debug($debug);
+                    }
+                    $parameters[$parameterName] = $typeName === 'object' ? (object)$parameterValue : $parameterValue;
+                    break;
+                case 'string':
+                case 'mixed':
+                case 'resource':
+                case null:
+                    $parameters[$parameterName] = $parameterValue;
+                    break;
+                default:
+                    $subInputs = is_array($parameterValue) ? $parameterValue : [];
+                    if (!empty($metadata['isModel'])) {
+                        $parameters[$parameterName] = $container->make($typeName, [
+                            'attributes' => $subInputs
+                        ]);
+                        break;
+                    }
+                    if (!empty($metadata['isThinkModel'])) {
+                        $parameters[$parameterName] = $container->make($typeName, [
+                            'data' => $subInputs
+                        ]);
+                        break;
+                    }
+                    if (!empty($metadata['isEnum'])) {
+                        // Use pre-computed enum case mappings (avoids per-request ReflectionEnum)
+                        if (isset($metadata['enumCases'][$parameterValue])) {
+                            $parameters[$parameterName] = $metadata['enumCases'][$parameterValue];
+                            break;
+                        }
+                        if (!empty($metadata['enumIsBacked']) && isset($metadata['enumBackedValues'][$parameterValue])) {
+                            $parameters[$parameterName] = $metadata['enumBackedValues'][$parameterValue];
+                            break;
+                        }
+                        throw (new InputValueException())->data([
+                            'parameter' => $parameterName,
+                            'enum' => $typeName
+                        ])->debug($debug);
+                    }
+                    if (is_array($subInputs) && !empty($metadata['hasConstructor'])) {
+                        $constructorReflector = static::getReflector([$typeName, '__construct']);
+                        $parameters[$parameterName] = $container->make($typeName, static::resolveMethodDependencies($container, $request, $subInputs, $constructorReflector, $debug));
+                    } else {
+                        $parameters[$parameterName] = $container->make($typeName);
+                    }
+                    break;
+            }
+        }
+        return $parameters;
+    }
+
+    /**
+     * Get method parameter metadata from cache.
+     * @param ReflectionFunctionAbstract $reflector
+     * @return array<int, array<string, mixed>>
+     * @throws ReflectionException
+     */
+    protected static function getMethodParameterMetadata(ReflectionFunctionAbstract $reflector): array
+    {
+        $cacheKey = static::getParameterMetadataCacheKey($reflector);
+        if ($cacheKey !== null && isset(static::$parameterMetadataCache[$cacheKey])) {
+            return static::$parameterMetadataCache[$cacheKey];
+        }
+
+        $metadataList = [];
+        foreach ($reflector->getParameters() as $parameter) {
+            $type = $parameter->getType();
+            if ($type !== null && !$type instanceof \ReflectionNamedType) {
+                throw new \RuntimeException(
+                    sprintf('Union/intersection types are not supported for controller parameter $%s. Use a single type instead.', $parameter->name)
+                );
+            }
+            $typeName = $type?->getName();
+            $hasDefault = $parameter->isDefaultValueAvailable();
+            $isEnum = $typeName && enum_exists($typeName);
+            $isClass = $typeName && class_exists($typeName);
+            $isRequest = $typeName && is_a(static::$requestClass, $typeName, true);
+            $isModel = $typeName && is_a($typeName, Model::class, true);
+            $isThinkModel = $typeName && is_a($typeName, ThinkModel::class, true);
+            $metadata = [
+                'name' => $parameter->name,
+                'type' => $typeName,
+                'hasDefault' => $hasDefault,
+                'default' => $hasDefault ? $parameter->getDefaultValue() : null,
+                'isRequest' => $isRequest,
+                'isEnum' => $isEnum,
+                'isClass' => $isClass,
+                'isModel' => $isModel,
+                'isThinkModel' => $isThinkModel,
+            ];
+            // Pre-compute enum case mappings to avoid per-request ReflectionEnum
+            if ($isEnum) {
+                $enumReflection = new ReflectionEnum($typeName);
+                $enumCases = [];
+                $enumBackedValues = [];
+                $isBacked = $enumReflection->isBacked();
+                foreach ($enumReflection->getCases() as $case) {
+                    $caseValue = $case->getValue();
+                    $enumCases[$case->getName()] = $caseValue;
+                    if ($isBacked) {
+                        $enumBackedValues[$caseValue->value] = $caseValue;
+                    }
+                }
+                $metadata['enumCases'] = $enumCases;
+                $metadata['enumBackedValues'] = $enumBackedValues;
+                $metadata['enumIsBacked'] = $isBacked;
+            }
+            // Pre-compute class constructor info to avoid per-request ReflectionClass
+            if ($isClass && !$isRequest && !$isEnum && !$isModel && !$isThinkModel) {
+                $classRef = new ReflectionClass($typeName);
+                $constructor = $classRef->getConstructor();
+                $metadata['hasConstructor'] = $constructor !== null;
+                if ($constructor) {
+                    // Pre-cache constructor reflector for use by getReflector()
+                    $constructorKey = 'method:' . $typeName . '::__construct';
+                    if (!isset(static::$reflectorCache[$constructorKey])) {
+                        static::$reflectorCache[$constructorKey] = $constructor;
+                    }
+                }
+            }
+            $metadataList[] = $metadata;
+        }
+
+        if ($cacheKey !== null) {
+            static::$parameterMetadataCache[$cacheKey] = $metadataList;
+            if (count(static::$parameterMetadataCache) > 1024) {
+                unset(static::$parameterMetadataCache[key(static::$parameterMetadataCache)]);
+            }
+        }
+
+        return $metadataList;
+    }
+
+    /**
+     * Get parameter metadata cache key.
+     * @param ReflectionFunctionAbstract $reflector
+     * @return string|null
+     */
+    protected static function getParameterMetadataCacheKey(ReflectionFunctionAbstract $reflector): ?string
+    {
+        if ($reflector instanceof ReflectionMethod) {
+            return 'method:' . $reflector->getDeclaringClass()->getName() . '::' . $reflector->getName();
+        }
+        if ($reflector instanceof ReflectionFunction && $reflector->isClosure()) {
+            return null;
+        }
+        if ($reflector instanceof ReflectionFunction) {
+            return 'func:' . $reflector->getName();
+        }
+        return null;
+    }
+
+    /**
+     * Container.
      * @param string $plugin
      * @return ContainerInterface
      */
@@ -310,71 +874,79 @@ class App
     }
 
     /**
-     * @return Request
+     * Get request.
+     * @return Request|\support\Request
      */
     public static function request()
     {
-        return static::$_request;
+        return Context::get(Request::class);
     }
 
     /**
-     * @return TcpConnection
-     */
-    public static function connection()
-    {
-        return static::$_connection;
-    }
-
-    /**
+     * Get worker.
      * @return Worker
      */
-    public static function worker()
+    public static function worker(): ?Worker
     {
-        return static::$_worker;
+        return static::$worker;
     }
 
     /**
+     * Find Route.
      * @param TcpConnection $connection
      * @param string $path
      * @param string $key
-     * @param Request $request
+     * @param $request
+     * @param $status
      * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws ReflectionException|Throwable
      */
-    protected static function findRoute(TcpConnection $connection, string $path, string $key, $request)
+    protected static function findRoute(TcpConnection $connection, string $path, string $key, $request, &$status): bool
     {
-        $ret = Route::dispatch($request->method(), $path);
-        if ($ret[0] === Dispatcher::FOUND) {
-            $ret[0] = 'route';
-            $callback = $ret[1]['callback'];
-            $route = clone $ret[1]['route'];
-            $plugin = $app = $controller = $action = '';
-            $args = !empty($ret[2]) ? $ret[2] : null;
+        $routeInfo = \Webman\Route::dispatch($request->method(), $path);
+        if ($routeInfo[0] === Dispatcher::FOUND) {
+            $status = 200;
+            $routeInfo[0] = 'route';
+            $callback = $routeInfo[1]['callback'];
+            $route = clone $routeInfo[1]['route'];
+            $app = $controller = $action = '';
+            $args = !empty($routeInfo[2]) ? $routeInfo[2] : [];
             if ($args) {
                 $route->setParams($args);
             }
-            if (\is_array($callback)) {
+            $args = array_merge($route->param(), $args);
+            if (is_array($callback)) {
                 $controller = $callback[0];
                 $plugin = static::getPluginByClass($controller);
                 $app = static::getAppByController($controller);
                 $action = static::getRealMethod($controller, $callback[1]) ?? '';
+            } else {
+                $plugin = static::getPluginByPath($path);
             }
             $callback = static::getCallback($plugin, $app, $callback, $args, true, $route);
             static::collectCallbacks($key, [$callback, $plugin, $app, $controller ?: '', $action, $route]);
-            [$callback, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$_callbacks[$key];
+            [$callback, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$callbacks[$key];
             static::send($connection, $callback($request), $request);
             return true;
         }
+        $status = $routeInfo[0] === Dispatcher::METHOD_NOT_ALLOWED ? 405 : 404;
         return false;
     }
 
     /**
+     * Find File.
      * @param TcpConnection $connection
      * @param string $path
      * @param string $key
-     * @param Request $request
+     * @param $request
      * @return bool
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws ReflectionException
      */
-    protected static function findFile(TcpConnection $connection, string $path, string $key, $request)
+    protected static function findFile(TcpConnection $connection, string $path, string $key, $request): bool
     {
         if (preg_match('/%[0-9a-f]{2}/i', $path)) {
             $path = urldecode($path);
@@ -383,28 +955,28 @@ class App
             }
         }
 
-        $path_explodes = \explode('/', trim($path, '/'));
+        $pathExplodes = explode('/', trim($path, '/'));
         $plugin = '';
-        if (isset($path_explodes[1]) && $path_explodes[0] === 'app') {
-            $public_dir = BASE_PATH . "/plugin/{$path_explodes[1]}/public";
-            $plugin = $path_explodes[1];
-            $path = \substr($path, strlen("/app/{$path_explodes[1]}/"));
+        if (isset($pathExplodes[1]) && $pathExplodes[0] === 'app') {
+            $plugin = $pathExplodes[1];
+            $publicDir = static::config($plugin, 'app.public_path') ?: BASE_PATH . "/plugin/$pathExplodes[1]/public";
+            $path = substr($path, strlen("/app/$pathExplodes[1]/"));
         } else {
-            $public_dir = static::$_publicPath;
+            $publicDir = static::$publicPath;
         }
-        $file = "$public_dir/$path";
-        if (!\is_file($file)) {
+        $file = "$publicDir/$path";
+        if (!is_file($file)) {
             return false;
         }
 
-        if (\pathinfo($file, PATHINFO_EXTENSION) === 'php') {
+        if (pathinfo($file, PATHINFO_EXTENSION) === 'php') {
             if (!static::config($plugin, 'app.support_php_files', false)) {
                 return false;
             }
             static::collectCallbacks($key, [function () use ($file) {
                 return static::execPhpFile($file);
-            }, '', '', '', '', null]);
-            [, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$_callbacks[$key];
+            }, $plugin, '', '', '', null]);
+            [, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$callbacks[$key];
             static::send($connection, static::execPhpFile($file), $request);
             return true;
         }
@@ -413,32 +985,98 @@ class App
             return false;
         }
 
-        static::collectCallbacks($key, [static::getCallback($plugin, '__static__', function ($request) use ($file) {
-            \clearstatcache(true, $file);
-            if (!\is_file($file)) {
-                $callback = static::getFallback();
+        static::collectCallbacks($key, [static::getCallback($plugin, '__static__', function ($request) use ($file, $plugin) {
+            clearstatcache(true, $file);
+            if (!is_file($file)) {
+                $callback = static::getFallback($plugin);
                 return $callback($request);
             }
+            $fileSize = (int) filesize($file);
+            $range = static::parseRangeHeader($request->header('range'), $fileSize);
+            if ($range === false) {
+                return (new Response(416, [
+                    'Content-Range' => "bytes */$fileSize",
+                    'Accept-Ranges' => 'bytes',
+                ]));
+            }
+            if ($range !== null) {
+                [$offset, $length] = $range;
+                return (new Response())->withFile($file, $offset, $length);
+            }
             return (new Response())->file($file);
-        }, null, false), '', '', '', '', null]);
-        [$callback, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$_callbacks[$key];
+        }, [], false), '', '', '', '', null]);
+        [$callback, $request->plugin, $request->app, $request->controller, $request->action, $request->route] = static::$callbacks[$key];
         static::send($connection, $callback($request), $request);
         return true;
     }
 
     /**
-     * @param TcpConnection $connection
-     * @param Response $response
-     * @param Request $request
+     * Parse a single HTTP byte range.
+     *
+     * @param string|null $rangeHeader
+     * @param int $fileSize
+     * @return array{0:int,1:int}|false|null
+     */
+    protected static function parseRangeHeader(?string $rangeHeader, int $fileSize): array|false|null
+    {
+        if ($rangeHeader === null || $rangeHeader === '' || $fileSize <= 0) {
+            return null;
+        }
+        if (!preg_match('/^bytes=(\d*)-(\d*)$/', trim($rangeHeader), $matches)) {
+            return null;
+        }
+
+        $start = $matches[1];
+        $end = $matches[2];
+        if ($start === '' && $end === '') {
+            return false;
+        }
+
+        if ($start === '') {
+            $suffixLength = (int) $end;
+            if ($suffixLength <= 0) {
+                return false;
+            }
+            $offset = max(0, $fileSize - $suffixLength);
+            return [$offset, $fileSize - $offset];
+        }
+
+        $offset = (int) $start;
+        if ($offset >= $fileSize) {
+            return false;
+        }
+
+        $offsetEnd = $end === '' ? $fileSize - 1 : min((int) $end, $fileSize - 1);
+        if ($offsetEnd < $offset) {
+            return false;
+        }
+
+        return [$offset, $offsetEnd - $offset + 1];
+    }
+
+    /**
+     * Send.
+     * @param TcpConnection|mixed $connection
+     * @param mixed|Response $response
+     * @param Request|mixed $request
      * @return void
      */
-    protected static function send(TcpConnection $connection, $response, $request)
+    protected static function send($connection, $response, $request)
     {
-        $keep_alive = $request->header('connection');
-        static::$_request = static::$_connection = null;
-        if (($keep_alive === null && $request->protocolVersion() === '1.1')
-            || $keep_alive === 'keep-alive' || $keep_alive === 'Keep-Alive'
-        ) {
+        Context::destroy();
+        // Remove the reference of request to session.
+        unset($request->context['session']);
+        $keepAlive = $request->header('connection');
+        if ($keepAlive === null) {
+            if ($request->protocolVersion() === '1.1') {
+                $connection->send($response);
+                return;
+            }
+        } elseif (\strcasecmp($keepAlive, 'keep-alive') === 0) {
+            $connection->send($response);
+            return;
+        }
+        if ($response instanceof Response && $response->getHeader('Transfer-Encoding') === 'chunked') {
             $connection->send($response);
             return;
         }
@@ -446,113 +1084,145 @@ class App
     }
 
     /**
+     * ParseControllerAction.
      * @param string $path
      * @return array|false
-     * @throws \Psr\Container\ContainerExceptionInterface
-     * @throws \Psr\Container\NotFoundExceptionInterface
-     * @throws \ReflectionException
+     * @throws ReflectionException
      */
     protected static function parseControllerAction(string $path)
     {
-        $path_explode = \explode('/', trim($path, '/'));
-        $is_plugin = isset($path_explode[1]) && $path_explode[0] === 'app';
-        $config_prefix = $is_plugin ? "plugin.{$path_explode[1]}." : '';
-        $path_prefix = $is_plugin ? "/app/{$path_explode[1]}" : '';
-        $class_prefix = $is_plugin ? "plugin\\{$path_explode[1]}" : '';
-        $suffix = Config::get("{$config_prefix}app.controller_suffix", '');
-        $relative_path = \trim(substr($path, strlen($path_prefix)), '/');
-        $path_explode = $relative_path ? \explode('/', $relative_path) : [];
+        $path = str_replace(['-', '//'], ['', '/'], $path);
+        if (static::containsPathTraversal($path)) {
+            return false;
+        }
+        static $cache = [];
+        if (isset($cache[$path])) {
+            return $cache[$path];
+        }
+        $pathExplode = explode('/', trim($path, '/'));
+        $isPlugin = isset($pathExplode[1]) && $pathExplode[0] === 'app';
+        $configPrefix = $isPlugin ? "plugin.$pathExplode[1]." : '';
+        $pathPrefix = $isPlugin ? "/app/$pathExplode[1]" : '';
+        $classPrefix = $isPlugin ? "plugin\\$pathExplode[1]" : '';
+        $suffix = Config::get("{$configPrefix}app.controller_suffix", '');
+        $relativePath = trim(substr($path, strlen($pathPrefix)), '/');
+        $pathExplode = $relativePath ? explode('/', $relativePath) : [];
 
         $action = 'index';
-        if ($controller_action = static::guessControllerAction($path_explode, $action, $suffix, $class_prefix)) {
-            return $controller_action;
+        if (!$controllerAction = static::guessControllerAction($pathExplode, $action, $suffix, $classPrefix)) {
+            if (count($pathExplode) <= 1) {
+                return false;
+            }
+            $action = end($pathExplode);
+            unset($pathExplode[count($pathExplode) - 1]);
+            $controllerAction = static::guessControllerAction($pathExplode, $action, $suffix, $classPrefix);
         }
-        $action = \end($path_explode);
-        unset($path_explode[count($path_explode) - 1]);
-        return static::guessControllerAction($path_explode, $action, $suffix, $class_prefix);
+        if ($controllerAction && !isset($path[256])) {
+            $cache[$path] = $controllerAction;
+            if (count($cache) > 1024) {
+                unset($cache[key($cache)]);
+            }
+        }
+        return $controllerAction;
     }
 
     /**
-     * @param $path_explode
+     * GuessControllerAction.
+     * @param $pathExplode
      * @param $action
      * @param $suffix
+     * @param $classPrefix
      * @return array|false
-     * @throws \ReflectionException
+     * @throws ReflectionException
      */
-    protected static function guessControllerAction($path_explode, $action, $suffix, $class_prefix)
+    protected static function guessControllerAction($pathExplode, $action, $suffix, $classPrefix)
     {
-        $map[] = "$class_prefix\\app\\controller\\" . \implode('\\', $path_explode);
-        foreach ($path_explode as $index => $section) {
-            $tmp = $path_explode;
-            \array_splice($tmp, $index, 1, [$section, 'controller']);
-            $map[] = "$class_prefix\\" . \implode('\\', \array_merge(['app'], $tmp));
+        $map[] = trim("$classPrefix\\app\\controller\\" . implode('\\', $pathExplode), '\\');
+        foreach ($pathExplode as $index => $section) {
+            $tmp = $pathExplode;
+            array_splice($tmp, $index, 1, [$section, 'controller']);
+            $map[] = trim("$classPrefix\\" . implode('\\', array_merge(['app'], $tmp)), '\\');
         }
-        $last_index = \count($map) - 1;
-        $map[$last_index] = \trim($map[$last_index], '\\') . '\\index';
-        foreach ($map as $controller_class) {
-            $controller_class .= $suffix;
-            if ($controller_action = static::getControllerAction($controller_class, $action)) {
-                return $controller_action;
+        foreach ($map as $item) {
+            $map[] = $item . '\\index';
+        }
+        foreach ($map as $controllerClass) {
+            // Remove xx\xx\controller
+            if (substr($controllerClass, -11) === '\\controller') {
+                continue;
+            }
+            $controllerClass .= $suffix;
+            if ($controllerAction = static::getControllerAction($controllerClass, $action)) {
+                return $controllerAction;
             }
         }
         return false;
     }
 
     /**
-     * @param string $controller_class
+     * GetControllerAction.
+     * @param string $controllerClass
      * @param string $action
      * @return array|false
-     * @throws \ReflectionException
+     * @throws ReflectionException
      */
-    protected static function getControllerAction(string $controller_class, string $action)
+    protected static function getControllerAction(string $controllerClass, string $action)
     {
-        if (static::loadController($controller_class) && ($controller_class = (new \ReflectionClass($controller_class))->name) && \method_exists($controller_class, $action)) {
+        // Disable calling magic methods
+        if (strpos($action, '__') === 0) {
+            return false;
+        }
+        if (($controllerClass = static::getController($controllerClass)) && ($action = static::getAction($controllerClass, $action))) {
             return [
-                'plugin' => static::getPluginByClass($controller_class),
-                'app' => static::getAppByController($controller_class),
-                'controller' => $controller_class,
-                'action' => static::getRealMethod($controller_class, $action)
+                'plugin' => static::getPluginByClass($controllerClass),
+                'app' => static::getAppByController($controllerClass),
+                'controller' => $controllerClass,
+                'action' => $action
             ];
         }
         return false;
     }
 
     /**
-     * @param string $controller_class
-     * @return bool
+     * GetController.
+     * @param string $controllerClass
+     * @return string|false
+     * @throws ReflectionException
      */
-    protected static function loadController(string $controller_class)
+    protected static function getController(string $controllerClass)
     {
-        if (\class_exists($controller_class)) {
-            return true;
+        if (class_exists($controllerClass)) {
+            return (new ReflectionClass($controllerClass))->name;
         }
-        $explodes = \explode('\\', strtolower(ltrim($controller_class, '\\')));
-        $base_path = $explodes[0] === 'plugin' ? BASE_PATH . '/plugin' : static::$_appPath;
+        $explodes = explode('\\', strtolower(ltrim($controllerClass, '\\')));
+        $basePath = $explodes[0] === 'plugin' ? BASE_PATH . '/plugin' : static::$appPath;
         unset($explodes[0]);
-        $file_name = \array_pop($explodes) . '.php';
-        $finded = true;
-        foreach ($explodes as $path_section) {
-            if (!$finded) {
+        $fileName = array_pop($explodes) . '.php';
+        $found = true;
+        foreach ($explodes as $pathSection) {
+            if (!$found) {
                 break;
             }
-            $dirs = Util::scanDir($base_path, false);
-            $finded = false;
+            $dirs = Util::scanDir($basePath, false);
+            $found = false;
             foreach ($dirs as $name) {
-                if (\strtolower($name) === $path_section) {
-                    $base_path = "$base_path/$name";
-                    $finded = true;
+                $path = "$basePath/$name";
+
+                if (is_dir($path) && strtolower($name) === $pathSection) {
+                    $basePath = $path;
+                    $found = true;
                     break;
                 }
             }
         }
-        if (!$finded) {
+        if (!$found) {
             return false;
         }
-        foreach (\scandir($base_path) ?: [] as $name) {
-            if (\strtolower($name) === $file_name) {
-                require_once "$base_path/$name";
-                if (\class_exists($controller_class, false)) {
-                    return true;
+        foreach (scandir($basePath) ?: [] as $name) {
+            if (strtolower($name) === $fileName) {
+                require_once "$basePath/$name";
+                if (class_exists($controllerClass, false)) {
+                    return (new ReflectionClass($controllerClass))->name;
                 }
             }
         }
@@ -560,13 +1230,45 @@ class App
     }
 
     /**
-     * @param string $controller_class
+     * GetAction.
+     * @param string $controllerClass
+     * @param string $action
+     * @return string|false
+     */
+    protected static function getAction(string $controllerClass, string $action)
+    {
+        $methods = get_class_methods($controllerClass);
+        $lowerAction = strtolower($action);
+        $found = false;
+        foreach ($methods as $candidate) {
+            if (strtolower($candidate) === $lowerAction) {
+                $action = $candidate;
+                $found = true;
+                break;
+            }
+        }
+        if ($found) {
+            return $action;
+        }
+        // Action is not public method
+        if (method_exists($controllerClass, $action)) {
+            return false;
+        }
+        if (method_exists($controllerClass, '__call')) {
+            return $action;
+        }
+        return false;
+    }
+
+    /**
+     * GetPluginByClass.
+     * @param string $controllerClass
      * @return mixed|string
      */
-    public static function getPluginByClass(string $controller_class)
+    public static function getPluginByClass(string $controllerClass)
     {
-        $controller_class = \trim($controller_class, '\\');
-        $tmp = \explode('\\', $controller_class, 3);
+        $controllerClass = trim($controllerClass, '\\');
+        $tmp = explode('\\', $controllerClass, 3);
         if ($tmp[0] !== 'plugin') {
             return '';
         }
@@ -574,47 +1276,70 @@ class App
     }
 
     /**
-     * @param string $controller_class
+     * GetPluginByPath.
+     * @param string $path
      * @return mixed|string
      */
-    protected static function getAppByController(string $controller_class)
+    public static function getPluginByPath(string $path)
     {
-        $controller_class = \trim($controller_class, '\\');
-        $tmp = \explode('\\', $controller_class, 5);
+        $path = trim($path, '/');
+        $tmp = explode('/', $path, 3);
+        if ($tmp[0] !== 'app') {
+            return '';
+        }
+        $plugin = $tmp[1] ?? '';
+        if ($plugin && !static::config('', "plugin.$plugin.app")) {
+            return '';
+        }
+        return $plugin;
+    }
+
+    /**
+     * GetAppByController.
+     * @param string $controllerClass
+     * @return mixed|string
+     */
+    protected static function getAppByController(string $controllerClass)
+    {
+        $controllerClass = trim($controllerClass, '\\');
+        $tmp = explode('\\', $controllerClass, 5);
         $pos = $tmp[0] === 'plugin' ? 3 : 1;
         if (!isset($tmp[$pos])) {
             return '';
         }
-        return \strtolower($tmp[$pos]) === 'controller' ? '' : $tmp[$pos];
+        return strtolower($tmp[$pos]) === 'controller' ? '' : $tmp[$pos];
     }
 
     /**
+     * ExecPhpFile.
      * @param string $file
      * @return false|string
      */
     public static function execPhpFile(string $file)
     {
-        \ob_start();
+        ob_start();
         // Try to include php file.
         try {
             include $file;
-        } catch (\Exception $e) {
-            echo $e;
+        } catch (Throwable $e) {
+            ob_get_clean();
+            throw $e;
         }
-        return \ob_get_clean();
+        return ob_get_clean();
     }
 
     /**
+     * GetRealMethod.
      * @param string $class
      * @param string $method
      * @return string
      */
-    protected static function getRealMethod(string $class, string $method)
+    protected static function getRealMethod(string $class, string $method): string
     {
-        $method = \strtolower($method);
-        $methods = \get_class_methods($class);
+        $method = strtolower($method);
+        $methods = get_class_methods($class);
         foreach ($methods as $candidate) {
-            if (\strtolower($candidate) === $method) {
+            if (strtolower($candidate) === $method) {
                 return $candidate;
             }
         }
@@ -622,14 +1347,38 @@ class App
     }
 
     /**
+     * Config.
      * @param string $plugin
      * @param string $key
-     * @param $default
-     * @return array|mixed|null
+     * @param mixed $default
+     * @return mixed
      */
-    protected static function config(string $plugin, string $key, $default = null)
+    protected static function config(string $plugin, string $key, mixed $default = null)
     {
         return Config::get($plugin ? "plugin.$plugin.$key" : $key, $default);
     }
 
+
+    /**
+     * @param mixed $data
+     * @return string
+     */
+    protected static function stringify($data): string
+    {
+        $type = gettype($data);
+        switch ($type) {
+            case 'boolean':
+                return  $data ? 'true' : 'false';
+            case 'NULL':
+                return 'NULL';
+            case 'array':
+                return 'Array';
+            case 'object':
+                if (!method_exists($data, '__toString')) {
+                    return 'Object';
+                }
+            default:
+                return (string)$data;
+        }
+    }
 }

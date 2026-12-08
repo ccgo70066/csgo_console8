@@ -2,48 +2,67 @@
 
 namespace Webman\ThinkOrm;
 
-use Webman\Bootstrap;
-use Workerman\Timer;
+use think\Container;
 use think\Paginator;
-use think\facade\Db;
-use think\db\connector\Mysql;
+use support\think\Db;
+use Webman\Bootstrap;
+use support\think\Cache;
 
 class ThinkOrm implements Bootstrap
 {
-    // 进程启动时调用
-    public static function start($worker)
+    /**
+     * @var bool
+     */
+    private static bool $initialized = false;
+
+    /**
+     * @return void
+     */
+    public static function start($worker): void
     {
-        $config = config('thinkorm');
-        $default = $config['default'] ?? false;
-        $connections = $config['connections'] ?? [];
+        if (self::$initialized) {
+            return;
+        }
+        self::$initialized = true;
+
+        $config = array_replace_recursive(config('thinkorm', []), config('think-orm', []));
+        if (!$config) {
+            return;
+        }
+
+        Container::getInstance()->bind('think\DbManager', DbManager::class);
+
         // 配置
         Db::setConfig($config);
-        // 维持mysql心跳
-        if ($worker) {
-            Timer::add(55, function () use ($connections, $default) {
-                if (!class_exists(Mysql::class, false)) {
-                    return;
-                }
-                foreach ($connections as $key => $item) {
-                    if ($item['type'] == 'mysql') {
-                        try {
-                            if ($key == $default) {
-                                Db::query('select 1');
-                            } else {
-                                Db::connect($key)->query('select 1');
-                            }
-                        } catch (Throwable $e) {}
-                    }
-                }
-                Db::getDbLog(true);
-            });
+
+        if (class_exists(Cache::class)) {
+            Db::setCache(new ThinkCache());
         }
+
         Paginator::currentPageResolver(function ($pageName = 'page') {
-            $page = request()->input($pageName, 1);
+            $request = request();
+            if (!$request) {
+                return 1;
+            }
+            $page = $request->input($pageName, 1);
             if (filter_var($page, FILTER_VALIDATE_INT) !== false && (int)$page >= 1) {
                 return (int)$page;
             }
             return 1;
         });
+
+        // 设置分页url中域名与参数之间的path字符串
+        Paginator::currentPathResolver(function () {
+            $request = request();
+            return $request ? $request->path() : '/';
+        });
+
+        // 设置自定义分页类
+        $paginator = $config['paginator'] ?? '';
+        if (!empty($paginator) && class_exists($paginator)) {
+            Paginator::maker(function ($items, $listRows, $currentPage, $total, $simple, $options) use ($paginator) {
+                return new $paginator($items, $listRows, $currentPage, $total, $simple, $options);
+            });
+        }
     }
 }

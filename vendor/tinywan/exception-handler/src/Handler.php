@@ -9,9 +9,14 @@ declare(strict_types=1);
 
 namespace Tinywan\ExceptionHandler;
 
+use FastRoute\BadRouteException;
+use think\db\exception\DataNotFoundException;
+use think\db\exception\DbException;
+use think\db\exception\ModelNotFoundException;
 use Throwable;
 use Tinywan\ExceptionHandler\Event\DingTalkRobotEvent;
 use Tinywan\ExceptionHandler\Exception\BaseException;
+use Tinywan\ExceptionHandler\Exception\ServerErrorHttpException;
 use Tinywan\Jwt\Exception\JwtRefreshTokenExpiredException;
 use Tinywan\Jwt\Exception\JwtTokenException;
 use Tinywan\Jwt\Exception\JwtTokenExpiredException;
@@ -34,42 +39,49 @@ class Handler extends ExceptionHandler
      *
      * @var array
      */
-    public $statusCode = 200;
+    public int $statusCode = 200;
 
     /**
      * HTTP Response Header.
      *
      * @var array
      */
-    public $header = [];
+    public array $header = [];
 
     /**
      * Business Error code.
      *
      * @var int
      */
-    public $errorCode = 0;
+    public int $errorCode = 0;
 
     /**
      * Business Error message.
      *
      * @var string
      */
-    public $errorMessage = 'no error';
+    public string $errorMessage = 'no error';
 
     /**
      * 响应结果数据.
      *
      * @var array
      */
-    protected $responseData = [];
+    protected array $responseData = [];
 
     /**
      * config下的配置.
      *
      * @var array
      */
-    protected $config = [];
+    protected array $config = [];
+
+    /**
+     * Log Error message.
+     *
+     * @var string
+     */
+    public string $error = 'no error';
 
     /**
      * @param Throwable $exception
@@ -87,7 +99,7 @@ class Handler extends ExceptionHandler
      */
     public function render(Request $request, Throwable $exception): Response
     {
-        $this->config = array_merge($this->config, config('plugin.tinywan.exception-handler.app.exception_handler', []));
+        $this->config = array_merge($this->config, config('plugin.tinywan.exception-handler.app.exception_handler', []) ?? []);
 
         $this->addRequestInfoToResponse($request);
         $this->solveAllException($exception);
@@ -107,7 +119,9 @@ class Handler extends ExceptionHandler
     protected function addRequestInfoToResponse(Request $request): void
     {
         $this->responseData = array_merge($this->responseData, [
-            'request_url' => $request->method() . ' ' . $request->fullUrl(),
+            'domain' => $request->host(),
+            'method' => $request->method(),
+            'request_url' => $request->method() . ' ' . $request->uri(),
             'timestamp' => date('Y-m-d H:i:s'),
             'client_ip' => $request->getRealIp(),
             'request_param' => $request->all(),
@@ -126,24 +140,33 @@ class Handler extends ExceptionHandler
             $this->header = $e->header;
             $this->errorCode = $e->errorCode;
             $this->errorMessage = $e->errorMessage;
+            $this->error = $e->error;
             if (isset($e->data)) {
                 $this->responseData = array_merge($this->responseData, $e->data);
             }
-            return;
+            if (!$e instanceof ServerErrorHttpException) {
+                return;
+            }
         }
         $this->solveExtraException($e);
     }
 
     /**
-     * 处理扩展的异常.
-     *
+     * @desc: 处理扩展的异常
      * @param Throwable $e
+     * @author Tinywan(ShaoBo Wan)
      */
     protected function solveExtraException(Throwable $e): void
     {
         $status = $this->config['status'];
         $this->errorMessage = $e->getMessage();
-        if ($e instanceof ValidateException) {
+        if ($e instanceof BadRouteException) {
+            $this->statusCode = $status['route'] ?? 404;
+        } elseif ($e instanceof \TypeError) {
+            $this->statusCode = $status['type_error'] ?? 400;
+            $this->errorMessage = isset($status['type_error_is_response']) && $status['type_error_is_response'] ? $e->getMessage() : '网络连接似乎有点不稳定。请检查您的网络！';
+            $this->error = $e->getMessage();
+        } elseif ($e instanceof ValidateException) {
             $this->statusCode = $status['validate'];
         } elseif ($e instanceof JwtTokenException) {
             $this->statusCode = $status['jwt_token'];
@@ -151,12 +174,25 @@ class Handler extends ExceptionHandler
             $this->statusCode = $status['jwt_token_expired'];
         } elseif ($e instanceof JwtRefreshTokenExpiredException) {
             $this->statusCode = $status['jwt_refresh_token_expired'];
-        }  elseif ($e instanceof \InvalidArgumentException) {
+        } elseif ($e instanceof \InvalidArgumentException) {
             $this->statusCode = $status['invalid_argument'] ?? 415;
             $this->errorMessage = '预期参数配置异常：' . $e->getMessage();
+        } elseif ($e instanceof DbException) {
+            $this->statusCode = 500;
+            $this->errorMessage = 'Db：' . $e->getMessage();
+            $this->error = $e->getMessage();
+        } elseif ($e instanceof ServerErrorHttpException) {
+            $this->errorMessage = $e->errorMessage;
+            $this->statusCode = 500;
         } else {
-            $this->statusCode = $status['server_error'];
-            $this->errorMessage = $e->getMessage();
+            $this->statusCode = $status['server_error'] ?? 500;
+            $this->errorMessage = isset($status['server_error_is_response']) && $status['server_error_is_response'] ? $e->getMessage() : 'Internal Server Error';
+            $this->error = $e->getMessage();
+            Logger::error($this->errorMessage, array_merge($this->responseData, [
+                'error' => $this->error,
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]));
         }
     }
 
@@ -183,12 +219,13 @@ class Handler extends ExceptionHandler
      */
     protected function triggerNotifyEvent(Throwable $e): void
     {
-        if ($this->config['event_trigger']['enable'] ?? false) {
+        if (!$this->shouldntReport($e) && $this->config['event_trigger']['enable'] ?? false) {
             $responseData = $this->responseData;
             $responseData['message'] = $this->errorMessage;
+            $responseData['error'] = $this->error;
             $responseData['file'] = $e->getFile();
             $responseData['line'] = $e->getLine();
-            DingTalkRobotEvent::dingTalkRobot($responseData);
+            DingTalkRobotEvent::dingTalkRobot($responseData, $this->config);
         }
     }
 
@@ -206,7 +243,7 @@ class Handler extends ExceptionHandler
             $exceptionSpan = request()->tracer->newChild($samplingFlags);
             $exceptionSpan->setName('exception');
             $exceptionSpan->start();
-            $exceptionSpan->tag('error.code', (string) $this->errorCode);
+            $exceptionSpan->tag('error.code', (string)$this->errorCode);
             $value = [
                 'event' => 'error',
                 'message' => $this->errorMessage,
@@ -225,13 +262,22 @@ class Handler extends ExceptionHandler
     protected function buildResponse(): Response
     {
         $bodyKey = array_keys($this->config['body']);
+        $bodyValue = array_values($this->config['body']);
         $responseBody = [
-            $bodyKey[0] ?? 'code' => $this->errorCode,
-            $bodyKey[1] ?? 'msg' => $this->errorMessage,
-            $bodyKey[2] ?? 'data' => $this->responseData,
+                $bodyKey[0] ?? 'code' => $this->setCode($bodyValue, $this->errorCode), // 自定义异常code码
+                $bodyKey[1] ?? 'msg' => $this->errorMessage,
+                $bodyKey[2] ?? 'data' => $this->responseData,
         ];
 
         $header = array_merge(['Content-Type' => 'application/json;charset=utf-8'], $this->header);
-        return new Response($this->statusCode, $header, json_encode($responseBody));
+        return new Response($this->statusCode, $header, json_encode($responseBody,JSON_UNESCAPED_UNICODE));
+    }
+
+    private function setCode($bodyValue, $errorCode)
+    {
+        if($errorCode > 0){
+            return $errorCode;
+        }
+        return  $bodyValue[0] ?? 0;
     }
 }

@@ -23,6 +23,9 @@ return [
             'jwt_token_expired' => 401, // 访问令牌过期
             'jwt_refresh_token_expired' => 402, // 刷新令牌过期
             'server_error' => 500, // 服务器内部错误
+            'server_error_is_response' => false, // 是否响应服务器内部错误
+            'type_error' => 400, // 参数类型错误码
+            'type_error_is_response' => false, // 参数类型与预期声明的参数类型不匹配
         ],
         // 自定义响应消息
         'body' => [
@@ -34,12 +37,23 @@ return [
         'event_trigger' => [
             'enable' => false,
             // 钉钉机器人
-            'ding_talk' => [
+            'dingtalk' => [
                 'accessToken' => 'xxxxxxxxxxxxxxxx',
                 'secret' => 'xxxxxxxxxxxxxxxx',
                 'title' => '钉钉机器人异常通知',
             ]
         ],
+        /** 异常报警域名标题 */
+        'domain' => [
+            'dev' => 'dev-api.tinywan.com', // 开发环境
+            'test' => 'test-api.tinywan.com', // 测试环境
+            'pre' => 'pre-api.tinywan.com', // 预发环境
+            'prod' => 'api.tinywan.com',  // 生产环境
+        ],
+        /** 是否生产环境 。可以通过配置文件或者数据库读取返回 eg：return config('app.env') === 'prod';*/
+        'is_prod_env' => function () {
+            return false;
+        },
     ],
 
 ];

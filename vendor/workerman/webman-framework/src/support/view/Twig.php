@@ -12,55 +12,76 @@
  * @license   http://www.opensource.org/licenses/mit-license.php MIT License
  */
 
-namespace support\View;
+namespace support\view;
 
 use Twig\Environment;
+use Twig\Error\LoaderError;
+use Twig\Error\RuntimeError;
+use Twig\Error\SyntaxError;
 use Twig\Loader\FilesystemLoader;
 use Webman\View;
+use function app_path;
+use function array_merge;
+use function base_path;
+use function config;
+use function is_array;
+use function request;
 
 /**
  * Class Blade
- * @package Support\View
+ * @package support\view
  */
 class Twig implements View
 {
     /**
-     * @var array
-     */
-    protected static $_vars = [];
-
-    /**
+     * Assign.
      * @param string|array $name
      * @param mixed $value
      */
-    public static function assign($name, $value = null)
+    public static function assign(string|array $name, mixed $value = null): void
     {
-        static::$_vars = \array_merge(static::$_vars, \is_array($name) ? $name : [$name => $value]);
+        $request = request();
+        $request->_view_vars = array_merge((array) $request->_view_vars, is_array($name) ? $name : [$name => $value]);
     }
 
     /**
+     * Render.
      * @param string $template
      * @param array $vars
      * @param string|null $app
+     * @param string|null $plugin
      * @return string
      */
-    public static function render(string $template, array $vars, string $app = null)
+    public static function render(string $template, array $vars, ?string $app = null, ?string $plugin = null): string
     {
         static $views = [];
-        $request = \request();
-        $plugin = $request->plugin ?? '';
-        $app = $app === null ? $request->app : $app;
-        $config_prefix = $plugin ? "plugin.$plugin." : '';
-        $view_suffix = \config("{$config_prefix}view.options.view_suffix", 'html');
-        $key = "{$plugin}-{$request->app}";
-        if (!isset($views[$key])) {
-            $base_view_path = $plugin ? \base_path() . "/plugin/$plugin/app" : \app_path();
-            $view_path = $app === '' ? "$base_view_path/view/" : "$base_view_path/$app/view/";
-            $views[$key] = new Environment(new FilesystemLoader($view_path), \config("{$config_prefix}view.options", []));
+        $request = request();
+        $plugin = $plugin === null ? ($request->plugin ?? '') : $plugin;
+        $app = $app === null ? ($request->app ?? '') : $app;
+        $configPrefix = $plugin ? "plugin.$plugin." : '';
+        $viewSuffix = config("{$configPrefix}view.options.view_suffix", 'html');
+        $baseViewPath = $plugin ? base_path() . "/plugin/$plugin/app" : app_path();
+        if ($template[0] === '/') {
+            $template = ltrim($template, '/');
+            if (strpos($template, '/view/') !== false) {
+                [$viewPath, $template] = explode('/view/', $template, 2);
+                $viewPath = base_path("$viewPath/view");
+            } else {
+                $viewPath = base_path();
+            }
+        } else {
+            $viewPath = $app === '' ? "$baseViewPath/view/" : "$baseViewPath/$app/view/";
         }
-        $vars = \array_merge(static::$_vars, $vars);
-        $content = $views[$key]->render("$template.$view_suffix", $vars);
-        static::$_vars = [];
-        return $content;
+        if (!isset($views[$viewPath])) {
+            $views[$viewPath] = new Environment(new FilesystemLoader($viewPath), config("{$configPrefix}view.options", []));
+            $extension = config("{$configPrefix}view.extension");
+            if ($extension) {
+                $extension($views[$viewPath]);
+            }
+        }
+        if(isset($request->_view_vars)) {
+            $vars = array_merge((array)$request->_view_vars, $vars);
+        }
+        return $views[$viewPath]->render("$template.$viewSuffix", $vars);
     }
 }

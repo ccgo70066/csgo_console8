@@ -3,7 +3,6 @@
 namespace app\common\model\box;
 
 use app\common\model\goods\Goods;
-use support\Db;
 use think\Model;
 
 

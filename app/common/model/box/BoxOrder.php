@@ -4,7 +4,6 @@ namespace app\common\model\box;
 
 use app\common\model\user\User;
 use app\common\model\user\UserBag;
-use support\Db;
 use think\Model;
 
 

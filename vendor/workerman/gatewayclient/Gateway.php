@@ -14,10 +14,10 @@ use \Exception;
  * @license http://www.opensource.org/licenses/mit-license.php MIT License
  */
 
-/**
- * 数据发送相关
- * @version 3.0.12
- */
+if (! class_exists(\Composer\Autoload\ClassLoader::class)) {
+    require_once __DIR__ . '/Context.php';
+    require_once __DIR__ . '/GatewayProtocol.php';
+}
 
 /**
  * 数据发送相关
@@ -61,12 +61,7 @@ class Gateway
      * @var bool
      */
     public static $addressesCacheDisable = false;
-
-    public function __construct()
-    {
-        gateway_init();
-    }
-
+    
     /**
      * 向所有客户端连接(或者 client_id_array 指定的客户端连接)广播消息
      *
@@ -170,6 +165,13 @@ class Gateway
         return (int)static::getClientIdByUid($uid);
     }
 
+    public static function isUidsOnline($uids)
+    {
+        return array_map(function ($item) {
+            return (int) $item;
+        }, static::batchGetClientIdByUid($uids));
+    }
+    
     /**
      * 判断client_id对应的连接是否在线
      *
@@ -322,6 +324,30 @@ class Gateway
     }
 
     /**
+     * 批量获取群组ID内客户端个数.
+     */
+    public static function batchGetClientIdCountByGroup(array $groups): array
+    {
+        $gateway_data = GatewayProtocol::$empty;
+        $gateway_data['cmd'] = GatewayProtocol::CMD_BATCH_GET_CLIENT_COUNT_BY_GROUP;
+        $gateway_data['ext_data'] = json_encode($groups);
+        $all_buffer_array = static::getBufferFromAllGateway($gateway_data);
+
+        $return = [];
+        foreach ($all_buffer_array as $local_ip => $buffer_array) {
+            foreach ($buffer_array as $local_port => $data) {
+                foreach ($data as $group => $count) {
+                    if (! isset($return[$group])) {
+                        $return[$group] = 0;
+                    }
+                    $return[$group] += $count;
+                }
+            }
+        }
+        return $return;
+    }
+
+    /**
      * 获取某个群组在线client_id列表
      *
      * @param string $group
@@ -397,6 +423,36 @@ class Gateway
                 if ($connection_id_array) {
                     foreach ($connection_id_array as $connection_id) {
                         $client_list[] = Context::addressToClientId($local_ip, $local_port, $connection_id);
+                    }
+                }
+            }
+        }
+        return $client_list;
+    }
+
+    /**
+     * 批量获取与 uid 绑定的 client_id 列表
+     *
+     * @param array $uids
+     * @return array
+     */
+    public static function batchGetClientIdByUid($uids)
+    {
+        $gateway_data             = GatewayProtocol::$empty;
+        $gateway_data['cmd']      = GatewayProtocol::CMD_BATCH_GET_CLIENT_ID_BY_UID;
+        $gateway_data['ext_data'] = json_encode($uids);
+        $client_list              = [];
+        $all_buffer_array         = static::getBufferFromAllGateway($gateway_data);
+        foreach ($all_buffer_array as $local_ip => $buffer_array) {
+            foreach ($buffer_array as $local_port => $uid_connection_id_array) {
+                if ($uid_connection_id_array) {
+                    foreach ($uid_connection_id_array as $uid => $connection_ids) {
+                        if (! isset($client_list[$uid])) {
+                            $client_list[$uid] = [];
+                        }
+                        foreach ($connection_ids as $connection_id) {
+                            $client_list[$uid][] = Context::addressToClientId($local_ip, $local_port, $connection_id);
+                        }
                     }
                 }
             }
@@ -666,7 +722,7 @@ class Gateway
 
     /**
      * 生成验证包，用于验证此客户端的合法性
-     *
+     * 
      * @return string
      */
     protected static function generateAuthBuffer()
@@ -703,7 +759,7 @@ class Gateway
     /**
      * 批量向所有 gateway 发包，并得到返回数组
      *
-     * @param string $gateway_data
+     * @param string|array $gateway_data
      * @return array
      * @throws Exception
      */
@@ -807,17 +863,12 @@ class Gateway
      */
     public static function closeClient($client_id, $message = null)
     {
-        if ($client_id === Context::$client_id) {
-            return static::closeCurrentClient($message);
-        } // 不是发给当前用户则使用存储中的地址
-        else {
-            $address_data = Context::clientIdToAddress($client_id);
-            if (!$address_data) {
-                return false;
-            }
-            $address      = long2ip($address_data['local_ip']) . ":{$address_data['local_port']}";
-            return static::kickAddress($address, $address_data['connection_id'], $message);
+        $address_data = Context::clientIdToAddress($client_id);
+        if (!$address_data) {
+            return false;
         }
+        $address = long2ip($address_data['local_ip']) . ":{$address_data['local_port']}";
+        return static::kickAddress($address, $address_data['connection_id'], $message);
     }
 
     /**
@@ -1036,7 +1087,7 @@ class Gateway
         }
         static::setSocketSession($client_id, Context::sessionEncode($session));
     }
-
+    
     /**
      * 更新 session，实际上是与老的session合并
      *
@@ -1053,12 +1104,12 @@ class Gateway
         }
         static::sendCmdAndMessageToClient($client_id, GatewayProtocol::CMD_UPDATE_SESSION, '', Context::sessionEncode($session));
     }
-
+    
     /**
      * 获取某个client_id的session
      *
      * @param string   $client_id
-     * @return mixed false表示出错、null表示用户不存在、array表示具体的session信息
+     * @return mixed false表示出错、null表示用户不存在、array表示具体的session信息 
      */
     public static function getSession($client_id)
     {
@@ -1345,275 +1396,5 @@ class Gateway
             return false;
         }
         return true;
-    }
-}
-
-
-/**
- * 上下文 包含当前用户uid， 内部通信local_ip local_port socket_id ，以及客户端client_ip client_port
- */
-class Context
-{
-    /**
-     * 内部通讯id
-     * @var string
-     */
-    public static $local_ip;
-    /**
-     * 内部通讯端口
-     * @var int
-     */
-    public static $local_port;
-    /**
-     * 客户端ip
-     * @var string
-     */
-    public static $client_ip;
-    /**
-     * 客户端端口
-     * @var int
-     */
-    public static $client_port;
-    /**
-     * client_id
-     * @var string
-     */
-    public static $client_id;
-    /**
-     * 连接connection->id
-     * @var int
-     */
-    public static $connection_id;
-
-    /**
-     * 旧的session
-     *
-     * @var string
-     */
-    public static $old_session;
-
-    /**
-     * 编码session
-     * @param mixed $session_data
-     * @return string
-     */
-    public static function sessionEncode($session_data = '')
-    {
-        if($session_data !== '')
-        {
-            return serialize($session_data);
-        }
-        return '';
-    }
-
-    /**
-     * 解码session
-     * @param string $session_buffer
-     * @return mixed
-     */
-    public static function sessionDecode($session_buffer)
-    {
-        return unserialize($session_buffer);
-    }
-
-    /**
-     * 清除上下文
-     * @return void
-     */
-    public static function clear()
-    {
-        static::$local_ip = static::$local_port = static::$client_ip = static::$client_port =
-        static::$client_id = static::$connection_id  = static::$old_session = null;
-    }
-
-    /**
-     * 通讯地址到client_id的转换
-     * @return string
-     */
-    public static function addressToClientId($local_ip, $local_port, $connection_id)
-    {
-        return bin2hex(pack('NnN', $local_ip, $local_port, $connection_id));
-    }
-
-    /**
-     * client_id到通讯地址的转换
-     * @return array
-     */
-    public static function clientIdToAddress($client_id)
-    {
-        if(strlen($client_id) !== 20)
-        {
-            throw new \Exception("client_id $client_id is invalid");
-        }
-        return unpack('Nlocal_ip/nlocal_port/Nconnection_id' ,pack('H*', $client_id));
-    }
-
-}
-
-
-/**
- * Gateway 与 Worker 间通讯的二进制协议
- *
- * struct GatewayProtocol
- * {
- *     unsigned int        pack_len,
- *     unsigned char       cmd,//命令字
- *     unsigned int        local_ip,
- *     unsigned short      local_port,
- *     unsigned int        client_ip,
- *     unsigned short      client_port,
- *     unsigned int        connection_id,
- *     unsigned char       flag,
- *     unsigned short      gateway_port,
- *     unsigned int        ext_len,
- *     char[ext_len]       ext_data,
- *     char[pack_length-HEAD_LEN] body//包体
- * }
- * NCNnNnNCnN
- */
-class GatewayProtocol
-{
-    // 发给worker，gateway有一个新的连接
-    const CMD_ON_CONNECT = 1;
-    // 发给worker的，客户端有消息
-    const CMD_ON_MESSAGE = 3;
-    // 发给worker上的关闭链接事件
-    const CMD_ON_CLOSE = 4;
-    // 发给gateway的向单个用户发送数据
-    const CMD_SEND_TO_ONE = 5;
-    // 发给gateway的向所有用户发送数据
-    const CMD_SEND_TO_ALL = 6;
-    // 发给gateway的踢出用户
-    // 1、如果有待发消息，将在发送完后立即销毁用户连接
-    // 2、如果无待发消息，将立即销毁用户连接
-    const CMD_KICK = 7;
-    // 发给gateway的立即销毁用户连接
-    const CMD_DESTROY = 8;
-    // 发给gateway，通知用户session更新
-    const CMD_UPDATE_SESSION = 9;
-    // 获取在线状态
-    const CMD_GET_ALL_CLIENT_SESSIONS = 10;
-    // 判断是否在线
-    const CMD_IS_ONLINE = 11;
-    // client_id绑定到uid
-    const CMD_BIND_UID = 12;
-    // 解绑
-    const CMD_UNBIND_UID = 13;
-    // 向uid发送数据
-    const CMD_SEND_TO_UID = 14;
-    // 根据uid获取绑定的clientid
-    const CMD_GET_CLIENT_ID_BY_UID = 15;
-    // 加入组
-    const CMD_JOIN_GROUP = 20;
-    // 离开组
-    const CMD_LEAVE_GROUP = 21;
-    // 向组成员发消息
-    const CMD_SEND_TO_GROUP = 22;
-    // 获取组成员
-    const CMD_GET_CLIENT_SESSIONS_BY_GROUP = 23;
-    // 获取组在线连接数
-    const CMD_GET_CLIENT_COUNT_BY_GROUP = 24;
-    // 按照条件查找
-    const CMD_SELECT = 25;
-    // 获取在线的群组ID
-    const CMD_GET_GROUP_ID_LIST = 26;
-    // 取消分组
-    const CMD_UNGROUP = 27;
-    // worker连接gateway事件
-    const CMD_WORKER_CONNECT = 200;
-    // 心跳
-    const CMD_PING = 201;
-    // GatewayClient连接gateway事件
-    const CMD_GATEWAY_CLIENT_CONNECT = 202;
-    // 根据client_id获取session
-    const CMD_GET_SESSION_BY_CLIENT_ID = 203;
-    // 发给gateway，覆盖session
-    const CMD_SET_SESSION = 204;
-    // 当websocket握手时触发，只有websocket协议支持此命令字
-    const CMD_ON_WEBSOCKET_CONNECT = 205;
-    // 包体是标量
-    const FLAG_BODY_IS_SCALAR = 0x01;
-    // 通知gateway在send时不调用协议encode方法，在广播组播时提升性能
-    const FLAG_NOT_CALL_ENCODE = 0x02;
-    /**
-     * 包头长度
-     *
-     * @var int
-     */
-    const HEAD_LEN = 28;
-    public static $empty = array(
-        'cmd'           => 0,
-        'local_ip'      => 0,
-        'local_port'    => 0,
-        'client_ip'     => 0,
-        'client_port'   => 0,
-        'connection_id' => 0,
-        'flag'          => 0,
-        'gateway_port'  => 0,
-        'ext_data'      => '',
-        'body'          => '',
-    );
-    /**
-     * 返回包长度
-     *
-     * @param string $buffer
-     * @return int return current package length
-     */
-    public static function input($buffer)
-    {
-        if (strlen($buffer) < self::HEAD_LEN) {
-            return 0;
-        }
-        $data = unpack("Npack_len", $buffer);
-        return $data['pack_len'];
-    }
-    /**
-     * 获取整个包的 buffer
-     *
-     * @param mixed $data
-     * @return string
-     */
-    public static function encode($data)
-    {
-        $flag = (int)is_scalar($data['body']);
-        if (!$flag) {
-            $data['body'] = serialize($data['body']);
-        }
-        $data['flag'] |= $flag;
-        $ext_len      = strlen($data['ext_data']);
-        $package_len  = self::HEAD_LEN + $ext_len + strlen($data['body']);
-        return pack("NCNnNnNCnN", $package_len,
-                $data['cmd'], $data['local_ip'],
-                $data['local_port'], $data['client_ip'],
-                $data['client_port'], $data['connection_id'],
-                $data['flag'], $data['gateway_port'],
-                $ext_len) . $data['ext_data'] . $data['body'];
-    }
-    /**
-     * 从二进制数据转换为数组
-     *
-     * @param string $buffer
-     * @return array
-     */
-    public static function decode($buffer)
-    {
-        $data = unpack("Npack_len/Ccmd/Nlocal_ip/nlocal_port/Nclient_ip/nclient_port/Nconnection_id/Cflag/ngateway_port/Next_len",
-            $buffer);
-        if ($data['ext_len'] > 0) {
-            $data['ext_data'] = substr($buffer, self::HEAD_LEN, $data['ext_len']);
-            if ($data['flag'] & self::FLAG_BODY_IS_SCALAR) {
-                $data['body'] = substr($buffer, self::HEAD_LEN + $data['ext_len']);
-            } else {
-                $data['body'] = unserialize(substr($buffer, self::HEAD_LEN + $data['ext_len']));
-            }
-        } else {
-            $data['ext_data'] = '';
-            if ($data['flag'] & self::FLAG_BODY_IS_SCALAR) {
-                $data['body'] = substr($buffer, self::HEAD_LEN);
-            } else {
-                $data['body'] = unserialize(substr($buffer, self::HEAD_LEN));
-            }
-        }
-        return $data;
     }
 }

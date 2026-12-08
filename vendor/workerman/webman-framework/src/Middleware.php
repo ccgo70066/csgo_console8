@@ -1,7 +1,4 @@
 <?php
-
-namespace Webman;
-
 /**
  * This file is part of webman.
  *
@@ -14,34 +11,64 @@ namespace Webman;
  * @link      http://www.workerman.net/
  * @license   http://www.opensource.org/licenses/mit-license.php MIT License
  */
+
+namespace Webman;
+
+
+use Closure;
+use ReflectionAttribute;
+use support\annotation\Middleware as MiddlewareAttribute;
+use Webman\Route\Route;
+use ReflectionClass;
+use ReflectionMethod;
+use RuntimeException;
+use function array_merge;
+use function array_reverse;
+use function is_array;
+use function method_exists;
+
 class Middleware
 {
 
     /**
      * @var array
      */
-    protected static $_instances = [];
+    protected static $instances = [];
 
     /**
-     * @param array $all_middlewares
+     * @var array Cache for controller middleware resolved via reflection/attributes.
+     */
+    protected static $controllerMiddlewareCache = [];
+
+    /**
+     * @param mixed $allMiddlewares
      * @param string $plugin
      * @return void
      */
-    public static function load($all_middlewares, string $plugin = '')
+    public static function load($allMiddlewares, string $plugin = '')
     {
-        if (!\is_array($all_middlewares)) {
+        if (!is_array($allMiddlewares)) {
             return;
         }
-        foreach ($all_middlewares as $app_name => $middlewares) {
-            if (!\is_array($middlewares)) {
-                throw new \RuntimeException('Bad middleware config');
+        foreach ($allMiddlewares as $appName => $middlewares) {
+            if (!is_array($middlewares)) {
+                throw new RuntimeException('Bad middleware config');
             }
-            foreach ($middlewares as $class_name) {
-                if (\method_exists($class_name, 'process')) {
-                    static::$_instances[$plugin][$app_name][] = [$class_name, 'process'];
+            $pluginKey = $plugin;
+            $appKey = $appName;
+            if ($appKey === '@') {
+                $pluginKey = '';
+            } elseif (strpos($appKey, 'plugin.') !== false) {
+                $explode = explode('.', $appKey, 4);
+                $pluginKey = $explode[1];
+                $appKey = $explode[2] ?? '';
+            }
+            foreach ($middlewares as $className) {
+                if (method_exists($className, 'process')) {
+                    static::$instances[$pluginKey][$appKey][] = [$className, 'process'];
                 } else {
                     // @todo Log
-                    echo "middleware $class_name::process not exsits\n";
+                    echo "middleware $className::process not exsits\n";
                 }
             }
         }
@@ -49,23 +76,84 @@ class Middleware
 
     /**
      * @param string $plugin
-     * @param string $app_name
-     * @param bool $with_global_middleware
-     * @return array|mixed
+     * @param string $appName
+     * @param string|array|Closure $controller
+     * @param Route|null $route
+     * @param bool $withGlobalMiddleware
+     * @return array
      */
-    public static function getMiddleware(string $plugin, string $app_name, bool $with_global_middleware = true)
+    public static function getMiddleware(string $plugin, string $appName, string|array|Closure $controller, Route|null $route, bool $withGlobalMiddleware = true): array
     {
-        $global_middleware = $with_global_middleware && isset(static::$_instances[$plugin]['']) ? static::$_instances[$plugin][''] : [];
-        if ($app_name === '') {
-            return \array_reverse($global_middleware);
+        $isController = is_array($controller) && is_string($controller[0]);
+        $globalMiddleware = $withGlobalMiddleware ? static::$instances['']['@'] ?? [] : [];
+        $appGlobalMiddleware = $withGlobalMiddleware && isset(static::$instances[$plugin]['']) ? static::$instances[$plugin][''] : [];
+        $middlewares = $routeMiddlewares = [];
+        // Route middleware
+        if ($route) {
+            foreach (array_reverse($route->getMiddleware()) as $className) {
+                $routeMiddlewares[] = [$className, 'process'];
+            }
         }
-        $app_middleware = static::$_instances[$plugin][$app_name] ?? [];
-        return \array_reverse(\array_merge($global_middleware, $app_middleware));
+        if ($isController && $controller[0] && class_exists($controller[0])) {
+            $cacheKey = $controller[0] . '::' . $controller[1];
+            if (isset(static::$controllerMiddlewareCache[$cacheKey])) {
+                $cached = static::$controllerMiddlewareCache[$cacheKey];
+                $middlewares = array_merge($cached['before_route'], $routeMiddlewares, $cached['after_route']);
+            } else {
+                $beforeRoute = [];
+                $afterRoute = [];
+                // Controller middleware annotation
+                $reflectionClass = new ReflectionClass($controller[0]);
+                static::prepareAttributeMiddlewares($beforeRoute, $reflectionClass);
+                // Controller middleware property
+                if ($reflectionClass->hasProperty('middleware')) {
+                    $defaultProperties = $reflectionClass->getDefaultProperties();
+                    $middlewaresClasses = $defaultProperties['middleware'];
+                    foreach ((array)$middlewaresClasses as $className) {
+                        $beforeRoute[] = [$className, 'process'];
+                    }
+                }
+                // Method middleware annotation (route must be between controller and method)
+                if ($reflectionClass->hasMethod($controller[1])) {
+                    static::prepareAttributeMiddlewares($afterRoute, $reflectionClass->getMethod($controller[1]));
+                }
+                $middlewares = array_merge($beforeRoute, $routeMiddlewares, $afterRoute);
+                static::$controllerMiddlewareCache[$cacheKey] = ['before_route' => $beforeRoute, 'after_route' => $afterRoute];
+                if (count(static::$controllerMiddlewareCache) > 1024) {
+                    unset(static::$controllerMiddlewareCache[key(static::$controllerMiddlewareCache)]);
+                }
+            }
+        } else {
+            // Route middleware
+            $middlewares = array_merge($middlewares, $routeMiddlewares);
+        }
+        if ($appName === '') {
+            return array_reverse(array_merge($globalMiddleware, $appGlobalMiddleware, $middlewares));
+        }
+        $appMiddleware = static::$instances[$plugin][$appName] ?? [];
+        return array_reverse(array_merge($globalMiddleware, $appGlobalMiddleware, $appMiddleware, $middlewares));
     }
 
     /**
-     * @deprecated
+     * @param array $middlewares
+     * @param ReflectionClass|ReflectionMethod $reflection
      * @return void
+     */
+    protected static function prepareAttributeMiddlewares(array &$middlewares, ReflectionClass|ReflectionMethod $reflection): void
+    {
+        if ($reflection instanceof ReflectionClass && $parent_ref = $reflection->getParentClass()) {
+            static::prepareAttributeMiddlewares($middlewares, $parent_ref);
+        }
+        $middlewareAttributes = $reflection->getAttributes(MiddlewareAttribute::class, ReflectionAttribute::IS_INSTANCEOF);
+        foreach ($middlewareAttributes as $middlewareAttribute) {
+            $middlewareAttributeInstance = $middlewareAttribute->newInstance();
+            $middlewares = array_merge($middlewares, $middlewareAttributeInstance->getMiddlewares());
+        }
+    }
+
+    /**
+     * @return void
+     * @deprecated
      */
     public static function container($_)
     {

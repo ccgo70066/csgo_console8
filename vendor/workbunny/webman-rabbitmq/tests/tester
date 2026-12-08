@@ -1,0 +1,55 @@
+#!/usr/bin/env php
+<?php declare(strict_types=1);
+
+use Workerman\Events\Fiber;
+use Workerman\Timer;
+use Workerman\Worker;
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+$params = array_slice($argv, 2) ?: glob(__DIR__ . '/*Test.php');
+if (class_exists(Revolt\EventLoop::class) && (DIRECTORY_SEPARATOR === '/' || !extension_loaded('swow'))) {
+    create_test_worker(function () use ($params) {
+        (new PHPUnit\TextUI\Application)->run([
+            __DIR__ . '/../vendor/bin/phpunit',
+            '--colors=always',
+            ...$params
+        ]);
+    }, Fiber::class);
+}
+
+function create_test_worker(Closure $callable, $eventLoopClass): void
+{
+    $worker = new Worker();
+
+    $worker->eventLoop = $eventLoopClass;
+    $worker->onWorkerStart = function () use ($callable, $eventLoopClass) {
+        $fp = fopen(__FILE__, 'r+');
+        flock($fp, LOCK_EX);
+        echo PHP_EOL . PHP_EOL. PHP_EOL . '[TEST EVENT-LOOP: ' . basename(str_replace('\\', '/', $eventLoopClass)) . ']' . PHP_EOL;
+        $code = 0;
+        $err = '';
+        try {
+            $callable();
+        } catch (Throwable $e) {
+            echo $e;
+            $err = $e->getMessage();
+            $code = 1;
+        } finally {
+            flock($fp, LOCK_UN);
+        }
+        Timer::repeat(1, function () use ($fp, $err, $code) {
+            if (flock($fp, LOCK_EX | LOCK_NB)) {
+                if(function_exists('posix_kill')) {
+                    posix_kill(posix_getppid(), $code > 0 ? SIGKILL : SIGINT);
+                } else {
+                    Worker::stopAll($code, $err);
+                }
+            }
+        });
+    };
+}
+\Workbunny\WebmanRabbitMQ\Install::install();
+Worker::$logFile = 'tester.log';
+Worker::$pidFile = 'tester.pid';
+Worker::runAll();

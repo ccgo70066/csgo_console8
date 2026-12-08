@@ -13,8 +13,8 @@
  */
 
 return [
+    // 后台强依赖 session（AdminLogin 中间件），必须保留
     support\bootstrap\Session::class,
-    support\bootstrap\LaravelDb::class,
-    Webman\ThinkCache\ThinkCache::class,
-    support\ThinkOrm::class,
+    // 2.x 起 ORM 引导由插件自身提供，support\ThinkOrm 与 support\bootstrap\LaravelDb 均已废弃
+    Webman\ThinkOrm\ThinkOrm::class,
 ];

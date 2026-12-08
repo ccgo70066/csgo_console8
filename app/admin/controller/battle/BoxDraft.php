@@ -116,7 +116,7 @@ class BoxDraft extends AdminController
                 ->select()
                 ->toArray();
             foreach ($list as &$item) {
-                $item['percentage'] = (double)$item['percentage'] > 0 ? round($item['percentage'], 3) : 0;
+                $item['percentage'] = (float)$item['percentage'] > 0 ? round($item['percentage'], 3) : 0;
                 $item['goods_image'] = cdnurl($item['goods_image']);
                 $item['price_change'] = 0;
                 if ($item['original_price'] <> $item['goods_price']) {
@@ -590,7 +590,7 @@ class BoxDraft extends AdminController
             foreach ($goods as &$item) {
                 //价格计算时对 0 概率做兜底，避免 _price 为 0，但不修改真实 percentage
                 $calcPercentage   = $item['percentage'] == 0 ? 0.001 : $item['percentage'];
-                $item['_price'] = round((double)$calcPercentage / 100 * (double)$item['total_price'], 3);
+                $item['_price'] = round((float)$calcPercentage / 100 * (float)$item['total_price'], 3);
                 if ($item['_price'] == 0) {
                     $item['_price'] = 0.001;
                 }

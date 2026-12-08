@@ -6,26 +6,17 @@ namespace process\workbunny\rabbitmq;
 
 use app\common\model\user\UserBusiness;
 use app\common\service\TaskService;
-use Bunny\Channel as BunnyChannel;
-use Bunny\Async\Client as BunnyClient;
 use Bunny\Message as BunnyMessage;
+use Workbunny\WebmanRabbitMQ\Connection\Channel as MqChannel;
+use Workbunny\WebmanRabbitMQ\Connection\ConnectionInterface as MqConnection;
 use Workbunny\WebmanRabbitMQ\Constants;
-use Workbunny\WebmanRabbitMQ\FastBuilder;
 
 // 推送到推广平台做统计
-class SendToPromotion extends FastBuilder
+class SendToPromotion extends BaseQueueBuilder
 {
-    // QOS 大小
-    protected int $prefetch_size = 0;
-    // QOS 数量
-    protected int $prefetch_count = 0;
-    // QOS 是否全局
-    protected bool $is_global = false;
-    // 是否延迟队列
-    protected bool $delayed = false;
 
     // 消费回调
-    public function handler(BunnyMessage $message, BunnyChannel $channel, BunnyClient $client): string
+    public function handler(BunnyMessage $message, MqChannel $channel, MqConnection $connection): string
     {
         $data = json_decode($message->content, true);
         $redis = redis();

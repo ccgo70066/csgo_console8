@@ -18,10 +18,11 @@ use Throwable;
 use Webman\Exception\ExceptionHandler;
 use Webman\Http\Request;
 use Webman\Http\Response;
+use Webman\Exception\BusinessException;
 
 /**
  * Class Handler
- * @package Support\Exception
+ * @package support\exception
  */
 class Handler extends ExceptionHandler
 {

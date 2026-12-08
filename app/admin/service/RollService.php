@@ -232,7 +232,7 @@ class RollService
         //获取所有的饰品
         $rollGoods = $this->getRollGoodsItem($roll_id, 1, 500);
         foreach ($rollGoods as &$rollGood) {
-            if ((double)$rollGood['roll_goods_price'] > 0) {
+            if ((float)$rollGood['roll_goods_price'] > 0) {
                 $rollGood['show_price'] = $rollGood['roll_goods_price'];
             }
             unset($rollGood['roll_goods_price']);
@@ -247,7 +247,7 @@ class RollService
         //获取第一页的饰品
         $goodsLists = $this->getRollGoodsItem($roll_id);
         foreach ($goodsLists as &$goodsList) {
-            if ((double)$goodsList['roll_goods_price'] > 0) {
+            if ((float)$goodsList['roll_goods_price'] > 0) {
                 $goodsList['show_price'] = $goodsList['roll_goods_price'];
             }
             unset($goodsList['roll_goods_price']);

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is part of webman.
  *
@@ -15,6 +16,7 @@
 namespace Webman\RedisQueue\Process;
 
 use support\Container;
+use support\Context;
 use Webman\RedisQueue\Client;
 
 /**
@@ -27,6 +29,11 @@ class Consumer
      * @var string
      */
     protected $_consumerDir = '';
+
+    /**
+     * @var array
+     */
+    protected $_consumers = [];
 
     /**
      * StompConsumer constructor.
@@ -60,11 +67,32 @@ class Consumer
                     $consumer = Container::get($class);
                     $connection_name = $consumer->connection ?? 'default';
                     $queue = $consumer->queue;
+                    if (!$queue) {
+                        echo "Consumer {$class} queue not exists\r\n";
+                        continue;
+                    }
+                    $this->_consumers[$queue] = $consumer;
                     $connection = Client::connection($connection_name);
-                    $connection->subscribe($queue, [$consumer, 'consume']);
+                    $consumer_func = function ($message) use ($consumer) {
+                        try {
+                            $consumer->consume($message);
+                        } catch (\Throwable $e) {
+                            return throw $e;
+                        } finally {
+                            Context::destroy();
+                        }
+                    };
+                    $connection->subscribe($queue, $consumer_func);
+                    if (method_exists($connection, 'onConsumeFailure')) {
+                        $connection->onConsumeFailure(function ($exeption, $package) {
+                            $consumer = $this->_consumers[$package['queue']] ?? null;
+                            if ($consumer && method_exists($consumer, 'onConsumeFailure')) {
+                                return call_user_func([$consumer, 'onConsumeFailure'], $exeption, $package);
+                            }
+                        });
+                    }
                 }
             }
         }
-
     }
 }

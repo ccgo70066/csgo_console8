@@ -14,12 +14,11 @@
 
 namespace support;
 
-use Psr\Container\ContainerInterface;
 use Webman\Config;
 
 /**
  * Class Container
- * @package Support
+ * @package support
  * @method static mixed get($name)
  * @method static mixed make($name, array $parameters)
  * @method static bool has($name)
@@ -27,11 +26,13 @@ use Webman\Config;
 class Container
 {
     /**
-     * @return ContainerInterface
+     * Instance
+     * @param string $plugin
+     * @return array|mixed|void|null
      */
     public static function instance(string $plugin = '')
     {
-        return Config::get($plugin ? "plugin.$plugin.container" : 'container');
+        return Config::get($plugin ? "plugin.$plugin.container" : 'container') ?: new \Webman\Container();
     }
 
     /**
@@ -41,7 +42,6 @@ class Container
      */
     public static function __callStatic(string $name, array $arguments)
     {
-        $plugin = \Webman\App::getPluginByClass($name);
-        return static::instance($plugin)->{$name}(... $arguments);
+        return static::instance()->{$name}(... $arguments);
     }
 }

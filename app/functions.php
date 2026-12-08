@@ -531,13 +531,21 @@ if (!function_exists('pinyin')) {
     {
         $pinyin = new Overtrue\Pinyin\Pinyin();
 
+        // overtrue/pinyin 4.x（csgo_pay）返回字符串；6.x（本项目与 csgo_api）返回 Collection，
+        // 且 abbr() 的第二参由分隔符改为 bool，这里按运行时能力分支，保证行为一致。
+        $isV6 = method_exists($pinyin, 'converter');
+
         if ($onlyFirst) {
-            $result = $pinyin->abbr($chinese, $delimiter);
+            $result = $isV6
+                ? (string)$pinyin->abbr($chinese)->join($delimiter)
+                : $pinyin->abbr($chinese, $delimiter);
         } else {
-            $result = $pinyin->permalink($chinese, $delimiter);
+            $result = $isV6
+                ? (string)Overtrue\Pinyin\Pinyin::converter()->noPunctuation()->noTone()->convert($chinese)->join($delimiter)
+                : $pinyin->permalink($chinese, $delimiter);
         }
 
-        if ($ucFirst) {
+        if ($ucFirst && $delimiter !== '') {
             $pinyinArr = explode($delimiter, $result);
             $result = implode($delimiter, array_map('ucfirst', $pinyinArr));
         }
@@ -744,7 +752,7 @@ if (!function_exists('system_cache')) {
      * @throws \think\db\exception\DbException
      * @throws \think\db\exception\ModelNotFoundException
      */
-    function system_cache(string $name = null, $value = '', $options = null, $tag = null)
+    function system_cache(?string $name = null, $value = '', $options = null, $tag = null)
     {
         // 调试模式关闭缓存
         if (getenv('app_debug') || !saenv('cache_status')) {

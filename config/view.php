@@ -15,7 +15,9 @@
 use support\view\Raw;
 use support\view\Twig;
 use support\view\Blade;
-use support\view\ThinkPHP;
+// webman 2.x 改了「/ 开头」模板的路径语义，后台 105 处 view('/x') 会全 500，
+// 改用本项目处理器保持 1.x 语义，详见 app/common/view/ThinkPHP.php
+use app\common\view\ThinkPHP;
 
 return [
     'handler' => ThinkPHP::class,

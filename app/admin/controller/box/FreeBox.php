@@ -284,7 +284,7 @@ class FreeBox extends AdminController
             foreach ($list as &$item) {
                 $item['color_str'] = GoodsConst::getColorText($item['color']);
                 $percent[$item['color']] += $item['percentage'];
-                $item['percentage'] = (double)$item['percentage'] > 0 ? round($item['percentage'], 3) : 0;
+                $item['percentage'] = (float)$item['percentage'] > 0 ? round($item['percentage'], 3) : 0;
                 $item['goods_image'] = cdnurl($item['goods_image']);
                 $item['price_change'] = 0;
                 if ($item['original_price'] <> $item['goods_price']) {

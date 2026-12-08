@@ -458,7 +458,7 @@ class Curd extends AdminController
      * @param string $subTpl
      * @return array|false|string|string[]
      */
-    public function getFieldAttrArr(string $field = null, string $type = null, string $subTpl = 'change')
+    public function getFieldAttrArr(?string $field = null, ?string $type = null, string $subTpl = 'change')
     {
         $tplPath = $subTpl . '/' . $type;
         $methods = read_file($this->getStubTpl($tplPath));

@@ -4,26 +4,18 @@ declare(strict_types=1);
 
 namespace Yansongda\Pay\Event;
 
-use Yansongda\Pay\Rocket;
+use Yansongda\Artful\Event\Event;
+use Yansongda\Artful\Rocket;
 
 class MethodCalled extends Event
 {
-    /**
-     * @var string
-     */
-    public $provider;
+    public string $provider;
 
-    /**
-     * @var string
-     */
-    public $name;
+    public string $name;
 
-    /**
-     * @var array
-     */
-    public $params;
+    public array $params;
 
-    public function __construct(string $provider, string $name, array $params, ?Rocket $rocket)
+    public function __construct(string $provider, string $name, array $params, ?Rocket $rocket = null)
     {
         $this->provider = $provider;
         $this->name = $name;

@@ -38,10 +38,8 @@ class MoFileLoader extends FileLoader
     /**
      * Parses machine object (MO) format, independent of the machine's endian it
      * was created on. Both 32bit and 64bit systems are supported.
-     *
-     * {@inheritdoc}
      */
-    protected function loadResource(string $resource)
+    protected function loadResource(string $resource): array
     {
         $stream = fopen($resource, 'r');
 
@@ -111,7 +109,7 @@ class MoFileLoader extends FileLoader
             $ids = ['singular' => $singularId, 'plural' => $pluralId];
             $item = compact('ids', 'translated');
 
-            if (!empty($item['ids']['singular'])) {
+            if (isset($item['ids']['singular'][0])) {
                 $id = $item['ids']['singular'];
                 if (isset($item['ids']['plural'])) {
                     $id .= '|'.$item['ids']['plural'];
@@ -122,7 +120,7 @@ class MoFileLoader extends FileLoader
 
         fclose($stream);
 
-        return array_filter($messages);
+        return array_filter($messages, 'strlen');
     }
 
     /**

@@ -352,7 +352,7 @@ class Box extends AdminController
                 ->toArray();
 
             foreach ($list as &$item) {
-                $item['percentage'] = (double)$item['percentage'] > 0 ? round($item['percentage'], 3) : 0;
+                $item['percentage'] = (float)$item['percentage'] > 0 ? round($item['percentage'], 3) : 0;
                 $item['goods_image'] = cdnurl($item['goods_image']);
                 $item['price_change'] = 0;
                 if ($item['original_price'] <> $item['goods_price']) {

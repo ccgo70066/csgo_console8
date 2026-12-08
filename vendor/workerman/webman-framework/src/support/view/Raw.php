@@ -12,60 +12,68 @@
  * @license   http://www.opensource.org/licenses/mit-license.php MIT License
  */
 
-namespace support\View;
+namespace support\view;
 
-use Webman\View;
 use Throwable;
+use Webman\View;
+use function app_path;
+use function array_merge;
+use function base_path;
+use function config;
+use function extract;
+use function is_array;
+use function ob_end_clean;
+use function ob_get_clean;
+use function ob_start;
+use function request;
 
 /**
  * Class Raw
- * @package Support\View
+ * @package support\view
  */
 class Raw implements View
 {
     /**
-     * @var array
-     */
-    protected static $_vars = [];
-
-    /**
+     * Assign.
      * @param string|array $name
      * @param mixed $value
      */
-    public static function assign($name, $value = null)
+    public static function assign(string|array $name, mixed $value = null): void
     {
-        static::$_vars = \array_merge(static::$_vars, \is_array($name) ? $name : [$name => $value]);
+        $request = request();
+        $request->_view_vars = array_merge((array) $request->_view_vars, is_array($name) ? $name : [$name => $value]);
     }
 
     /**
+     * Render.
      * @param string $template
      * @param array $vars
      * @param string|null $app
-     * @return false|string
+     * @param string|null $plugin
+     * @return string
      */
-    public static function render(string $template, array $vars, string $app = null)
+    public static function render(string $template, array $vars, ?string $app = null, ?string $plugin = null): string
     {
-        $request = \request();
-        $plugin = $request->plugin ?? '';
-        $config_prefix = $plugin ? "plugin.$plugin." : '';
-        $view_suffix = \config("{$config_prefix}view.options.view_suffix", 'html');
-        $app = $app === null ? $request->app : $app;
-        $base_view_path = $plugin ? \base_path() . "/plugin/$plugin/app" : \app_path();
-        $view_path = $app === '' ? "$base_view_path/view/$template.$view_suffix" : "$base_view_path/$app/view/$template.$view_suffix";
-
-        \extract(static::$_vars, \EXTR_SKIP);
-        \extract($vars, \EXTR_SKIP);
-        \ob_start();
+        $request = request();
+        $plugin = $plugin === null ? ($request->plugin ?? '') : $plugin;
+        $configPrefix = $plugin ? "plugin.$plugin." : '';
+        $viewSuffix = config("{$configPrefix}view.options.view_suffix", 'html');
+        $app = $app === null ? ($request->app ?? '') : $app;
+        $baseViewPath = $plugin ? base_path() . "/plugin/$plugin/app" : app_path();
+        $__template_path__ = $template[0] === '/' ? base_path() . "$template.$viewSuffix" : ($app === '' ? "$baseViewPath/view/$template.$viewSuffix" : "$baseViewPath/$app/view/$template.$viewSuffix");
+        if(isset($request->_view_vars)) {
+            extract((array)$request->_view_vars);
+        }
+        extract($vars);
+        ob_start();
         // Try to include php file.
         try {
-            include $view_path;
+            include $__template_path__;
         } catch (Throwable $e) {
-            static::$_vars = [];
-            \ob_end_clean();
+            ob_end_clean();
             throw $e;
         }
-        static::$_vars = [];
-        return \ob_get_clean();
-    }
 
+        return ob_get_clean();
+    }
 }

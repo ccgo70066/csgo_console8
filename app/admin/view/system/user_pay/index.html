@@ -1,0 +1,229 @@
+<include file="/public/header"/>
+<style>
+    .layui-bg-white .layui-input {
+        border: 0px;
+    }
+    .layui-form-item .layui-input-inline {
+        /*width: 220px;*/
+    }
+</style>
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="uid" class="layui-input" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('昵称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="nickname" class="layui-input" type="text" placeholder="{:__('昵称')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('steamID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="mobile" class="layui-input" type="text" placeholder="{:__('steamID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('邮箱')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="email" class="layui-input" type="text" placeholder="{:__('邮箱')}"/>
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <div class="layui-form-item">
+
+                    <div class="layui-inline">
+                        <button id="search_btn"  class="layui-btn icon-btn btn-s" lay-filter="formSearch" lay-submit >
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <div style="float: left"><a class="layui-table-text" data-title="{:__('充值')}"
+                                data-url="{:url('/system/UserPay/add_recharge')}?id={{d.id}}" lay-event="edit" data-area="755px,500px">{:__('充值')}</a></div>
+
+</script>
+
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    var dataLists;
+    layui.use(['table', 'admin', 'layer', 'jquery','form','laydate'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        dataLists = [];
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/system/UserPay/index')}?id={$user_id}",
+            page: true,
+            limit: 10,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limits: [10,20,50,100,500,1000],
+            even: true,
+            // cellMinWidth: '100px',
+            cols: [[
+                {field: 'uid', align: 'center', width: 500, title: '用户ID',fixed: 'left', templet: function (d) {
+                        return '<span data-value="' + d.uid + '" onDblClick="getSpanId(this)">' + d.uid + '</span>';
+                    }},
+                {field: 'nickname', align: 'left', width: 300, title: '{:__("昵称")}', templet: function (d) {
+                        return '<span data-value="' + d.nickname + '" onDblClick="getSpanId(this)">' + d.nickname + '</span>';
+                    }},
+
+                {field:'avatar', width: 200, templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.avatar+'">';
+                    }, title:'{:__("头像")}'},
+                {field: 'mobile', align: 'center', width: 200, title: '{:__("steamID")}', templet: function (d) {
+                        return '<span data-value="' + d.mobile + '" onDblClick="getSpanId(this)">' + d.mobile + '</span>';
+                    }},
+                {field: 'email', align: 'center', width: 200, title: '{:__("邮箱")}', templet: function (d) {
+                        return '<span data-value="' + d.email + '" onDblClick="getSpanId(this)">' + d.email + '</span>';
+                    }},
+                // {field: 'invite_code2', align: 'center', width: 100, title: '{:__("推广码")}', templet: function (d) {
+                //         return '<span data-value="' + d.invite_code2 + '" onDblClick="getSpanId(this)">' + d.invite_code2 + '</span>';
+                //     }},
+
+                // {
+                //     field: 'is_online',align: 'center', width: 100, templet: function (d) {
+                //         var colsArr = [];
+                //         colsArr['1'] = '在线';
+                //         colsArr['0'] = '离线';
+                //         var colorArr = [];
+                //         colorArr['0'] = 'red';
+                //         colorArr['1'] = 'blue';
+                //         return '<span style="color:' + colorArr[d.is_online] + '">' + colsArr[d.is_online] + '</span>';
+                //     }, title: '{:__("是否在线")}'
+                // },
+                // {
+                //     field: 'status', width: 80, templet: function (d) {
+                //         var colsArr = [];
+                //         colsArr['1'] = '正常';
+                //         colsArr['0'] = '封禁';
+                //         colsArr['-1'] = '注销';
+                //         var colorArr = [];
+                //         colorArr['1'] = 'black';
+                //         colorArr['0'] = 'red';
+                //         colorArr['-1'] = 'blue';
+                //         return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                //     },  title: '{:__("状态")}'
+                // },
+                // {field: 'join_time', align: 'center', width: 200, sort: true,  title: '{:__("注册时间")}'},
+                {align: 'center', toolbar: '#tableBar', width:function(){return 1;}, fixed: 'right', title: '{:__("操作")}'},
+            ]],
+            done: function (res, curr, count) {
+                var $data = $('div[lay-id="lay-tableList"]').find('.layui-table-body').find('tr').eq(0).find('td');
+                var $head = $('div[lay-id="lay-tableList"]').find('.layui-table-header').find('tr').eq(0).find('th');
+                for (var i = 0; i < $data.length; i++) {
+                    var l1 = $data.eq(i).find('div').width();
+                    var l2 = $head.eq(i).find('div').width();
+                    if (l1 > l2) {
+                        $head.eq(i).find('div').width(l1);
+                    } else {
+                        $data.eq(i).find('div').width(l2);
+                    }
+                }
+
+                $('.btn-s').click(function (){
+                    isTable.config.url = "{:url('/system/UserPay/index')}"
+                })
+                dataLists = res.data;
+            }
+        })
+
+        //table字段排序，重新table加载
+        layuiTableSortReload(table, 'lay-tableList');
+
+        //时间控件修改-日期选择组件
+        var laydate = layui.laydate;
+        dayController('#regTime', laydate);
+        dayController('#loginTime', laydate);
+
+        //导出按钮默认能点击
+        $('#search_btn').attr('value', 0);
+
+        // 监听第一个按钮的点击事件---搜索
+        $('#search_btn').click(function() {
+            // 禁用按钮--导出后状态还原=不能点
+            $(this).attr('value', 1);
+            var where_type=  layui.$('.layui-form').parent().serialize();
+            $('#search_btn').attr('where_type', where_type);
+        });
+    });
+
+    function getSpanId(obj) {
+        let data = $(obj).attr('data-value');
+        copyText(data);
+    }
+
+    function createElement(text) {
+        var isRTL = document.documentElement.getAttribute('dir') === 'rtl';
+        var element = document.createElement('textarea');
+        // 防止在ios中产生缩放效果
+        element.style.fontSize = '12pt';
+        // 重置盒模型
+        element.style.border = '0';
+        element.style.padding = '0';
+        element.style.margin = '0';
+        // 将元素移到屏幕外
+        element.style.position = 'absolute';
+        element.style[isRTL ? 'right' : 'left'] = '-9999px';
+        // 移动元素到页面底部
+        let yPosition = window.pageYOffset || document.documentElement.scrollTop;
+        element.style.top = `${yPosition}px`;
+        //设置元素只读
+        element.setAttribute('readonly', '');
+        element.value = text;
+        document.body.appendChild(element);
+        return element;
+    }
+
+    function copyText(text) {
+        var element = createElement(text);
+        element.select();
+        element.setSelectionRange(0, element.value.length);
+        document.execCommand('copy');
+        element.remove();
+        layer.msg("已复制到剪切板");
+    }
+</script>
+
+<link href="__STATICADMIN__css/option-menu.css?v={:release()}" rel="stylesheet" type="text/css" />
+<script>
+    reloadOptionMenu();
+    photoView();
+</script>

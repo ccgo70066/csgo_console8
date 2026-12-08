@@ -1,0 +1,266 @@
+<include file="/public/header" />
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<style>
+   .layui-radio-disabled > i {
+    color: #4f5966 !important;
+}
+</style>
+<div class="layui-fluid layui-bg-white">
+   <form class="layui-form">
+      <div class="layui-fluid layui-bg-white">
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('昵称')}</b></label>
+            <div class="layui-input-inline">
+               <div class="layui-input readonly" style="display: flex;align-items: center;word-break: break-all;">{$userInfo['nickname']}</div>
+            </div>
+            <label class="layui-form-label"><b>{:__('推广码')}</b></label>
+            <div class="layui-input-inline">
+               <div class="layui-input readonly" style="display: flex;align-items: center;word-break: break-all;">{$userInfo['invite_code']}</div>
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('steamID')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$userInfo['mobile']}" readonly="readonly" type="text" class="layui-input readonly"/>
+            </div>
+        <label class="layui-form-label"><b>{:__('VIP等级')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$business['vip_level']}" type="text" readonly class="layui-input readonly"/>
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('Ⓖ币余额')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$business['amount']}" readonly="readonly" type="text" class="layui-input readonly"/>
+            </div>
+               <label class="layui-form-label"><b>{:__('邀请码')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$userInfo['invite_code']}" readonly="readonly" type="text" class="layui-input readonly"/>
+            </div>
+         </div>
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('最后登录时间')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$userInfo['login_time']}" readonly="readonly" type="text" class="layui-input readonly"/>
+            </div>
+
+            <label class="layui-form-label"><b>{:__('状态')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$userInfo['status_name']}" readonly="readonly" type="text" class="layui-input readonly"/>
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('注册IP')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$userInfo['join_ip']}" readonly="readonly" type="text" class="layui-input readonly"  />
+               <input value="{$userInfo['join_region']}" readonly="readonly" type="text" class="layui-input readonly"  />
+            </div>
+
+            <label class="layui-form-label"><b>{:__('登录IP')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$userInfo['login_ip']}" readonly="readonly" type="text" class="layui-input readonly"  />
+               <input value="{$userInfo['login_region']}" readonly="readonly" type="text" class="layui-input readonly"  />
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+                                    <label class="layui-form-label"><b>{:__('交易链接')}</b></label>
+            <div class="layui-input-inline" style="width: 550px">
+               <input  value="{$business['transaction_url']}"type="text" readonly class="layui-input readonly"/>
+            </div>
+         </div>
+
+         <fieldset class="layui-elem-field layui-elem-quote">
+            <legend>主播数据</legend>
+            <div class="layui-field-box">
+               <div class="layui-form-item">
+                  <label class="layui-form-label" style="width: 85px;">{:__('累计充值金额')}</label>
+                  <div class="layui-input-inline">
+                     <input value="{$business['total_recharge']}" readonly="readonly" type="text" class="layui-input readonly"  />
+                  </div>
+                  <label class="layui-form-label" style="width: 85px;">{:__('赠送金额')}</label>
+                  <div class="layui-input-inline">
+                     <input value="{$business['give_amount']}" readonly="readonly" type="text" class="layui-input readonly"  />
+                  </div>
+               </div>
+               <div class="layui-form-item">
+                  <label class="layui-form-label" style="width: 85px;">{:__('取回金额')}</label>
+                  <div class="layui-input-inline">
+                     <input value="{$business['recovery_amount']}" readonly="readonly" type="text" class="layui-input readonly"  />
+                  </div>
+                  <label class="layui-form-label" style="width: 85px;">{:__('取回采购金额')}</label>
+                  <div class="layui-input-inline">
+                     <input value="{$business['recovery_amount2']}" readonly="readonly" type="text" class="layui-input readonly"  />
+                  </div>
+               </div>
+               <div class="layui-form-item">
+                  <label class="layui-form-label" style="width: 85px;">{:__('背包金额')}</label>
+                  <div class="layui-input-inline">
+                     <input value="{$business['bag_amount']}" readonly="readonly" type="text" class="layui-input readonly"  />
+                  </div>
+<!--                  <label class="layui-form-label" style="width: 85px;">{:__('累计兑换金额')}</label>-->
+<!--                  <div class="layui-input-inline">-->
+<!--                     <input value="{$business['total_exchange']}" readonly="readonly" type="text" class="layui-input readonly"  />-->
+<!--                  </div>-->
+               </div>
+            </div>
+         </fieldset>
+
+         <fieldset class="layui-elem-field layui-elem-quote">
+            <legend>主播权限</legend>
+            <div class="layui-field-box">
+               <div class="layui-form-item">
+                  <label class="layui-form-label" style="width: 85px;">{:__('开箱功能')}</label>
+                  <div class="layui-input-inline">
+                     <input type="radio" disabled value="1" title="是" <eq name="$business['base_box_power']" value="1">checked</eq>>
+                     <input type="radio" disabled value="0" title="否" <eq name="$business['base_box_power']" value="0">checked</eq>>
+                  </div>
+                  <label class="layui-form-label" style="width: 85px;">{:__('开箱出金档位')}</label>
+                  <div class="layui-input-inline">
+                     <select name="box_play_level" disabled>
+                        <option value="">未设置</option>
+                        <volist name="boxPlayLevels" id="item" key="key9">
+                           <option value="{$key9}"
+                           <in name="$key9" value="$business['box_play_level']">selected</in>
+                           >{$item}
+                           </option>
+                        </volist>
+                     </select>
+                  </div>
+
+               </div>
+               <div class="layui-form-item">
+                  <label class="layui-form-label" style="width: 85px;">{:__('开箱出红档位')}</label>
+                  <div class="layui-input-inline">
+                     <select name="box_play_level2" disabled>
+                        <option value="">未设置</option>
+                        <volist name="boxPlayLevels" id="item" key="key9">
+                           <option value="{$key9}"
+                           <in name="$key9" value="$business['box_play_level2']">selected</in>
+                           >{$item}
+                           </option>
+                        </volist>
+                     </select>
+                  </div>
+                  <label class="layui-form-label" style="width: 85px;">{:__('开箱出紫档位')}</label>
+                  <div class="layui-input-inline">
+                     <select name="box_play_level3" disabled>
+                        <option value="">未设置</option>
+                        <volist name="boxPlayLevels" id="item" key="key9">
+                           <option value="{$key9}"
+                           <in name="$key9" value="$business['box_play_level3']">selected</in>
+                           >{$item}
+                           </option>
+                        </volist>
+                     </select>
+                  </div>
+               </div>
+                              <div class="layui-form-item">
+                  <label class="layui-form-label" style="width: 85px;">{:__('对战功能')}</label>
+                  <div class="layui-input-inline">
+                     <input type="radio" disabled name="battle_power" value="0" title="是" <eq name="$business['battle_power']" value="1">checked</eq>>
+                     <input type="radio" disabled name="battle_power" value="1" title="否" <eq name="$business['battle_power']" value="0">checked</eq>>
+                  </div>
+                  <label class="layui-form-label" style="width: 85px;">{:__('对战出金档位')}</label>
+                  <div class="layui-input-inline">
+                     <select name="battle_level" disabled>
+                        <option value="">未设置</option>
+                        <volist name="boxPlayLevels" id="item" key="key91">
+                           <option value="{$key91}"
+                           <in name="$key91" value="$business['battle_level']">selected</in>
+                           >{$item}
+                           </option>
+                        </volist>
+                     </select>
+                  </div>
+               </div>
+               <div class="layui-form-item">
+                  <label class="layui-form-label" style="width: 85px;">{:__('对战出红档位')}</label>
+                  <div class="layui-input-inline">
+                     <select name="battle_level2" disabled>
+                        <option value="">未设置</option>
+                        <volist name="boxPlayLevels" id="item" key="key91">
+                           <option value="{$key91}"
+                           <in name="$key91" value="$business['battle_level2']">selected</in>
+                           >{$item}
+                           </option>
+                        </volist>
+                     </select>
+                  </div>
+                  <label class="layui-form-label" style="width: 85px;">{:__('对战出紫档位')}</label>
+                  <div class="layui-input-inline">
+                     <select name="battle_level3" disabled>
+                        <option value="">未设置</option>
+                        <volist name="boxPlayLevels" id="item" key="key91">
+                           <option value="{$key91}"
+                           <in name="$key91" value="$business['battle_level3']">selected</in>
+                           >{$item}
+                           </option>
+                        </volist>
+                     </select>
+                  </div>
+               </div>
+               <div class="layui-form-item">
+                  <label class="layui-form-label" style="width: 85px;">{:__('开箱不走沉底')}</label>
+                  <div class="layui-input-inline">
+                     <input type="radio" disabled name="box_bottom_power" value="0" title="关闭" <eq name="$business['box_bottom_power']" value="0">checked</eq>>
+                     <input type="radio" disabled name="box_bottom_power" value="1" title="开启" <eq name="$business['box_bottom_power']" value="1">checked</eq>>
+                  </div>
+                  <label class="layui-form-label" style="width: 85px;">{:__('对战不走沉底')}</label>
+                  <div class="layui-input-inline">
+                     <input type="radio" disabled name="battle_bottom_power" value="0" title="关闭" <eq name="$business['battle_bottom_power']" value="0">checked</eq>>
+                     <input type="radio" disabled name="battle_bottom_power" value="1" title="开启" <eq name="$business['battle_bottom_power']" value="1">checked</eq>>
+                  </div>
+               </div>
+               <div class="layui-form-item">
+
+                  <label class="layui-form-label" style="width: 85px;">{:__('出红功能')}</label>
+                  <div class="layui-input-inline">
+                     <select name="amount_level" disabled>
+                        <option value="">未设置</option>
+                        <volist name="amountLevels" id="item" key="key8">
+                           <option value="{$key8}"
+                           <in name="$key8" value="$business['amount_level']">selected</in>
+                           >{$item}
+                           </option>
+                        </volist>
+                     </select>
+                  </div>
+               </div>
+               <div class="layui-form-item">
+              <label class="layui-form-label" style="width: 85px;">{:__('ROLL房功能')}</label>
+                  <div class="layui-input-inline">
+                     <input type="radio" disabled value="1" title="是" <eq name="$business['roll_power']" value="1">checked</eq>>
+                     <input type="radio" disabled value="0" title="否" <eq name="$business['roll_power']" value="0">checked</eq>>
+                  </div>
+                  <label class="layui-form-label" style="width: 85px;">{:__('取回功能')}</label>
+                  <div class="layui-input-inline">
+                     <input type="radio" disabled value="1" title="是" <eq name="$business['recovery_power']" value="1">checked</eq>>
+                     <input type="radio" disabled value="0" title="否" <eq name="$business['recovery_power']" value="0">checked</eq>>
+                  </div>
+               </div>
+
+                              <div class="layui-form-item">
+                                                   <label class="layui-form-label" style="width: 85px;">{:__('充值功能')}</label>
+                  <div class="layui-input-inline">
+                     <input type="radio" disabled value="1" title="是" <eq name="$business['recharge_power']" value="1">checked</eq>>
+                     <input type="radio" disabled value="0" title="否" <eq name="$business['recharge_power']" value="0">checked</eq>>
+                  </div>
+                  <label class="layui-form-label" style="width: 85px;">{:__('自动充值')}</label>
+                  <div class="layui-input-inline">
+                     <input type="radio" disabled name="is_auto_recharge" value="1" title="是" <eq name="$business['is_auto_recharge']" value="1">checked</eq>>
+                     <input type="radio" disabled name="is_auto_recharge" value="0" title="否" <eq name="$business['is_auto_recharge']" value="0">checked</eq>>
+                  </div>
+
+               </div>
+            </div>
+         </fieldset>
+
+      </div>
+   </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

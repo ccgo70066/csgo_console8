@@ -1,0 +1,70 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<style>
+   .layui-bg-white .layui-input {
+      border:0px;
+   }
+
+   .layui-form-item .layui-input-inline {
+   }
+</style>
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+   <div class="layui-fluid" >
+      <div class="layui-tab">
+         <ul class="layui-tab-title">
+            <li class="layui-this">详细信息</li>
+         </ul>
+         <div class="layui-tab-content">
+            <div class="layui-tab-item layui-show">
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('ID')}</b></label>
+                  <div class="layui-input-block">
+                     <input value="{$data['id']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('模块')}</b></label>
+                  <div class="layui-input-block">
+                     <input value="{$data['module']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('标识')}</b></label>
+                  <div class="layui-input-block">
+                     <input value="{$data['mark']}" readonly="readonly" type="text" class="layui-input"  />（订单ID）
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('备注')}</b></label>
+                  <div class="layui-input-block">
+                     <input value="{$data['memo']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('扩展信息')}</b></label>
+                  <div class="layui-input-block">
+                     <textarea cols="100" rows="12">{$data['extend']}</textarea>
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('请求时间')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['create_time']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

@@ -1,0 +1,91 @@
+<include file="/public/header"/>
+<style>
+    .layui-form-item .layui-form-label {
+        text-align: left;
+        left: -14px;
+        width: 70px;
+        /*width: 220px;*/
+    }
+    .laytable-cell-1-0-2{
+        width: auto !important;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <!-- // 自定义搜索参数 -->
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="user_id" class="layui-input" onkeyup="this.value=this.value.replace(/\D/g,'')" type="text" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('行为')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="action" class="layui-input" onkeyup="this.value=this.value.replace(/[^0-9a-zA-Z\/_]/g,'')" type="text" placeholder="{:__('行为')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('创建时间')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="create_time" lay-datetime data-range="true" data-type="date"
+                                   data-dateformat="yyyy-MM-dd HH:mm:ss" class="layui-input" type="text"
+                                   placeholder="{:__('创建时间')}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <!-- // 默认搜索 -->
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit><i
+                                class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a class="layui-table-text" data-url="{:url('/system/runlog/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<script>
+    layui.use(['admin', 'table'], function () {
+
+        var table = layui.table;
+
+        var isTable = table.render({
+            elem: "#lay-tableList"
+            , url: "{:url('/system/runlog/index')}"
+            , page: true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            , limit: 20
+            , limits: [20, 50, 100, 500, 1000]
+            , cellMinWidth: 100
+            , cols: [[
+                {type: 'checkbox', width: 50},
+                {field: 'id', align: 'center', sort: true, width: 80, title: 'ID'},
+                {field: 'user_id', width: 120, title: '{:__("用户ID")}'},
+                {field: 'action', width: 200, title: '{:__("行为")}'},
+                {field: 'msg', title: '{:__("内容")}'},
+                {field: 'create_time', width: 180, title: '{:__("创建时间")}'},
+            ]]
+        })
+
+    })
+</script>

@@ -1,0 +1,20 @@
+<include file="/public/header" />
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <div id="demoCanvas" style="width:900px ;height: 450px;" sbga_val="{$image}" >
+</div>
+
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+<script src="__STATICADMIN__layui/svga.min.js"></script>
+<script>
+    var player = new SVGA.Player('#demoCanvas');
+    var parser = new SVGA.Parser('#demoCanvas'); // 如果你需要支持 IE6+，那么必须把同样的选择器传给 Parser。
+    var restar =$("#demoCanvas").attr('sbga_val');
+    //加载svga动画
+    parser.load(restar, function(videoItem) {
+        player.setVideoItem(videoItem);
+        player.startAnimation();
+    })
+</script>

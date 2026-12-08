@@ -1,0 +1,185 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 60px">{:__('饰品名称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="goods_name" class="layui-input" type="text" placeholder="{:__('饰品名称')}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加饰品页面 -->
+                        <button auth-hide="{:$auth->check('/contract/goods/goods_list')}" class="layui-btn icon-btn"
+                                lay-open="" data-title="{:__('添加')}" data-area="90%,90%" data-maxmin="true"
+                                data-url="{:url('/contract/goods/goods_list')}">
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <button auth-hide="{:$auth->check('/contract/goods/goods_batch_del')}" class="layui-btn layui-btn-danger icon-btn" onclick="batchDel()">
+                            <i class="layui-icon layui-icon-delete"></i>{:__('批量删除')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/contract/goods/goods_del')}" class="layui-table-text" data-url="{:url('/contract/goods/goods_del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList",
+            id: "lay-tableList",
+            url: "{:url('/contract/goods/index')}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 100,
+            limits: [100,200,500],
+            even: true,
+            cellMinWidth:100,
+            cols: [[
+                {type: 'checkbox', fixed: 'left'},
+                {field:'goods_image', width:'6%', templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.goods_image+'">';
+                    }, title:'{:__("图片")}'},
+                {field:'goods_name', width:'24%', title:'{:__("饰品名称")}'},
+                {field:'goods_color', width:'12%', title:'{:__("调整颜色")}', templet: function(d){
+                        return '<select name="goods_color" class="layui-border" data-id="' + d.id + '" onchange="changeColor(this)" lay-ignore>' + goodsColorOptions(d.goods_color) + '</select>';
+                    }},
+                {field:'goods_price', width:'12%', sort: true, title:'{:__("添加时价格(USD)")}', edit:'text'},
+                {field:'original_price', width:'12%', sort: true, title:'{:__("市场价(USD)")}'},
+                {field:'show_price', width:'12%', sort: true, title:'{:__("平台价(USD)")}', style: 'background-color: #FFFFCC;'},
+                {field:'price_change', width:'8%', title:'{:__("价格变化")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '否';
+                        colsArr['1'] = '是';
+                        var colorArr = [];
+                        colorArr['0'] = 'blue';
+                        colorArr['1'] = 'red';
+                        return '<span style="color:' + colorArr[d.price_change] + '">' + colsArr[d.price_change] + '</span>';
+                    }},
+                {field:'on_sale_stock', width:'8%', title:'{:__("库存")}'},
+                {align: 'center', toolbar: '#tableBar', width:120, fixed: 'right', title: '{:__("操作")}'},
+            ]]
+        });
+
+        table.on('tool(lay-tableList)', function(obj) {
+            if (obj.event === 'del') {
+                layer.confirm('确认删除？', function (index) {
+                    layer.close(index);
+
+                    $.ajax({
+                        method: 'post',
+                        url: "{:url('/contract/goods/goods_del')}",
+                        data: { id: obj.data.id },
+                        //返回数据成功
+                        success: function (data) {
+                            if (data.code === 200){
+                                layer.msg(data.msg);
+                                window.location.reload();
+                            } else {
+                                layer.msg(data.msg, {icon: 2, time:3000});
+                            }
+                        },
+                    })
+
+                });
+            }
+        });
+
+        table.on('edit(lay-tableList)', function(obj){
+            editGoods(obj.data.id, obj.field, obj.value);
+        });
+
+        //双击复制
+        table.on('rowDouble(lay-tableList)', function(obj){
+            var data = obj.data;
+            copyText(data.goods_name);
+        });
+    });
+
+    function batchDel() {
+        var data = layui.table.checkStatus('lay-tableList').data;
+        if (data.length === 0) {
+            layui.layer.msg('请选择要删除的饰品', {icon: 2, time: 2000});
+            return;
+        }
+        var ids = [];
+        for (var i = 0; i < data.length; i++) {
+            ids.push(data[i].id);
+        }
+        layui.layer.confirm('确认删除选中的 ' + ids.length + ' 个饰品？', function (index) {
+            layui.layer.close(index);
+            layui.jquery.ajax({
+                method: 'post',
+                url: "{:url('/contract/goods/goods_batch_del')}",
+                data: { ids: ids },
+                success: function (res) {
+                    if (res.code === 200) {
+                        layui.layer.msg(res.msg);
+                        window.location.reload();
+                    } else {
+                        layui.layer.msg(res.msg, {icon: 2, time: 3000});
+                    }
+                },
+            });
+        });
+    }
+
+    function changeColor(obj) {
+        let id = $(obj).attr('data-id');
+        let field = $(obj).attr('name');
+        editGoods(id, field, obj.value);
+    }
+
+    function editGoods(id, field, value) {
+        $.ajax({
+            method: 'post',
+            url: "{:url('/contract/goods/goods_edit')}",
+            data: { id: id, field: field, value: value,},
+            //返回数据成功
+            success: function (data) {
+                if (data.code === 200){
+                    layer.msg(data.msg);
+                } else {
+                    layer.msg(data.msg, {icon: 2, time:3000});
+                }
+            },
+        })
+    }
+
+    photoView();
+</script>

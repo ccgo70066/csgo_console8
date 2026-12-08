@@ -1,0 +1,145 @@
+<include file="/public/header"/>
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>物品名称</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="name" placeholder="请输入" required="1" lay-verify="required" value="{$data.name}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>多语言</label>
+                <div class="layui-input-block">
+                    <table class="layui-table">
+                        <thead>
+                            <tr>
+                                <th>语言</th>
+                                <th>名称</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <volist name="data.name_json" id="vo" key="i">
+                                <tr>
+                                    <td><input type="text" class="layui-input" name="name_json[key][]" value="{$key}"></td>
+                                    <td><input type="text" class="layui-input" name="name_json[value][]" value="{$vo}"></td>
+                                    <td><i class="layui-icon fa-times" data-name="name_json" onclick="layui.admin.resetInput(this);"></i></td>
+                                </tr>
+                            </volist>
+                        </tbody>
+                    </table>
+                    <button type="button" class="layui-btn layui-btn-normal layui-jsonvar-add" data-name="name_json">追加</button>
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>封面图</label>
+                <div class="layui-input-block">
+                    <input lay-verify="required" type="text" name="image" style="display: none" value="{$data.image}" class="layui-input layui-input-upload image" >
+                    <button type="button" class="layui-btn" upload-dir="box" lay-upload="image" data-type="images" data-accept="file" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.image) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg image" src="{:cdnurl($data.image)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">市场建议价</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" class="layui-input readonly" id="box_price" onblur="changeBoxPrice()"
+                           name="price" placeholder="请输入" disabled <gt name="$data.id" value="0">value="{$data.suggested_price}"<else/>value="0"</gt> />
+                </div>
+                              <label class="layui-form-label"><font color="red">* </font> 所需充值等级</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <select name="need_recharge_level" lay-search="">
+                        <option value="">请选择</option>
+                        <volist name="rechargeLevel" id="vo">
+                            <option value="{$vo.level}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <in name="$vo.level" value="$data.need_recharge_level">selected</in>
+                            </if>
+                            >{$vo.level}级 (所需经验值:{$vo.accumulate_num})
+                            </option>
+                        </volist>
+                    </select>
+
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+<!--                <label class="layui-form-label"><font color="red">* </font>排序</label>-->
+<!--                <div class="layui-input-inline">-->
+<!--                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="sort" placeholder="请输入"-->
+<!--                           lay-verify="required" <gt name="$data.id" value="0">value="{$data.sort}"<else/>value="100"</gt>/>-->
+<!--                </div>-->
+
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <volist name="statusList" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script>
+    layui.use(['admin', 'layer', 'jquery'], function () {
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+
+
+    })
+
+    function changeBoxPrice() {
+        let boxPrice = $('#box_price').val();
+        let ratio = $('#discount_ratio').val();
+        if (ratio<=0) {
+            layer.msg('折扣率必需大于0', {icon: 2, time:3000});
+            return;
+        }
+        let result = boxPrice*ratio/100;
+        $('#discount_price').val(result.toFixed(2));
+    }
+</script>
+

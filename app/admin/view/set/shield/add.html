@@ -1,0 +1,110 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+
+
+            <div class="layui-form-item" >
+                                <div class="layui-card">
+<!--                <label class="layui-form-label"><font color="red">* </font>名称</label>-->
+<!--                <div class="layui-input-inline">-->
+<!--                    <input class="layui-input" lay-verify="required"  name="name" placeholder="" required="1" value="{$data.name}" >-->
+<!--                </div>-->
+                                    <table class="layui-table" lay-skin="nob">
+                                        <colgroup>
+<!--                                            <col width="250">-->
+                                            <col width="250">
+                                            <col width="100">
+                                        </colgroup>
+                                        <thead>
+                                        <tr>
+<!--                                            <th>名称</th>-->
+                                            <th>关键词</th>
+                                            <th>操作</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="layui-variable-content">
+
+                                        <volist name="$data" id="vo">
+                                            <tr>
+<!--                                                <td><input type="text" value="name"-->
+<!--                                                           class="layui-input layui-variable-key"-->
+<!--                                                           lay-verify="required">-->
+<!--                                                </td>-->
+                                                <td><input type="text" name="variable[]" value="{$vo}"
+                                                           class="layui-input layui-variable-value"></td>
+                                                <td><button type="button"
+                                                            class="layui-btn layui-btn-primary layui-btn-sm"><i
+                                                        class="layui-icon layui-icon-delete"></i></button></td>
+                                            </tr>
+                                        </volist>
+
+                                        </tbody>
+
+                                    </table>
+                                </div>
+                                <button type="button"
+                                        class="layui-btn layui-btn-normal layui-variable-add">{:__('新增一行')}</button>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+<script>
+    layui.use(['form', 'jquery', 'layedit', 'admin'], function () {
+
+        var form = layui.form;
+        var admin = layui.admin;
+        var jquery = layui.jquery;
+        // 渲染富文本编辑器
+        var layedit = layui.layedit;
+        var layindex = layedit.build('site_notice', { height: 110, color: '#ffffff' });
+
+        // 异步验证表单
+        form.verify({
+            siteClose: function (value) {
+                return layedit.sync(layindex);
+            }
+        });
+
+        // 增加变量
+        jquery('.layui-variable-add').on('click', function () {
+            var html = '<tr>';
+        //    html += '<td><input type="text" class="layui-input layui-variable-key"  lay-verify="required" ><\/td>';
+            html += '<td><input type="text" class="layui-input layui-variable-value"><\/td>';
+            html += '<td><button type="button" class="layui-btn layui-btn-primary layui-btn-sm"><i class="layui-icon layui-icon-delete"><\/i><\/button><\/td>';
+            html += '<\/tr>';
+            jquery('#layui-variable-content').append(html);
+        })
+
+        // 改变表单值
+      //  jquery('body').on('change', '.layui-variable-key', function () {
+            jquery('body').on('change', '.layui-variable-value', function () {
+            var that = jquery(this),
+             //   name = 'variable[' + that.val() + ']';
+                name = 'name[]';
+            jquery(that).parents('tr').find('.layui-variable-value').attr('name', name);
+        })
+
+        // 删除自定义变量
+        jquery('body').on('click', '#layui-variable-content .layui-btn', function () {
+            jquery(this).parents('tr').remove();
+        })
+    });
+</script>

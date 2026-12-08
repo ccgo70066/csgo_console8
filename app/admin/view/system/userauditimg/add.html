@@ -1,0 +1,42 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid">
+  <form class="layui-form layui-card" >
+
+    <div class="layui-card-body">
+      <gt name="$data.id" value="0">
+        <input type="text" name="id" value="{$data.id}" hidden="">
+        <else/>
+        <input type="text" name="id" value="" hidden="">
+      </gt>
+      <div class="layui-form-item" >
+        <label class="layui-form-label">用户ID</label>
+        <div class="layui-input-block"><input class="layui-input" placeholder="请输入" lay-verify=""value="{$data.uid}" readonly="readonly"></div>
+      </div>
+
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">{:__('状态')}</label>
+        <div class="layui-input-block">
+          <input name="status" type="radio" value="2" title="{:__('通过')}" checked/>
+          <input name="status" type="radio" value="3" title="{:__('不通过')}"/>
+        </div>
+      </div>
+<!--      <div class="layui-form-item" >-->
+<!--        <label class="layui-form-label">理由</label>-->
+<!--        <div class="layui-input-block">-->
+<!--          <textarea class="layui-textarea" name="content" placeholder="请输入不通过理由" ></textarea>-->
+<!--        </div>-->
+<!--      </div>-->
+
+
+      <div class="layui-footer layui-form-footer">
+        <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+        <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+      </div>
+  </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

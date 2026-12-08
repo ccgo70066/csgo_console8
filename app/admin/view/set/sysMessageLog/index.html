@@ -1,0 +1,108 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline"></div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button auth-hide="{:$auth->check('/set/SysMessageLog/add')}" class="layui-btn icon-btn" lay-open="" data-title="{:__('添加')}" data-area="80%, 90%" data-maxmin="true" data-url="{:url('/set/SysMessageLog/add')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/set/SysMessageLog/edit')}" class="layui-table-text" data-title="{:__('编辑')}" data-area="755px, 550px" data-maxmin="true"
+       data-url="{:url('/set/SysMessageLog/edit')}?id={{d.id}}" lay-event="edit" >{:__('编辑')}</a>
+    <div class="layui-divider layui-divider-vertical"></div>
+    <a auth-hide="{:$auth->check('/set/SysMessageLog/del')}" class="layui-table-text" data-url="{:url('/set/SysMessageLog/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<script>
+    layui.use(['table', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/set/SysMessageLog/index')}"
+            ,page: true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,limit: 20
+            ,limits: [20,50,100,500,1000]
+            ,even: true
+            ,cellMinWidth:100
+            ,cols: [[
+                {field:'text',width: 480,title:'{:__("文本")}'},
+                // {
+                //     field: 'image', templet: function (d) {
+                //         if (d.image == '' || d.image == null) {
+                //             return '';
+                //         }
+                //         return '<img class="66buff_photo" style="height: 30px!important;" src="' + cdnurl(d.image) + '">';
+                //     }, title: '{:__("图片")}'
+                // },
+                {
+                    field: 'action_text', title: '{:__("动作类型")}'
+                },
+                // {field:'show_time',width: 180,sort: true,title:'{:__("展示时间")}'},
+                {field:'create_time',width: 180,sort: true,title:'{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', width:218, fixed: 'right', title: '{:__("操作")}'},
+            ]]
+        })
+    })
+</script>
+
+<script>
+    $(function () {
+        layui.use(['jquery'], function () {
+
+            $('body').on('click', '.66buff_photo', function (e, value, row, index) {
+                var Layer = layui.layer;
+                var data = [];
+                arr = $(this).parent().find("img");
+                $.each(arr, function (index, value) {
+                    url = value.src;
+
+                    data.push({
+                        src: url,
+                        thumb: url
+                    });
+                });
+                Layer.photos({
+                    photos: {
+                        "start": $(this).index(),
+                        "data": data
+                    },
+                    shadeClose: true,
+                    closeBtn: 2,
+                    anim: 10 //0-6的选择，指定弹出图片动画类型，默认随机（请注意，3.0之前的版本用shift参数）
+                });
+            })
+        })});
+
+</script>

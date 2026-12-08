@@ -1,0 +1,197 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid">
+    <form class="layui-form layui-card" >
+
+        <div class="layui-card-body">
+        <gt name="$data.id" value="0">
+            <input type="text" name="id" value="{$data.id}" hidden="">
+            <else/>
+            <input type="text" name="id" value="" hidden="">
+        </gt>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>{:__('渠道大类')}</label>
+                <div class="layui-input-inline">
+                    <php>$Type_LIST = \app\common\model\payx\PayxMethod::TYPE_LIST;</php>
+                    <select name="type" lay-verify="required">
+                        <volist name="Type_LIST" id="vo">
+                            <option value="{$key}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <eq name="$key" value="$data.type">selected</eq>
+                            </if>
+                            >{$vo}</option>
+                        </volist>
+                    </select>
+                </div>
+
+                <label class="layui-form-label">{:__('支付公司')}</label>
+                <div class="layui-input-inline">
+                    <php>$companyList = \app\common\model\payx\PayxCompany::selectList();</php>
+                    <select name="company_id" lay-search="">
+                        <option value="0">{:__('请选择')}</option>
+                        <volist name="companyList" id="vo">
+                            <option value="{$key}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <eq name="$key" value="$data.company_id">selected</eq>
+                            </if>
+                            >{$vo}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>{:__('渠道名称')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="name" placeholder="请输入" lay-verify="required" value="{$data.name}">
+                </div>
+
+                <label class="layui-form-label">{:__('产品编码')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="code" placeholder="请输入" value="{$data.code}">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('币种代码')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="currency_code" placeholder="请输入" value="{$data.currency_code}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('币种符号')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="currency_symbol" placeholder="请输入" value="{$data.currency_symbol}">
+                </div>
+
+                <label class="layui-form-label">{:__('礼品卡类型')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="giftcard_type" placeholder="请输入" value="{$data.giftcard_type}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('最小充值金额')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="amount_min" placeholder="请输入" type="number" step="0.000001" value="{$data.amount_min}">
+                </div>
+
+                <label class="layui-form-label">{:__('最大充值金额')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="amount_max" placeholder="请输入" type="number" step="0.000001" value="{$data.amount_max}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('汇率')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="rate" placeholder="请输入" type="number" step="0.0000000001" value="{$data.rate}">
+                </div>
+
+                <label class="layui-form-label">{:__('钱包类型')}</label>
+                <div class="layui-input-inline">
+                    <php>$Wallet_LIST = [''=>'请选择',1=>'phone',2=>'email'];</php>
+                    <select name="wallet_type">
+                        <volist name="Wallet_LIST" id="vo">
+                            <option value="{$key}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <eq name="$key" value="$data.wallet_type">selected</eq>
+                            </if>
+                            >{$vo}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('支持国家')}</label>
+                <div class="layui-input-block">
+                    <div id="country-xmselect"></div>
+                    <input type="hidden" name="country_ids" id="country-ids" value="{$data.country_ids}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('图标')}</label>
+                <div class="layui-input-block">
+                    <input readonly="readonly" type="text" name="icon" value="{$data.icon}" class="layui-input layui-input-upload image" >
+                    <button type="button" class="layui-btn" upload-dir="payx" lay-upload="image" data-type="images" data-accept="" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.icon) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg image" src="{:cdnurl($data.icon)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('排序')}</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="weigh" placeholder="请输入"
+                           <gt name="$data.id" value="0">value="{$data.weigh}"<else/>value="0"</gt>>
+                </div>
+
+                <label class="layui-form-label">{:__('状态')}</label>
+                <div class="layui-input-inline">
+                    <php>$Status_LIST = [0=>['title'=>'启用','value'=>'1','checked'=>true,],1=>['title'=>'禁用','value'=>'0','checked'=>false,],];</php>
+                    <volist name="Status_LIST" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-footer">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+
+<script>
+    <php>$countryOptionsJson = json_encode(\app\common\model\payx\Country::selectOptions(), JSON_UNESCAPED_UNICODE);</php>
+    layui.use(['form'], function () {
+        var $ = layui.$;
+        // 全部国家数据：[{name, value}]（使用原生 echo 输出，避免模板 htmlentities 转义破坏 JSON）
+        var countryData = <?php echo $countryOptionsJson; ?>;
+        // 编辑回显：当前已选国家ID
+        var countryInit = $('#country-ids').val() ? $('#country-ids').val().split(',') : [];
+
+        xmSelect.render({
+            el: '#country-xmselect',
+            tips: '{:__("请选择支持的国家")}',
+            filterable: true,
+            toolbar: { show: true, list: ['CLEAR', 'ALL', 'REVERSE'] },
+            model: { label: { type: 'count', count: 0 } },
+            prop: { name: 'name', value: 'value' },
+            data: countryData,
+            // 该版本 xmSelect 回显配置键为 initValue（非 init）
+            initValue: countryInit,
+            on: function (data) {
+                var arr = [];
+                data.arr.forEach(function (item) { arr.push(item.value); });
+                $('#country-ids').val(arr.join(','));
+            }
+        });
+    });
+</script>

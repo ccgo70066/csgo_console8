@@ -1,0 +1,75 @@
+<include file="/public/header"/>
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+            <input name="type" type="hidden" value="2" />
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>分类名称</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="name" placeholder="请输入" required="1" lay-verify="required" value="{$data.name}">
+                </div>
+            </div>
+
+            <div class="layui-form-item" style="display: none">
+                <label class="layui-form-label">icon图</label>
+                <div class="layui-input-block">
+                    <input readonly="readonly" type="text" name="image" value="{$data.image}" class="layui-input layui-input-upload image" >
+                    <button type="button" class="layui-btn" upload-dir="box" lay-upload="image" data-type="images" data-accept="image" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.image) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg image" src="{:cdnurl($data.image)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>排序</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input"
+                           name="sort" placeholder="请输入" lay-verify="required" <gt name="$data.id" value="0">value="{$data.sort}"<else/>value="100"</gt>>
+                </div>
+
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <php>$Status_LIST =
+                        [0=>['title'=>'启用','value'=>'1','checked'=>true,],1=>['title'=>'禁用','value'=>'0','checked'=>false,],];
+                    </php>
+                    <volist name="Status_LIST" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>

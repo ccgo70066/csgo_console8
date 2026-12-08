@@ -1,0 +1,32 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+            <div class="layui-form-item" >
+                <label class="layui-form-label" style="width: 66px"><font color="red">* </font>{:__('生成数量')}</label>
+                <div class="layui-input-inline">
+                    <input name="num" placeholder="{:__('输入数量')}" onkeyup="value=value.replace(/[^\d]/g,'')" value="10" type="text" class="layui-input"/>
+                    <input name="type" value="3" type="hidden"/>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var $ = layui.$,
+            form = layui.form;
+    });
+</script>

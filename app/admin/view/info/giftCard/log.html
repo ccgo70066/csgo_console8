@@ -1,0 +1,111 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="uid" class="layui-input" type="text" placeholder="{:__('使用人ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <button id="search_btn" class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+
+                    <div class="layui-inline"></div>
+                    <div class="layui-inline">
+                        <button auth-hide="{:$auth->check('/info/GiftCard/export_all')}" class="layui-btn icon-btn layui-btn-export" onclick="export_all()">
+                            {:__('导出')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    var dataLists;
+    layui.use(['table', 'layer', 'jquery'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/info/GiftCard/log')}?gift_id={$gift_id}&is_all={$is_all}"
+            ,page: true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,limit: 20
+            ,limits: [20,50,100,500,1000]
+            ,even: true
+            ,cellMinWidth:100
+            ,cols: [[
+                {field:'id', width:80, title:'{:__("ID")}'},
+                {field:'gift_name', title:'{:__("礼品卡名称")}'},
+                {field:'goods_image', width:80, title:'{:__("饰品图片")}', templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.goods_image+'">';
+                    }},
+                {field:'goods_name', title:'{:__("饰品名称")}'},
+                {field:'exchange_amount', title:'{:__("兑换金额")}'},
+                {field:'code', width:150, title:'{:__("CDK")}'},
+                {field:'user_name', title:'{:__("使用用户")}'},
+                {field:'uid', title:'{:__("使用人ID")}', templet: function (d) {
+                        return '<span data-value="' + d.uid + '" onDblClick="getSpanId(this)">' + d.uid + '</span>';
+                    }},
+                {field:'update_time',width: 160,sort: true,title:'{:__("使用时间")}'},
+            ]],
+            done: function (res, curr, count) {
+                dataLists = res.data;
+            }
+        })
+
+        //导出按钮默认能点击
+        $('#search_btn').attr('value', 0);
+        // 监听第一个按钮的点击事件---搜索
+        $('#search_btn').click(function() {
+            // 禁用按钮--导出后状态还原=不能点
+            $(this).attr('value', 1);
+            var where_type=  layui.$('.layui-form').parent().serialize();
+            $('#search_btn').attr('where_type', where_type);
+        });
+    })
+
+    function getSpanId(obj) {
+        let data = $(obj).attr('data-value');
+        copyText(data);
+    }
+
+    //导出data
+    function export_all() {
+        if(dataLists == null || dataLists.length === 0){
+            layui.layer.confirm('暂无导出数据！', {
+                btn: ['确定'],
+                shade: false //不显示遮罩
+            });
+        } else {
+            var whereType = $('#search_btn').attr('where_type');
+            window.location.href = "{:url('/info/GiftCard/export_all')}?gift_id={$gift_id}&is_all={$is_all}&"+ whereType;
+        }
+    }
+
+    photoView();
+</script>

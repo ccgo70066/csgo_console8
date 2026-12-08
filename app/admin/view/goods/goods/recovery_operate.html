@@ -1,0 +1,237 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+   <form class="layui-form" id="recovery-operate-form" action="{:url('/goods/Goods/recovery_operate')}" method="post">
+
+      <div class="layui-fluid layui-bg-white">
+         <input name="id" value="{$data['id']}" type="hidden"/>
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('取回订单号')}</b></label>
+            <div class="layui-input-inline">
+               <div class="layui-input" style="display: flex;align-items: center;word-break: break-all;">{$data['order_no']}</div>
+            </div>
+
+            <label class="layui-form-label"><b>{:__('用户昵称')}</b></label>
+            <div class="layui-input-inline">
+               <div class="layui-input" style="display: flex;align-items: center;word-break: break-all;">{$data['user_name']}</div>
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('饰品名称')}</b></label>
+            <div class="layui-input-inline" style="width: 520px!important">
+                  <input value="{$data['goods_name']}" readonly="readonly" type="text" class="layui-input"/>
+            </div>
+         </div>
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b style="color: blue">{:__('平台价($美元)')}</b></label>
+            <div class="layui-input-inline">
+               <input id="platform_price" value="{$data['recovery_price']}" readonly="readonly" type="text" class="layui-input"/>
+            </div>
+
+
+
+            <label class="layui-form-label"><b style="color: red" title="采购价（$美元）= 采购价（¥人民币）÷ {$rate}">采购价($)</b></label>
+            <div class="layui-input-inline">
+               <input id="purchase_usd" value="{$data['purchase_price_usd']}" readonly="readonly" type="text" class="layui-input"/>
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+
+            <label class="layui-form-label"><b style="color: red">{:__('v5库存量')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$v5Goods['onSaleStock']}" readonly="readonly" type="text" class="layui-input"/>
+            </div>
+
+             <label class="layui-form-label"><b style="color: red" title="采购价（¥人民币），可手动调整，入库时自动换算为美元">{:__('采购价(￥)')}</b></label>
+             <div class="layui-input-inline">
+                 <input id="purchase_rmb" value="{$data['purchase_price']}" name="purchase_price" oninput="onPurchaseRmbInput(this)" placeholder="采购价(￥)" type="text" class="layui-input"/>
+             </div>
+         </div>
+
+         <div class="layui-form-item">
+<!--            <label class="layui-form-label"><b style="color: red" title="回收利润=平台价-采购价">{:__('回收利润￥')}<i class="layui-icon layui-icon-tips layui-font-14" style="margin-left: 5px;"></i></b></label>-->
+<!--            <div class="layui-input-inline">-->
+<!--               <input value="{$data['profit_amount']}" readonly="readonly" type="text" class="layui-input"/>-->
+<!--            </div>-->
+            <label class="layui-form-label" style="display: none"><b>{:__('加价￥')}</b></label>
+            <div class="layui-input-inline" style="display: none">
+               <input type="text" value="0" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" class="layui-input"
+                      name="add_price" placeholder="请输入" lay-verify="required"/>
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('交易链接')}</b></label>
+            <div class="layui-input-inline" style="width: 520px!important">
+               <input  value="{$data['transaction_url']}" type="text" readonly class="layui-input"/>
+            </div>
+         </div>
+
+
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('创建时间')}</b></label>
+            <div class="layui-input-inline" style="width: 480px!important">
+               <input  value="{$data['create_time']}" type="text" readonly class="layui-input"/>
+            </div>
+         </div>
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('是否发货')}</b></label>
+            <div class="layui-input-inline">
+               <input type="radio" name="status" value="-1" title="拒绝发货"/>
+               <input type="radio" name="status" value="1" title="同意发货" />
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('采购方式')}</b></label>
+            <div class="layui-input-inline">
+               <input type="radio" name="purchase_type" value="0" title="即时采购" lay-filter="purchaseType" checked/>
+               <input type="radio" name="purchase_type" value="1" title="预约采购" lay-filter="purchaseType" lay-tips="V5无在售库存时预约到货采购，不校验商户余额与实际成交亏损"/>
+            </div>
+         </div>
+
+         <div class="layui-form-item" id="reserve_tips" style="display: none">
+            <label class="layui-form-label"></label>
+            <div class="layui-input-inline" style="width: 520px!important">
+               <span style="color: #FF9900">预约采购不做商户余额与亏损校验，采购价可留空（留空时按饰品成本估算取回利润），实际成交价以V5到货为准</span>
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('拒绝理由')}</b></label>
+            <div class="layui-input-inline" style="width: 520px!important">
+               <input class="layui-input" name="reason" placeholder="" value="{$data.reason}">
+            </div>
+         </div  >
+
+         <div class="layui-footer layui-form-item layui-center">
+            <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+            <button class="layui-btn" type="button" lay-filter="recoverySubmit" id="recovery_submit_btn" lay-submit>{:__('提交')}</button>
+         </div>
+      </div>
+   </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+<script>
+   var RECOVERY_RATE = {$rate};
+   // V5无在售库存时的默认采购方式（1=预约采购）
+   var RECOVERY_PURCHASE_TYPE_DEFAULT = {$purchaseTypeDefault};
+   // 采购价（¥人民币）输入过滤并实时换算展示采购价（$美元）
+   function convertPurchaseUsd(rmb) {
+      rmb = parseFloat(rmb);
+      document.getElementById('purchase_usd').value = (!isNaN(rmb) && rmb > 0) ? (rmb / RECOVERY_RATE).toFixed(2) : '';
+   }
+   function onPurchaseRmbInput(el) {
+      el.value = el.value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1');
+      convertPurchaseUsd(el.value);
+   }
+</script>
+<script>
+   layui.use(['form', 'layer', 'jquery', 'admin'], function () {
+      var form = layui.form;
+      var layer = layui.layer;
+      var admin = layui.admin;
+      var $ = layui.jquery;
+
+      // V5无在售库存时即时采购无法成交，默认选中预约采购
+      if (RECOVERY_PURCHASE_TYPE_DEFAULT == 1) {
+         $("input[name='purchase_type'][value='1']").prop('checked', true);
+         form.render('radio');
+      }
+
+      // 预约采购时展示估算采购价提示，并允许采购价留空
+      var toggleReserveTips = function () {
+         var reserve = $('input[name=purchase_type]:checked').val() == '1';
+         $('#reserve_tips').toggle(reserve);
+         $('#purchase_rmb').attr('placeholder', reserve ? '可留空，按饰品成本估算' : '采购价(￥)');
+      };
+      form.on('radio(purchaseType)', toggleReserveTips);
+      toggleReserveTips();
+
+      form.on('submit(recoverySubmit)', function (data) {
+         var field = data.field;
+         var $btn = $('#recovery_submit_btn');
+
+         // 提交前校验并构造请求数据
+         var checkAndBuild = function () {
+            if (typeof field.status === 'undefined') {
+               layer.msg('请选择是否发货！', {icon: 2, time: 3000});
+               return false;
+            }
+            // 预约采购无V5实时报价，采购价可留空（后端按饰品成本估算）
+            if (field.status == '1' && field.purchase_type != '1') {
+               var rmb = parseFloat(field.purchase_price);
+               if (isNaN(rmb) || rmb < 0.01) {
+                  layer.msg('采购价不能为空且不能小于0.01！', {icon: 2, time: 3000});
+                  return false;
+               }
+            }
+            return field;
+         };
+
+         var doSubmit = function (params) {
+            var loading = layer.load('Loading', {shade: [0.5, '#888888']});
+            $btn.prop('disabled', true);
+            $.post('{:url("/goods/Goods/recovery_operate")}', params, function (res) {
+               layer.close(loading);
+               if (res && res.code === 200) {
+                  layer.msg(res.msg || '操作成功！', {icon: 1, time: 1500});
+                  admin.event.closeDialog($btn);
+                  try {
+                     parent.layui.table.reloadData('lay-tableList');
+                  } catch (e) {}
+               } else {
+                  $btn.prop('disabled', false);
+                  layer.msg((res && res.msg) || '操作失败！', {icon: 2, time: 3000});
+               }
+            }).fail(function () {
+               layer.close(loading);
+               $btn.prop('disabled', false);
+               layer.msg('请求失败，请稍后重试！', {icon: 2, time: 3000});
+            });
+         };
+
+         var params = checkAndBuild();
+         if (params === false) {
+            return false;
+         }
+
+         // 同意发货 + 即时采购：采购价（美元）> 平台价（美元）时弹框二次确认，确认后继续发货
+         if (params.status == '1' && params.purchase_type != '1') {
+            var purchaseUsd = parseFloat(params.purchase_price) / RECOVERY_RATE;
+            var platformUsd = parseFloat($('#platform_price').val());
+            if (!isNaN(purchaseUsd) && !isNaN(platformUsd) && purchaseUsd > platformUsd) {
+               layer.confirm('采购价（' + purchaseUsd.toFixed(2) + '$）大于平台价（' + platformUsd.toFixed(2) + '$），是否确定？', {
+                  title: '亏损发货提醒',
+                  btn: ['确定', '取消'],
+                  icon: 0
+               }, function (index) {
+                  layer.close(index);
+                  doSubmit(params);
+               });
+               return false;
+            }
+         }
+
+         // 同意发货 + 预约采购：V5下单时不扣款，实际成交价到货后才确定
+         if (params.status == '1' && params.purchase_type == '1') {
+            layer.confirm('预约采购仅向V5下单预约，不做余额与亏损校验，实际成交价以到货为准，是否确定？', {
+               title: '预约采购提醒',
+               btn: ['确定', '取消'],
+               icon: 0
+            }, function (index) {
+               layer.close(index);
+               doSubmit(params);
+            });
+            return false;
+         }
+
+         doSubmit(params);
+         return false;
+      });
+   })
+</script>

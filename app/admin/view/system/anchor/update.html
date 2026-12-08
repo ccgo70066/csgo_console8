@@ -1,0 +1,295 @@
+<include file="/public/header"/>
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+        <div class="layui-fluid layui-form-fixed">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 85px;">{:__('头像')}</label>
+                <div class="layui-input-inline">
+                    <img class="filesuffix" src="{:cdnurl($data['avatar'])}"
+                         style="width: 100px;height: 100px;margin-bottom:10px;">
+                </div>
+                <label class="layui-form-label" style="width: 85px;">{:__('头像重置')}</label>
+                <div class="layui-input-inline">
+                    <input type="radio" name="reset" value="1" title="是">
+                    <input type="radio" name="reset" value="0" title="否" checked="">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 85px;"><font color="red">* </font>用户类型</label>
+                <div class="layui-input-inline">
+                    <select name="type">
+                        <option value="1" <eq name="$data.type" value="1">selected</eq>>用户</option>
+                        <option value="2" <eq name="$data.type" value="2">selected</eq>>主播</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 85px;">{:__('昵称')}</label>
+                <div class="layui-input-inline">
+                    <input placeholder="{:__('昵称长度不能超过30个字符!')}" name="nickname"
+                           oninput="this.value = this.value.replace(/^\s+|\s+$/g,'')" lay-verify="required"
+                           value="{$data['nickname']}" type="text" class="layui-input"/>
+                </div>
+                <label class="layui-form-label" style="width: 85px;">{:__('备注名称')}</label>
+                <div class="layui-input-inline">
+                    <input placeholder="{:__('备注名称长度不能超过30个字符!')}" name="remark_name"
+                           oninput="this.value = this.value.replace(/^\s+|\s+$/g,'')" value="{$data['remark_name']}"
+                           type="text" class="layui-input"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 85px;">{:__('VIP等级')}</label>
+                <div class="layui-input-inline readonly">
+                    <input value="{$business['vip_level']}" type="text" readonly class="layui-input"/>
+                </div>
+
+                <label class="layui-form-label" style="width: 85px;">{:__('邀请码')}</label>
+                <div class="layui-input-inline">
+                    <input value="{$data['invite_code']}" type="text" class="layui-input" name="invite_code"/>
+                </div>
+
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 85px;">{:__('交易链接')}</label>
+                <div class="layui-input-inline" style="width: 500px!important">
+                    <input name="transaction_url" value="{$business['transaction_url']}" type="text"
+                           class="layui-input"/>
+                </div>
+            </div>
+
+            <fieldset class="layui-elem-field layui-elem-quote">
+                <legend>主播权限</legend>
+                <div class="layui-field-box">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label" style="width: 85px;">{:__('开箱功能')}</label>
+                        <div class="layui-input-inline">
+                            <input type="radio" name="base_box_power" value="1" title="是"
+                            <eq name="$business['base_box_power']" value="1">checked</eq>
+                            >
+                            <input type="radio" name="base_box_power" value="0" title="否"
+                            <eq name="$business['base_box_power']" value="0">checked</eq>
+                            >
+                        </div>
+                        <label class="layui-form-label" style="width: 85px;">{:__('开箱出金档位')}</label>
+                        <div class="layui-input-inline">
+                            <select name="box_play_level">
+                                <option value="">请选择</option>
+                                <volist name="boxPlayLevels" id="item" key="key9">
+                                    <option value="{$key9}"
+                                    <if (isset($data[
+                                    'id']) && $data['id']) >
+                                    <in name="$key9" value="$business['box_play_level']">selected</in>
+                                    </if>
+                                    >{$item}
+                                    </option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+
+                        <label class="layui-form-label" style="width: 85px;">{:__('开箱出红档位')}</label>
+                        <div class="layui-input-inline">
+                            <select name="box_play_level2">
+                                <option value="">请选择</option>
+                                <volist name="boxPlayLevels" id="item" key="key9">
+                                    <option value="{$key9}"
+                                    <if (isset($data[
+                                    'id']) && $data['id']) >
+                                    <in name="$key9" value="$business['box_play_level2']">selected</in>
+                                    </if>
+                                    >{$item}
+                                    </option>
+                                </volist>
+                            </select>
+                        </div>
+                    <label class="layui-form-label" style="width: 85px;">{:__('开箱出紫档位')}</label>
+                        <div class="layui-input-inline">
+                            <select name="box_play_level3">
+                                <option value="">请选择</option>
+                                <volist name="boxPlayLevels" id="item" key="key9">
+                                    <option value="{$key9}"
+                                    <if (isset($data[
+                                    'id']) && $data['id']) >
+                                    <in name="$key9" value="$business['box_play_level3']">selected</in>
+                                    </if>
+                                    >{$item}
+                                    </option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label" style="width: 85px;">{:__('对战功能')}</label>
+                        <div class="layui-input-inline">
+                            <input type="radio" name="battle_power" value="1" title="是"
+                            <eq name="$business['battle_power']" value="1">checked</eq>
+                            >
+                            <input type="radio" name="battle_power" value="0" title="否"
+                            <eq name="$business['battle_power']" value="0">checked</eq>
+                            >
+
+
+                        </div>
+                        <label class="layui-form-label" style="width: 85px;">{:__('对战出金档位')}</label>
+                        <div class="layui-input-inline">
+                            <select name="battle_level">
+                                <option value="">请选择</option>
+                                <volist name="boxPlayLevels" id="item" key="key91">
+                                    <option value="{$key91}"
+                                    <if (isset($data[
+                                    'id']) && $data['id']) >
+                                    <in name="$key91" value="$business['battle_level']">selected</in>
+                                    </if>
+                                    >{$item}
+                                    </option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+
+                        <label class="layui-form-label" style="width: 85px;">{:__('对战出红档位')}</label>
+                        <div class="layui-input-inline">
+                            <select name="battle_level2">
+                                <option value="">请选择</option>
+                                <volist name="boxPlayLevels" id="item" key="key9">
+                                    <option value="{$key9}"
+                                    <if (isset($data[
+                                    'id']) && $data['id']) >
+                                    <in name="$key9" value="$business['battle_level2']">selected</in>
+                                    </if>
+                                    >{$item}
+                                    </option>
+                                </volist>
+                            </select>
+                        </div>
+                        <label class="layui-form-label" style="width: 85px;">{:__('对战出紫档位')}</label>
+                        <div class="layui-input-inline">
+                            <select name="battle_level3">
+                                <option value="">请选择</option>
+                                <volist name="boxPlayLevels" id="item" key="key9">
+                                    <option value="{$key9}"
+                                    <if (isset($data[
+                                    'id']) && $data['id']) >
+                                    <in name="$key9" value="$business['battle_level3']">selected</in>
+                                    </if>
+                                    >{$item}
+                                    </option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div class="layui-form-item">
+                                <label class="layui-form-label" style="width: 85px;">{:__('开箱不走沉底')}</label>
+                                <div class="layui-input-inline">
+                                    <input type="radio" name="box_bottom_power" value="0" title="关闭"
+                                    <eq name="$business['box_bottom_power']" value="0">checked</eq>
+                                    >
+                                    <input type="radio" name="box_bottom_power" value="1" title="开启"
+                                    <eq name="$business['box_bottom_power']" value="1">checked</eq>
+                                    >
+                                </div>
+                                <label class="layui-form-label" style="width: 85px;">{:__('对战不走沉底')}</label>
+                                <div class="layui-input-inline">
+                                    <input type="radio" name="battle_bottom_power" value="0" title="关闭"
+                                    <eq name="$business['battle_bottom_power']" value="0">checked</eq>
+                                    >
+                                    <input type="radio" name="battle_bottom_power" value="1" title="开启"
+                                    <eq name="$business['battle_bottom_power']" value="1">checked</eq>
+                                    >
+                                </div>
+                            </div>
+
+                    <div class="layui-form-item">
+
+                        <label class="layui-form-label" style="width: 85px;">{:__('出金功能')}</label>
+                        <div class="layui-input-inline">
+                            <select name="amount_level">
+                                <option value="">请选择</option>
+                                <volist name="amountLevels" id="item" key="key8">
+                                    <option value="{$key8}"
+                                    <if (isset($data[
+                                    'id']) && $data['id']) >
+                                    <in name="$key8" value="$business['amount_level']">selected</in>
+                                    </if>
+                                    >{$item}
+                                    </option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+
+                        <label class="layui-form-label" style="width: 85px;">{:__('ROLL房功能')}</label>
+                        <div class="layui-input-inline">
+                            <input type="radio" name="roll_power" value="1" title="是"
+                            <eq name="$business['roll_power']" value="1">checked</eq>
+                            >
+                            <input type="radio" name="roll_power" value="0" title="否"
+                            <eq name="$business['roll_power']" value="0">checked</eq>
+                            >
+                        </div>
+                                                 <label class="layui-form-label" style="width: 85px;">{:__('取回功能')}</label>
+                            <div class="layui-input-inline">
+                                <input type="radio" name="recovery_power" value="1" title="是"
+                                <eq name="$business['recovery_power']" value="1">checked</eq>
+                                >
+                                <input type="radio" name="recovery_power" value="0" title="否"
+                                <eq name="$business['recovery_power']" value="0">checked</eq>
+                                >
+                            </div>
+
+<!--                        <eq name="$data.type" value="2">-->
+<!--                                                    <div class="layui-form-item">-->
+<!--                            <label class="layui-form-label" style="width: 85px;">{:__('充值功能')}</label>-->
+<!--                            <div class="layui-input-inline">-->
+<!--                                <input type="radio" name="recharge_power" value="1" title="是"-->
+<!--                                <eq name="$business['recharge_power']" value="1">checked</eq>-->
+<!--                                >-->
+<!--                                <input type="radio" name="recharge_power" value="0" title="否"-->
+<!--                                <eq name="$business['recharge_power']" value="0">checked</eq>-->
+<!--                                >-->
+<!--                            </div>-->
+<!--                                <label class="layui-form-label" style="width: 85px;">{:__('自动充值')}</label>-->
+<!--                                <div class="layui-input-inline">-->
+<!--                                    <input type="radio" name="is_auto_recharge" value="1" title="是"-->
+<!--                                    <eq name="$business['is_auto_recharge']" value="1">checked</eq>-->
+<!--                                    >-->
+<!--                                    <input type="radio" name="is_auto_recharge" value="0" title="否"-->
+<!--                                    <eq name="$business['is_auto_recharge']" value="0">checked</eq>-->
+<!--                                    >-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </eq>-->
+                    </div>
+            </fieldset>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script>  //日期时间选择器
+layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+    var $ = layui.$,
+        form = layui.form;
+
+    var laydate = layui.laydate;
+
+});
+</script>

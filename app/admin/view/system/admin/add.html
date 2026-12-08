@@ -1,0 +1,135 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+        <gt name="$data.id" value="0">
+            <input type="text" name="id" value="{$data.id}" hidden="">
+            <else/>
+            <input type="text" name="id" value="" hidden="">
+        </gt>
+
+        <div class="layui-form-item" >
+            <label class="layui-form-label"><font color="red">* </font>{:__('用户名')}</label>
+            <div class="layui-input-inline">
+                <input name="name" placeholder="{:__('请输入用户名')}" type="text" class="layui-input"  oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '');"  lay-verify="required" value="{$data.name}"/>
+            </div>
+
+            <label class="layui-form-label">{:__('steamID')}</label>
+            <div class="layui-input-inline">
+                <input name="mobile" placeholder="{:__('请输入steamID')}"
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                       type="text" class="layui-input" value="{$data.mobile}"/>
+            </div>
+
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:__('密码')}</label>
+            <div class="layui-input-inline">
+                <input name="pwd" placeholder="{:__('无需修改可留空')}" type="password" class="layui-input"  />
+            </div>
+            <label class="layui-form-label">{:__('邮箱')}</label>
+            <div class="layui-input-inline">
+                <input name="email" placeholder="{:__('请输入邮箱地址')}" oninput="this.value = this.value.replace(/[^a-zA-Z0-9.@]/g, '')"
+                       type="text" class="layui-input" value="{$data.email}"/>
+            </div>
+        </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('昵称')}</label>
+                <div class="layui-input-inline">
+                    <input name="nickname" placeholder="{:__('请输入用户昵称')}" type="text" class="layui-input" value="{$data.nickname}"/>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('角色权限')}</label>
+                <div class="layui-input-inline">
+                    <select name="group_id" lay-search lay-filter="group_id" lay-verify="required">
+                        <if (isset($data['id']) && $data['id']) >
+                        <volist name="group" id="vo">
+                            <if ($data['group_id'] == $vo.id) >
+                            <option value="{$data['group_id']}" selected>{$vo.title}</option>
+                            <else/>
+                            <option value="{$vo.id}" >{$vo.title}</option>
+                            </if>
+                        </volist>
+                        <else/>
+                        <option value="">{:__('请选择角色')}</option>
+                        <volist name="group" id="vo">
+                            <option value="{$vo.id}" >{$vo.title}</option>
+                        </volist>
+                        </if>
+                    </select>
+                </div>
+
+                <label class="layui-form-label">{:__('状态')}</label>
+                <div class="layui-input-inline">
+                    <php>$Status_LIST = [0=>['title'=>'正常','value'=>'1','checked'=>true,],1=>['title'=>'禁用','value'=>'0','checked'=>false,],];</php>
+                    <volist name="Status_LIST" id="vo">
+                        <input  type="radio"  name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('用户备注')}</label>
+                <div class="layui-input-block">
+            <textarea name="content" id="content" style="min-height: 110px;"
+                      placeholder="{:__('请输入用户备注')}" class="layui-textarea">{$data.content}</textarea>
+                </div>
+            </div>
+
+        <div class="layui-footer layui-form-item layui-center">
+            <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+            <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+
+
+<script>
+
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var $ = layui.$,
+            form = layui.form;
+
+        var laydate = layui.laydate;
+        //常规用法
+        laydate.render({
+            elem: '#test1'
+        });
+
+        form.on('select(area_id)', function (data) {
+            var area_id = data.value;
+            $.ajax({
+                method: "post",//传输方式
+                url: "{:url('/set/Country/country_list')}",
+                data: { pid_key: area_id },
+                //返回数据成功
+                success: function (data) {
+                    //console.log(data);
+                    $('#country_code option').empty();
+                    var country_code_select = '';
+                    for (var o in data) {
+                        country_code_select += '<option value="' + data[o].code + '">' + data[o].name + '</option>';
+                    }
+                    $('#country_code').html(country_code_select);
+                    form.render('select');
+                },
+            })
+        });
+    });
+</script>

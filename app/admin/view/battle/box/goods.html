@@ -1,0 +1,183 @@
+<include file="/public/header"/>
+<!--Developer-->
+<style>
+    .layui-form-label {
+        width: 105px;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+            </div>
+        </div>
+
+        <fieldset class="layui-elem-field layui-elem-quote">
+            <legend>数据统计</legend>
+            <div class="layui-field-box">
+                <div class="layui-inline">
+                    <div class="layui-form-label" style="font-weight: bold; ">玩家利润率 :</div>
+                    <div class="layui-input-inline">
+                        <input value="{$profit_margin}" style="border: none; background-color: #fafafa;" id="profit_margin" type="text" class="layui-input" readonly="readonly"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <div class="layui-form-label" style="font-weight: bold;">市场建议价 :</div>
+                    <div class="layui-input-inline">
+                        <input style="border: none; background-color: #fafafa;" value="{$box.suggested_price}" id="suggested_price" type="text" class="layui-input" readonly="readonly"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <div class="layui-form-label" style="font-weight: bold;">配置建议价 :</div>
+                    <div class="layui-input-inline">
+                        <input style="border: none; background-color: #fafafa;" value="{$box.price}" id="box_price" type="text" class="layui-input" readonly="readonly"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <div class="layui-form-label" style="font-weight: bold;">箱子折扣:</div>
+                    <div class="layui-input-inline">
+                        <input style="border: none; background-color: #fafafa;" value="{$box.discount_ratio}%" id="discount_ratio" type="text" class="layui-input" readonly="readonly"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <div class="layui-form-label" style="font-weight: bold;">平台销售价(Ⓖ币) :</div>
+                    <div class="layui-input-inline">
+                        <input style="border: none; background-color: #fafafa;" value="{$box.discount_price}" id="discount_price" type="text" class="layui-input" readonly="readonly"/>
+                    </div>
+                </div>
+                <div class="layui-row">
+                    <div class="layui-col-xs4 layui-col-sm10">
+                        <div class="grid-demo">&nbsp;</div>
+                    </div>
+                    <div class="layui-col-xs4 layui-col-sm2">
+                        <div class="grid-demo" style="background-color: #009966" id="pre_total_percentage">合计：{$total_percent}%</div>
+                    </div>
+                </div>
+                <div class="layui-row">
+                    <div class="layui-col-xs4 layui-col-sm6">
+                        <div class="grid-demo">&nbsp;</div>
+                    </div>
+                    <div class="layui-col-xs4 layui-col-sm6">
+                        <div class="grid-demo">
+                            <div class="layui-row" style="display:flex;flex-wrap:nowrap">
+                                <div class="layui-col-xs3 layui-col-sm3">
+                                    <div class="grid-demo" style="background-color:#E4AE39" id="red_percent">金色：{$red_percent}%</div>
+                                </div>
+                                <div class="layui-col-xs3 layui-col-sm3">
+                                    <div class="grid-demo" style="background-color:#EB4B4B" id="high_percent">红色：{$high_percent}%</div>
+                                </div>
+                                <div class="layui-col-xs3 layui-col-sm3">
+                                    <div class="grid-demo" style="background-color:#8847FF" id="middle_percent">紫色：{$middle_percent}%</div>
+                                </div>
+                                <div class="layui-col-xs3 layui-col-sm3">
+                                    <div class="grid-demo" style="background-color:#4B69FF" id="general_percent">蓝色：{$general_percent}%</div>
+                                </div>
+                                <div class="layui-col-xs3 layui-col-sm3">
+                                    <div class="grid-demo" style="background-color:#B0C3D9" id="white_percent">白色：{$white_percent}%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<script type="text/html" id="switchTpl">
+    <input type="checkbox" name="is_bottom_times" disabled value="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="isBottomTimes" {{ d.is_bottom_times==1?'checked':'' }}/>
+</script>
+
+
+<script type="text/html" id="priceTypeTpl">
+    <select name="price_type" class="layui-border" data-id="{{d.id}}" disabled lay-ignore>
+        <option value="0" {{ d.price_type==0?'selected':'' }}>普通</option>
+        <option value="2" {{ d.price_type==2?'selected':'' }}>中级</option>
+        <option value="3" {{ d.price_type==3?'selected':'' }}>高级</option>
+    </select>
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    let dataLists = [];
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/battle/Box/goods')}?box_id={$box_id}",
+            page: true,
+            loading: true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 100,
+            limits: [100, 200, 500],
+            even: true,
+            cellMinWidth: 100,
+            cols: [[
+                {
+                    field: 'goods_image', width: 80, templet: function (d) {
+                        return '<img class="filesuffix 66buff_photo" src="' + d.goods_image + '">';
+                    }, title: '{:__("图片")}'
+                },
+                {field: 'goods_name', width: 220, title: '{:__("饰品名称")}'},
+                {field: 'color', },
+                {
+                    field: 'color_str', title: '{:__("颜色")}', templet: function (d) {
+                        return goodsColorHtml(d.color, d.color_str);
+                    }
+                },
+                {field: 'original_price', width: 140, sort: true, title: '{:__("市场价(¥)")}'},
+                {field: 'goods_price', width: 140, sort: true, title: '{:__("原市场价(¥)")}'},
+                {field: 'show_price', width: 140, sort: true, title: '{:__("平台价(Ⓖ币)")}', style: 'background-color: #FFFFCC;'},
+                {
+                    field: 'price_change', title: '{:__("平台价变化")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '否';
+                        colsArr['1'] = '是';
+                        var colorArr = [];
+                        colorArr['0'] = 'blue';
+                        colorArr['1'] = 'red';
+                        return '<span style="color:' + colorArr[d.price_change] + '">' + colsArr[d.price_change] + '</span>';
+                    }
+                },
+                {field: 'on_sale_stock', title: '{:__("库存")}'},
+                {
+                    field: 'percentage', title: '{:__("概率")}',
+                    fieldTitle: '{:__("概率")}', hide: 0, id: function (d) {
+                        return 'percentage_' + d.percentage;
+                    }
+                },
+                {
+                    field: 'rate', title: '{:__("概率2")}',
+                    fieldTitle: '{:__("概率%")}', hide: 0, id: function (d) {
+                        return 'percentage_' + d.percentage;
+                    }
+                },
+                {field: 'is_bottom_times', title: '{:__("沉底此饰品")}', templet: '#switchTpl', unresize: true},
+                {field: 'bottom_times', title: '{:__("沉底次数")}', width: 100},
+            ]]
+        });
+
+        //双击复制
+        table.on('rowDouble(lay-tableList)', function (obj) {
+            var data = obj.data;
+            copyText(data.goods_name);
+        });
+    });
+
+    photoView();
+</script>

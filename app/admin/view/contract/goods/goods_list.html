@@ -1,0 +1,200 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('名称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="name" class="layui-input" type="text" placeholder="{:__('名称')}" value=""/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('分类')}</div>
+                        <div class="layui-input-inline">
+                            <select name="category_id">
+                                <option value="">{:__('类别')}</option>
+                                <volist name="categoryArray" id="vo">
+                                    <option value="{$vo.id}">{$vo.name}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('外观')}</div>
+                        <div class="layui-input-inline">
+                            <select name="exterior">
+                                <option value="">{:__('全部')}</option>
+                                <volist name="exteriorArray" id="item" key="key1">
+                                    <option value="{$key1}">{$item}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('类别')}</div>
+                        <div class="layui-input-inline">
+                            <select name="quality">
+                                <option value="">{:__('全部')}</option>
+                                <volist name="qualityArray" id="item" key="key2">
+                                    <option value="{$key2}">{$item}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left; left: -10px;">{:__('平台价范围')}</div>
+                        <div class="layui-input-inline" style="width: 90px;">
+                            <input name="price_min" class="layui-input" type="text" placeholder="{:__('最小价')}"/>
+                        </div>
+                        <div class="layui-input-inline" style="width: 90px;">
+                            <input name="price_max" class="layui-input" type="text" placeholder="{:__('最大价')}"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-row">
+                        <div class="layui-col-xs4 layui-col-sm10">
+                            <div class="grid-demo">
+                                <div class="layui-inline">
+                                    <button id="search_btn" class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                                        <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                                    </button>
+
+                                    <button auth-hide="{:$auth->check('/contract/goods/goods_add')}" class="layui-btn icon-btn" onclick="getCheckData()">
+                                        {:__('批量添加')}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" name="field" id="sortField" value="show_price"/>
+                <input type="hidden" name="order" id="sortOrder" value="desc"/>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'layer', 'jquery', 'form', 'admin'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            id: "lay-tableList",
+            url: "{:url('/contract/goods/goods_list')}",
+            page: true,
+            loading: true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 100,
+            limits: [100, 200, 500],
+            even: true,
+            cellMinWidth: 80,
+            where: getSearchConditions(), // 动态获取搜索条件
+            initSort: { // 默认按平台价从大到小排序
+                field: 'show_price',
+                type: 'desc'
+            },
+            cols: [[
+                {type: 'checkbox', fixed: 'left'},
+                {
+                    field: 'image', width: 80, templet: function (d) {
+                        return '<img class="filesuffix 66buff_photo" src="' + d.image + '">';
+                    }, title: '{:__("icon图")}'
+                },
+                {field: 'name', width: 180, title: '{:__("饰品名称")}'},
+                {field: 'pay_price', sort: true, title: '{:__("源市场价(CNY)")}'},
+                {field: 'original_price', sort: true, title: '{:__("市场价(USD)")}'},
+                {field: 'show_price', sort: true, title: '{:__("平台价(USD)")}', style: 'background-color: #FFFFCC;'},
+                {field: 'on_sale_stock', sort: true, title: '{:__("库存")}'},
+                {field: 'category_name', title: '{:__("类别")}'},
+                {field: 'exterior_str', title: '{:__("饰品外观")}'},
+                {field: 'quality_str', title: '{:__("饰品类别")}'},
+                {
+                    field: 'color_str', title: '{:__("饰品颜色")}', templet: function (d) {
+                        return goodsColorHtml(d.color, d.color_str);
+                    }
+                },
+            ]]
+        });
+        table.on('sort(lay-tableList)', function (obj) {
+            // 记录当前排序状态到隐藏域，搜索时由全局 formSearch 自动携带
+            $("#sortField").val(obj.field);
+            $("#sortOrder").val(obj.type);
+            var data = getSearchConditions();
+            table.reload('lay-tableList', {
+                initSort: obj,
+                page: {
+                    curr: 1
+                },
+                where: data
+            }, true);
+        });
+    })
+
+    function getSearchConditions() {
+        return {
+            name: $("input[name='name']").val(), // 名称
+            category_id: $("select[name='category_id']").val(), // 分类
+            exterior: $("select[name='exterior']").val(), // 外观
+            quality: $("select[name='quality']").val(), // 类别
+            price_min: $("input[name='price_min']").val(), // 最小价
+            price_max: $("input[name='price_max']").val(), // 最大价
+            field: $("#sortField").val(), // 排序字段
+            order: $("#sortOrder").val() // 排序方式
+        };
+    }
+
+    function getCheckData() { //获取选中数据
+        let checkStatus = layui.table.checkStatus('lay-tableList');
+        let data = checkStatus.data;
+        let goodsIds = [];
+        if (data.length > 0) {
+            for (var i = 0; i < data.length; i++) {
+                goodsIds.unshift(data[i].id);
+            }
+            addGoods(goodsIds);
+        }
+    }
+
+    function addGoods(goodsId) {
+        $.ajax({
+            method: 'post',
+            url: "{:url('/contract/goods/goods_add')}",
+            data: {goods_ids: goodsId},
+            //返回数据成功
+            success: function (data) {
+                layer.msg(data.msg, {time: 2000});
+                window.location.reload();
+            },
+        })
+    }
+</script>
+
+<script>
+    photoView();
+</script>

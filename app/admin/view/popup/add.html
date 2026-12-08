@@ -1,0 +1,160 @@
+<include file="/public/header"/>
+<!-- <link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/> -->
+<!-- 引入 wangEditor 的 CSS 和 JavaScript -->
+<link href="https://cdn.jsdelivr.net/npm/wangeditor@latest/dist/css/wangEditor.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/wangeditor@latest/dist/wangEditor.min.js"></script>
+<style type="text/css">
+    /* wangEditor 容器限低层级，避免盖住 layui 下拉面板 */
+    #contentEditor {
+        position: relative;
+        z-index: 1;
+    }
+
+    .layui-form-select .layui-anim {
+        z-index: 10;
+    }
+</style>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>{:__('语言')}</label>
+                <div class="layui-input-inline">
+                    <select name="lang" lay-search="">
+                        <volist name="langArr" id="vo">
+                            <option value="{$vo}" <eq name="$data.lang" value="$vo">selected</eq>>{$vo}</option>
+                        </volist>
+                    </select>
+                </div>
+
+                <label class="layui-form-label"><font color="red">* </font>{:__('类型')}</label>
+                <div class="layui-input-inline">
+                    <select name="type" lay-search="">
+                        <volist name="typeList" id="vo">
+                            <option value="{$vo.value}"
+                            <if (isset($data['id']) && $data['id'])>
+                            <eq name="$vo.value" value="$data.type">selected</eq>
+                            <else/>
+                            <eq name="$vo.value" value="0">selected</eq>
+                            </if>
+                            >{$vo.title}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>{:__('标题')}</label>
+                <div class="layui-input-block">
+                    <input class="layui-input" lay-verify="required" name="title" placeholder="{:__('请输入标题')}" value="{$data.title}">
+                </div>
+            </div>
+
+            <div class="layui-form-item layui-form-text">
+                <label class="layui-form-label">{:__('内容')}</label>
+                <div class="layui-input-block" >
+                    <br>
+                    <br>
+                    <div id="contentEditor"></div>
+                    <textarea name="content" id="contentValue" hidden="">{:htmlspecialchars($data.content)}</textarea>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('图片')}</label>
+                <div class="layui-input-block">
+                    <input readonly="readonly" type="text" style="display: none;" name="image" value="{$data.image}" class="layui-input layui-input-upload image">
+                    <button type="button" class="layui-btn" lay-upload="image" upload-dir="popup" data-type="images" data-accept="file" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> {:__('上传')}
+                    </button>
+                    <div class="clear"></div>
+
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.image) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg image" src="{:cdnurl($data.image)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">{:__('删除')}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('倒计时(秒)')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="times" placeholder="{:__('请输入倒计时秒数')}" value="{$data.times}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('状态')}</label>
+                <div class="layui-input-block">
+                    <volist name="statusList" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id'])>
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.value" value="1">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script>
+    layui.use(['layer', 'jquery', 'form'], function () {
+        var layer = layui.layer,
+            $ = layui.jquery;
+
+        // 初始化 wangEditor 富文本编辑器
+        var E = window.wangEditor;
+        var editor = new E('#contentEditor');
+
+        // 配置服务器端图片上传接口
+        editor.config.uploadImgServer = '{:url("/ajax/upload")}?dir=editor';
+        editor.config.uploadImgAccept = ['jpg', 'jpeg', 'png', 'gif'];
+        editor.config.fieldname = 'file';
+        editor.config.height = 260;
+        editor.config.uploadImgHooks = {
+            customInsert: function (insertImgFn, result) {
+                if (result.code === 1) {
+                    insertImgFn(result.data.url);
+                } else {
+                    layer.msg(result.msg, {icon: 2});
+                }
+            }
+        };
+
+        // 内容变化时同步到隐藏 textarea
+        editor.config.onchange = function (newHtml) {
+            $('#contentValue').val(newHtml);
+        };
+
+        editor.create();
+
+        // 编辑时回填已有内容
+        var initContent = $('#contentValue').val();
+        if (initContent) {
+            editor.txt.html(initContent);
+        }
+    });
+</script>

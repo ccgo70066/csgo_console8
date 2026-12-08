@@ -1,0 +1,67 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid">
+    <form class="layui-form layui-card" >
+
+        <div class="layui-card-body">
+        <gt name="$data.id" value="0">
+            <input type="text" name="id" value="{$data.id}" hidden="">
+            <else/>
+            <input type="text" name="id" value="" hidden="">
+        </gt>
+        <div class="layui-form-item" >
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>{:__('国家名称')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input"  name="name" placeholder="请输入" lay-verify="required" value="{$data.name}" >
+                </div>
+
+                <label class="layui-form-label"><font color="red">* </font>{:__('国家代码')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="code" placeholder="两位字母，如: CN" lay-verify="required" value="{$data.code}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('英文名称')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input"  name="name_en" placeholder="请输入" lay-verify="" value="{$data.name_en}" >
+                </div>
+
+                <label class="layui-form-label">{:__('中文名称')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="name_zh" placeholder="请输入" lay-verify="" value="{$data.name_zh}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('国际区号')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input"  name="idd" placeholder="如: +86" lay-verify="" value="{$data.idd}" >
+                </div>
+
+                <label class="layui-form-label">{:__('排序')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="weigh" placeholder="请输入" lay-verify="" value="{$data.weigh}">
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">{:__('国旗')}</label>
+                <div class="layui-input-inline" style="width: 515px!important">
+                    <input class="layui-input"  name="flags" placeholder="如: https://flagcdn.com/cn.svg" lay-verify="" value="{$data.flags|htmlentities}" >
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-footer">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

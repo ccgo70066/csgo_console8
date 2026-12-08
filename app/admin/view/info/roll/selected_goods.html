@@ -1,0 +1,104 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+<!--        <div class="layui-card-header layadmin-card-header-auto ">-->
+<!--            <div class="layui-form">-->
+<!--                <div class="layui-form-item">-->
+<!--                    <div class="layui-inline"></div>-->
+
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+        <blockquote class="layui-elem-quote">提示：请双击选择指定饰品</blockquote>
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+        <input type="hidden" id="rollUserId" value="{$roll_userid}" />
+    </div>
+</div>
+
+<script type="text/html" id="switchTpl">
+    <!-- 这里的 checked 的状态只是演示 -->
+    <input disabled type="checkbox" name="is_recommend" value="{{d.id}}" lay-skin="switch" lay-text="是|否"
+           lay-filter="is_recommend" {{ d.is_recommend==1?'checked':'' }}/>
+</script>
+
+<script type="text/html" id="colorTypeTpl">
+    <select disabled name="goods_color" class="layui-border" data-id="{{d.id}}" onchange="changeColor(this)" lay-ignore>
+        <volist name="colorMaps" id="item" key="key1">
+            <option value="{$key1}" {{ d.goods_color=={$key1}?'selected':'' }}>{$item}</option>
+        </volist>
+    </select>
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/info/Roll/selected_goods')}?roll_id={$roll_id}&roll_userid={$roll_userid}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 20,
+            limits: [20,50,100],
+            even: true,
+            cellMinWidth:120,
+            cols: [[
+                {field:'goods_image', width:80, templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.goods_image+'">';
+                    }, title:'{:__("图片")}'},
+                {field:'goods_name', width:280, title:'{:__("饰品名称")}'},
+                {field:'show_price', sort: true, title:'{:__("展示价")}'},
+                {field:'is_recommend', title:'{:__("是否推荐")}', templet: '#switchTpl', unresize: true},
+                {field:'goods_color', title:'{:__("饰品颜色")}', templet: '#colorTypeTpl', exportTemplet: function(d, obj){
+                        // 处理该字段的导出数据
+                        var td = obj.td(this.field); // 获取当前 td
+                        return td.find('select').val();
+                    }},
+            ]]
+        });
+
+        //监听行单击事件（双击事件为：rowDouble）
+        table.on('rowDouble(lay-tableList)', function(obj){
+            var data = obj.data;
+            let id = $('#rollUserId').val();
+            editRollUsers(id, 'selected_goods_id', data.id);
+        });
+
+    })
+
+    function editRollUsers(id, field, value) {
+        layer.confirm('确认要指定此饰品给该用户吗？', function (index) {
+            layer.close(index);
+            $.ajax({
+                method: 'post',
+                url: "{:url('/info/Roll/users_edit')}",
+                data: {id: id, field: field, value: value,},
+                //返回数据成功
+                success: function (data) {
+                    layer.msg(data.msg);
+                    window.parent.location.reload();
+                },
+            })
+        })
+    }
+</script>
+
+<script>
+    photoView();
+</script>

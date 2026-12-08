@@ -1,0 +1,134 @@
+<include file="/public/header"/>
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-inline">
+            <p style="font-weight: bold;font-size: 30px;">{:__('渠道每日留存')}</p>
+        </div>
+        <div class="layui-card-header layadmin-card-header-auto">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('注册日期')}</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="date" class="layui-input" id="searchDate"
+                                   placeholder="{:__('按照日期区间搜索')}">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('渠道码')}</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="channel_code" class="layui-input" id="searchChannel"
+                                   placeholder="{:__('请输入渠道码')}">
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline" lay-filter="formSearch" lay-submit>
+                        <button class="layui-btn icon-btn">
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn layui-btn-normal" onclick="exportData()">
+                            <i class="layui-icon layui-icon-download-circle"></i>{:__('导出')}
+                        </button>
+                    </div>
+                    <div class="layui-inline" style="margin-left:20px;">
+                        <button class="layui-btn icon-btn layui-btn-warm" onclick="buildStatistics()">
+                            <i class="layui-icon layui-icon-refresh"></i>{:__('重建渠道留存统计')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+layui.use(['table', 'admin', 'layer', 'jquery', 'laydate'], function () {
+    var table   = layui.table;
+    var layer   = layui.layer;
+    var $       = layui.jquery;
+    var laydate = layui.laydate;
+
+    // 留存率不入库，前端现算（返回百分比数值）：留存用户数 / 新增注册用户数
+    function retentionRate(d, field) {
+        var total = parseInt(d.new_user_count, 10) || 0;
+        if (total <= 0) { return 0; }
+        return (parseInt(d[field], 10) || 0) * 100 / total;
+    }
+
+    table.render({
+        elem: '#lay-tableList',
+        url: "{:url('statistics/ChannelRetentionStatistics/index')}",
+        page: true,
+        loading: true,
+        text: { none: '{:__("暂无相关数据")}' },
+        limit: 20,
+        limits: [20, 50, 100, 500],
+        cellMinWidth: 80,
+        even: true,
+        cols: [[
+            { field: 'register_date',      title: '{:__("注册日期")}',         width: 110, fixed: 'left' },
+            { field: 'channel_name',       title: '{:__("渠道名称")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="渠道名称取自统计库 promotion_channel 字典，字典缺失时回落显示渠道码；仅统计有渠道码的注册"></i>', width: 160 },
+            { field: 'channel_code',       title: '{:__("渠道码")}', width: 120 },
+            { field: 'new_user_count',     title: '{:__("新增注册用户数")}',   width: 130 },
+            { field: 'retention_1d_count', title: '{:__("次日留存用户数")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="注册次日（第2天）有登陆的新用户数"></i>', width: 145 },
+            { field: 'retention_1d_rate',  title: '{:__("次日留存率")}',       width: 110, templet: function (d) { return retentionRate(d, 'retention_1d_count').toFixed(2) + '%'; } },
+            { field: 'retention_3d_count', title: '{:__("3日留存用户数")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="注册后第4天当天有登陆的新用户数"></i>', width: 140 },
+            { field: 'retention_3d_rate',  title: '{:__("3日留存率")}',        width: 110, templet: function (d) { return retentionRate(d, 'retention_3d_count').toFixed(2) + '%'; } },
+            { field: 'retention_7d_count', title: '{:__("7日留存用户数")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="注册后第8天当天有登陆的新用户数"></i>', width: 140 },
+            { field: 'retention_7d_rate',  title: '{:__("7日留存率")}',        width: 110, templet: function (d) { return retentionRate(d, 'retention_7d_count').toFixed(2) + '%'; } },
+            { field: 'retention_30d_count', title: '{:__("30日留存用户数")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="注册后第31天当天有登陆的新用户数"></i>', width: 145 },
+            { field: 'retention_30d_rate', title: '{:__("30日留存率")}',       width: 115, templet: function (d) { return retentionRate(d, 'retention_30d_count').toFixed(2) + '%'; } }
+        ]],
+        done: function () {
+            $('.custom-tooltip').hover(function () {
+                layer.tips($(this).data('tips'), this, { tips: [1, '#333'], time: 0 });
+            }, function () {
+                layer.closeAll('tips');
+            });
+        }
+    });
+
+    laydate.render({ elem: '#searchDate', range: true, format: 'yyyy-MM-dd' });
+});
+
+function getFilterParams() {
+    var params = {};
+    var date = layui.jquery('#searchDate').val();
+    var channel = layui.jquery('#searchChannel').val();
+    if (date) params.date = date;
+    if (channel) params.channel_code = channel;
+    return params;
+}
+
+function exportData() {
+    var params = getFilterParams();
+    var query  = layui.jquery.param(params);
+    window.location.href = "{:url('/statistics/ChannelRetentionStatistics/export')}" + (query ? '?' + query : '');
+}
+
+function buildStatistics() {
+    layui.layer.confirm('{:__("确认重建渠道留存统计数据？将从最早注册日起逐观测日全量回填留存")}', function (index) {
+        layui.layer.close(index);
+        var loadIndex = layui.layer.load(2);
+        layui.jquery.post("{:url('/statistics/ChannelRetentionStatistics/build')}", {}, function (res) {
+            layui.layer.close(loadIndex);
+            if (res.code === 1) {
+                layui.layer.msg('{:__("构建成功")}', { icon: 1 });
+                layui.table.reload('lay-tableList');
+            } else {
+                layui.layer.msg(res.msg || '{:__("构建失败")}', { icon: 2 });
+            }
+        }, 'json').fail(function () {
+            layui.layer.close(loadIndex);
+            layui.layer.msg('{:__("请求失败")}', { icon: 2 });
+        });
+    });
+}
+</script>

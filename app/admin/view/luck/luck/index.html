@@ -1,0 +1,218 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('饰品ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="goods_id" onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" type="text" placeholder="{:__('饰品ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('饰品名称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="name" class="layui-input" type="text" placeholder="{:__('名称')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('分类')}</div>
+                        <div class="layui-input-inline">
+                            <select name="category_id">
+                                <option value="">{:__('类别')}</option>
+                                <volist name="categoryArray" id="vo">
+                                    <option value="{$vo.id}">{$vo.name}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('外观')}</div>
+                        <div class="layui-input-inline">
+                            <select name="exterior">
+                                <option value="">{:__('全部')}</option>
+                                <volist name="exteriorArray" id="item" key="key1">
+                                    <option value="{$key1}">{$item}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('状态')}</div>
+                        <div class="layui-input-inline">
+                            <select name="status">
+                                <option value="">{:__('全部')}</option>
+                                <option value="0" >{:__('下架')}</option>
+                                <option value="1" >{:__('上架')}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+
+                    <div class="layui-inline"></div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button auth-hide="{:$auth->check('/luck/luck/goods_list')}" class="layui-btn icon-btn" lay-open="" data-title="{:__('添加')}"
+                                data-area="1000px,800px" data-maxmin="true" data-url="{:url('/luck/luck/goods_list')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+
+                        <button auth-hide="{:$auth->check('/luck/luck/batch_status')}" class="layui-btn icon-btn" onclick="getCheckData(1)">
+                            <i class="layui-icon layui-icon-set-sm"></i>{:__('批量上架')}
+                        </button>
+
+                        <button auth-hide="{:$auth->check('/luck/luck/batch_status')}" class="layui-btn icon-btn" onclick="getCheckData(0)">
+                            <i class="layui-icon layui-icon-set-sm"></i>{:__('批量下架')}
+                        </button>
+
+                        <button auth-hide="{:$auth->check('/luck/luck/comfort')}" class="layui-btn icon-btn" lay-open="" data-title="{:__('安慰奖饰品配置')}"
+                                data-area="1000px,800px" data-maxmin="true" data-url="{:url('/luck/luck/comfort')}">
+                            <i class="layui-icon fa-gift"></i>{:__('安慰奖饰品配置')}
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+
+    <a auth-hide="{:$auth->check('/luck/luck/edit')}" class="layui-table-text" data-title="{:__('编辑')}" data-area="800px,700px" data-maxmin="true"
+        data-url="{:url('/luck/luck/edit')}?id={{d.id}}" lay-event="edit" >{:__('编辑')}</a>
+
+    <a auth-hide="{:$auth->check('/luck/luck/order')}" class="layui-table-text" data-title="{:__('购买记录')}" data-area="95%,800px" data-maxmin="true"
+        data-url="{:url('/luck/luck/order')}?luck_goods_id={{d.id}}" lay-event="edit" >{:__('购买记录')}</a>
+
+    <a auth-hide="{:$auth->check('/luck/luck/del')}" class="layui-table-text" data-url="{:url('/luck/luck/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/luck/luck/index')}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 30,
+            limits: [30,50,100,500],
+            even: true,
+            cellMinWidth:160,
+            cols: [[
+                {type: 'checkbox', fixed: 'left'},
+                // {field:'id', title:'{:__("ID")}'},
+                {field:'goods_name', width:280, title:'{:__("饰品名称")}'},
+                {field:'goods_image', width:80, templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.goods_image+'">';
+                    }, title:'{:__("图片")}'},
+                {field:'goods_id', width:100, title:'{:__("饰品ID")}'},
+                {field:'show_price', sort: true, title:'{:__("展示价")}'},
+                {field:'original_price', sort: true, title:'{:__("市场价(¥)")}'},
+                {field:'category_name', title:'{:__("饰品类别")}'},
+                {field:'goods_exterior', title:'{:__("饰品外观")}'},
+                {field:'stock', sort: true, title:'{:__("库存")}'},
+                {field:'sales', sort: true, title:'{:__("下单次数")}'},
+                {field:'lottery_num', sort: true, title:'{:__("中奖次数")}'},
+                {
+                    field: 'status', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '下架';
+                        colsArr['1'] = '上架';
+                        var colorArr = [];
+                        colorArr['0'] = 'red';
+                        colorArr['1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    }, title: '{:__("状态")}'
+                },
+                {field:'sort', sort: true, title:'{:__("排序")}'},
+                {field:'create_time', width:180, title:'{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', width:180,  fixed: 'right', title: '{:__("操作")}'},
+            ]]
+        })
+
+        //table字段排序，重新table加载
+        layuiTableSortReload(table, 'lay-tableList');
+    })
+
+    function getCheckData(type){ //获取选中数据
+        let checkStatus = layui.table.checkStatus('lay-tableList');
+        let data = checkStatus.data;
+        let goodsIds = [];
+        if (data.length>0) {
+            for (var i=0; i<data.length; i++) {
+                goodsIds.unshift(data[i].id);
+            }
+            batchStatus(goodsIds, type);
+        }
+    }
+
+    function batchStatus(ids, type) {
+        let opMsg = '';
+        if (type === 1) {
+            opMsg = '批量上架';
+        } else {
+            opMsg = '批量下架';
+        }
+        layer.confirm('是否确定执行“'+ opMsg +'”?',{
+            btn: ['确定', '取消']//按钮
+        }, function() {
+            $.ajax({
+                method: 'post',
+                url: "{:url('/luck/luck/batch_status')}",
+                data: { ids: ids, type : type },
+                //返回数据成功
+                success: function (data) {
+                    layer.closeAll();
+                    if (data.code === 200){
+                        layer.msg(data.msg);
+
+                        setTimeout(function () {
+                            layuiTableReload();
+                        }, 2000);
+                    } else {
+                        layer.msg(data.msg, {icon: 2, time:3000});
+                    }
+                },
+            })
+        })
+    }
+</script>
+<script>
+    photoView();
+</script>

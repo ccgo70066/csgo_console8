@@ -1,0 +1,207 @@
+<include file="/public/header"/>
+<!-- // 重定位style -->
+<script src="__STATICADMIN__layui/layui.js?v={:release()}"></script>
+
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<!-- 引入 wangEditor 的 CSS 和 JavaScript -->
+<link href="https://cdn.jsdelivr.net/npm/wangeditor@latest/dist/css/wangEditor.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/wangeditor@latest/dist/wangEditor.min.js"></script>
+
+<!-- 引入 Font Awesome 图标库 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+<!-- 添加图标提示组件 -->
+<style>
+.tooltip {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.tooltip .tooltiptext {
+    visibility: hidden;
+    width: 120px;
+    background-color: black;
+    color: #fff;
+    text-align: center;
+    border-radius: 5px;
+    padding: 5px 0;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%; /* Position the tooltip above the text */
+    left: 50%;
+    margin-left: -60px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.tooltip:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+</style>
+
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>文字内容</label>
+                <div class="layui-input-block">
+                    <textarea class="layui-textarea" lay-verify="required" style="width: 90%;height: 30px" name="text"
+                              placeholder="" rows="1">{:htmlspecialchars($data.text)}</textarea>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">多语言
+                    <span class="tooltip">
+                        <i class="fas fa-question-circle"></i>
+                        <span class="tooltiptext">按语言短码填写文字内容</span>
+                    </span>
+                </label>
+                <div class="layui-input-block">
+                    <table class="layui-table">
+                        <thead>
+                            <tr>
+                                <th>语言</th>
+                                <th>内容</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <volist name="data.text_json" id="vo" key="i">
+                                <tr>
+                                    <td><input type="text" class="layui-input" name="text_json[key][]" value="{$key}"></td>
+                                    <td><textarea class="layui-textarea" name="text_json[value][]" rows="1">{:htmlspecialchars($vo)}</textarea></td>
+                                    <td><i class="layui-icon fa-times" data-name="text_json" onclick="layui.admin.resetInput(this);"></i></td>
+                                </tr>
+                            </volist>
+                        </tbody>
+                    </table>
+                    <button type="button" class="layui-btn layui-btn-normal layui-jsonvar-add" data-name="text_json" data-value-textarea="1">追加</button>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">链接动作
+                    <span class="tooltip">
+                        <i class="fas fa-question-circle"></i>
+                        <span class="tooltiptext">选择链接动作类型</span>
+                    </span>
+                </label>
+                <div class="layui-input-inline">
+                    <select name="action" lay-search="" id="action" lay-filter="select1">
+                        <volist name="JumpActionList" id="vo">
+                            <option value="{$vo.action}"
+                            <if (isset($data[
+                            'id']) && $data['id']) >
+                            <in name="$vo.action" value="$data.action">selected</in>
+                            </if>
+                            >{$vo.name}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item" id="action_url_div">
+                <label class="layui-form-label">动作地址
+                    <span class="tooltip">
+                        <i class="fas fa-question-circle"></i>
+                        <span class="tooltiptext">输入动作地址</span>
+                    </span>
+                </label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" lay-verify=”url” id="action_url" name="action_url" placeholder="请输入"
+                           lay-verify="" value="{$data.action_url}">
+                </div>
+            </div>
+
+            <div id="richText">
+                <div id="richTextEditor"></div>
+                <input type="hidden" name="richText" id="richTextContent">
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery', 'form'], function () {
+        var layer = layui.layer,
+            $ = layui.jquery,
+            form = layui.form;
+        show_config_value_div($("#action").val());
+
+        form.on('select(select1)', function (data) {
+            show_config_value_div($("#action").val());
+        });
+
+        function show_config_value_div(action) {
+            if(action != 'richText') {
+                $('#richText').hide();
+            }else{
+                $('#richText').show();
+            }
+            <volist name="JumpActionList" id="vo">
+                if (action == '{$vo.action}') {
+                if ("{$vo.actionUrl}" == 0) {
+                $('#action_url_div').hide();
+                return;
+            }
+                $('#action_url_div').show();
+                $('#action_url').attr('placeholder', "{$vo.input_text}");
+            }
+            </volist>
+        };
+
+        // 初始化 wangEditor 编辑器
+        var E = window.wangEditor;
+        var editor = new E('#richTextEditor');
+
+        // 配置服务器端图片上传接口
+        editor.config.uploadImgServer = '{:url("/ajax/upload")}?dir=editor'; // 替换为你的图片上传接口
+
+        // 配置上传图片的格式
+        editor.config.uploadImgAccept = ['jpg', 'jpeg', 'png', 'gif'];
+
+        // 配置上传图片的文件参数名
+        editor.config.fieldname = 'file'; // 设置文件参数名为 'file'
+
+        // 配置上传成功的回调函数
+        editor.config.uploadImgHooks = {
+            customInsert: function (insertImgFn, result) {
+                if (result.code === 1) {
+                    insertImgFn(result.data.url);
+                } else {
+                    layer.msg(result.msg, {icon: 2});
+                }
+            }
+        };
+
+        // 监听内容变化并更新隐藏输入框的值
+        editor.config.onchange = function (newHtml) {
+            $('#richTextContent').val(newHtml);
+        };
+
+        // 创建编辑器
+        editor.create();
+        // 设置初始内容（如果有）
+        if ('{$data.action_url}') {
+            editor.txt.html('{$data.action_url}');
+        }
+    });
+</script>
+
+
+

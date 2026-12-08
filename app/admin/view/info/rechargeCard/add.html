@@ -1,0 +1,110 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>名称</label>
+                <div class="layui-input-inline" style="width: 520px!important">
+                    <input class="layui-input" lay-verify="required" name="name" placeholder="" <gt name="$data.id" value="0">value="{$data.name}" readonly<else/>value=""</gt>>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <input type="hidden" name="amount" id="amount" value="{$data.amount}" />
+                <label class="layui-form-label"><font color="red">* </font>充值卡项</label>
+                <div class="layui-input-inline" style="width: 520px!important">
+                    <select name="pay_item_id" id="pay_item_id" lay-filter="changeAmount" <gt name="$data.id" value="0">disabled<else/>value=""</gt>>
+                    <option value="">请选择</option>
+                    </volist>
+                        <volist name="payCards" id="item">
+                            <option value="{$item.item_id}" data-id="{$item.item_id}" data-amount="{$item.price}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <in name="$item.item_id" value="$data.pay_item_id">selected</in>
+                            </if>
+                            >{$item.price}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item" id="timeDiv">
+                <label class="layui-form-label"><font color="red">* </font>到期时间</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <gt name="$data.id" value="0">
+                    <input class="layui-input" name="end_time" lay-verify="required" placeholder="" value="{$data.end_time}" readonly/>
+                    <else/>
+                        <input class="layui-input" name="end_time" id="endTime" value=""/>
+                    </gt>
+                </div>
+
+                <label class="layui-form-label"><font color="red">* </font>卡密个数</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <input lay-verify="required" onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="total_num"
+                           placeholder="必须大于0" <gt name="$data.id" value="0">value="{$data.total_num}" readonly<else/>value="1"</gt>/>
+                </div>
+            </div>
+
+
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="display: none">排序</label>
+                <div class="layui-input-inline" style="display: none">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="sort" placeholder="请输入"
+                           <gt name="$data.id" value="0">value="{$data.sort}" readonly<else/>value="100"</gt>/>
+                </div>
+
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <volist name="statusList" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script>
+    var dataLists;
+    layui.use(['layer', 'jquery','form','laydate'], function () {
+        var layer = layui.layer;
+        var form = layui.form;
+
+        //时间控件修改-日期选择组件
+        var laydate = layui.laydate;
+        laydate.render({
+            elem: '#endTime',
+            format: 'yyyy-MM-dd 23:59:59',
+            type: 'datetime',
+        });
+
+        //监听下拉框
+        form.on('select(changeAmount)', function(){
+            let option = $('#pay_item_id option:selected');//获取select选中的值
+            let amount = $(option).attr('data-amount');
+            $('#amount').val(amount);
+        });
+    })
+
+</script>

@@ -1,0 +1,186 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('名称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="name" class="layui-input" type="text" placeholder="{:__('名称')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('分类')}</div>
+                        <div class="layui-input-inline">
+                            <select name="category_id">
+                                <option value="">{:__('类别')}</option>
+                                <volist name="categoryArray" id="vo">
+                                    <option value="{$vo.id}">{$vo.name}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('外观')}</div>
+                        <div class="layui-input-inline">
+                            <select name="exterior">
+                                <option value="">{:__('全部')}</option>
+                                <volist name="exteriorArray" id="item" key="key1">
+                                    <option value="{$key1}">{$item}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('类别')}</div>
+                        <div class="layui-input-inline">
+                            <select name="quality">
+                                <option value="">{:__('全部')}</option>
+                                <volist name="qualityArray" id="item" key="key2">
+                                    <option value="{$key2}">{$item}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('最小价')}</div>
+                        <div class="layui-input-inline">
+                            <input name="price_min" class="layui-input" type="text" placeholder="{:__('最小价')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('最大价')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="price_max" class="layui-input" type="text" placeholder="{:__('最大价')}"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-input-inline">
+                        <input name="add_times" class="layui-input" id="addTimes" onkeyup="value=value.replace(/[^\d]/g,'')"
+                               value="100" type="text" placeholder="{:__('添加N次')}"/>
+                    </div>
+                    <button auth-hide="{:$auth->check('/luck/luck/goods_add')}" class="layui-btn icon-btn" onclick="getCheckData()">
+                        <i class="layui-icon layui-icon-add-1"></i>{:__('批量添加')}
+                    </button>
+
+                    <div class="layui-inline">
+                        <button id="search_btn" class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList1"></table>
+    </div>
+</div>
+
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'layer', 'jquery', 'form'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/luck/luck/goods_list')}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 10,
+            limits: [10,20,50,100],
+            even: true,
+            cellMinWidth:100,
+            cols: [[
+                {type: 'checkbox', fixed: 'left'},
+                {field:'image', width:80, templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.image+'">';
+                    },title:'{:__("icon图")}'},
+                {field:'name', title:'{:__("饰品名称")}'},
+                {field:'show_price', width:90, sort: true, title:'{:__("展示价")}'},
+                {field:'original_price', sort: true, title:'{:__("市场价(¥)")}'},
+                {field:'on_sale_stock', width:90, sort: true, title:'{:__("库存")}'},
+                {field:'category_name', width:80, title: '{:__("类别")}'},
+                {field:'exterior_str', width:90, title:'{:__("饰品外观")}'},
+                {field:'quality_str', width:90, title:'{:__("饰品类别")}'},
+            ]]
+        });
+
+        table.on('sort(lay-tableList1)', function(obj) {
+            var where = $('.layui-form').parent().serializeArray();
+            var data = {};
+            $(where).each(function(index, obj){
+                if (obj.value !== ''){
+                    data[obj.name] = obj.value;
+                }
+            });
+            data['order']= obj.type;
+            data['field']= obj.field;
+            table.reload('lay-tableList',{
+                initSort: obj,
+                page: {
+                    curr: 1 //重新从第 1 页开始
+                },
+                where:data
+            }, true);
+        });
+    })
+
+    function getCheckData(){ //获取选中数据
+        let checkStatus = layui.table.checkStatus('lay-tableList');
+        let data = checkStatus.data;
+        let goodsIds = [];
+        if (data.length>0) {
+            for (var i=0; i<data.length; i++) {
+                goodsIds.unshift(data[i].id);
+            }
+            addGoods(goodsIds);
+        }
+    }
+
+    function addGoods(goodsId) {
+        let addTimes = $('#addTimes').val();
+        if (addTimes<=0) {
+            addTimes = 1;
+        }
+        layer.confirm('是否确定批量添加数据?',{
+            btn: ['确定', '取消']//按钮
+        }, function() {
+            $.ajax({
+                method: 'post',
+                url: "{:url('/luck/luck/goods_add')}",
+                data: { goods_ids: goodsId, addTimes: addTimes },
+                //返回数据成功
+                success: function (data) {
+                    layer.msg(data.msg);
+                    window.parent.location.reload();
+                },
+            })
+        })
+    }
+</script>
+
+<script>
+    photoView();
+</script>

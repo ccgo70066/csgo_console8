@@ -1,0 +1,89 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 60px">{:__('名称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="name" class="layui-input" type="text" placeholder="{:__('名称')}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline"></div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button  class="layui-btn icon-btn" lay-open="" data-title="{:__('添加')}" data-area="755px, 450px" data-maxmin="true" data-url="{:url('/upgrade/level/add')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<!-- // 列表状态栏 -->
+<script type="text/html" id="columnStatus">
+    <input type="checkbox" lay-filter="switchStatus" data-url="{:url('/upgrade/level/status')}" value="{{d.id}}"
+           lay-skin="switch" lay-text="{:__('正常')}|{:__('禁用')}" {{d.status==1?'checked':''}}/>
+</script>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/upgrade/level/edit')}" class="layui-table-text" data-title="{:__('编辑')}" data-area="755px,450px" data-maxmin="true"
+       data-url="{:url('/upgrade/level/edit')}?id={{d.id}}" lay-event="edit" >{:__('编辑')}</a>
+    <div class="layui-divider layui-divider-vertical"></div>
+    <a auth-hide="{:$auth->check('/upgrade/level/del')}" class="layui-table-text" data-url="{:url('/upgrade/level/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<script>
+    layui.use(['table', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/upgrade/level/index')}"
+            ,page: true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,limit: 20
+            ,limits: [20,50,100,500,1000]
+            ,even: true
+            ,cellMinWidth:100
+            ,cols: [[
+                {field:'id', width: '8%', title:'{:__("ID")}'},
+                {field:'name', width: '18%', title:'{:__("名称")}'},
+                {field:'min', width: '12%', title:'{:__("次数起")}'},
+                {field:'max', width: '12%', title:'{:__("次数止")}'},
+                {field:'ratio', width: '15%', title:'{:__("重置沉底概率(%)")}'},
+                {field:'sort', width: '8%', title:'{:__("排序")}'},
+                {field: 'status', width: '10%', templet: '#columnStatus', title: '{:__("状态")}'},
+                {field:'create_time', width: '15%', title:'{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', fixed: 'right', width: 120, title: '{:__("操作")}'},
+            ]]
+        })
+    })
+</script>

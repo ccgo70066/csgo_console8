@@ -1,0 +1,62 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid">
+   <form class="layui-fluid layui-bg-white" >
+
+      <div class="layui-form layui-form-fixed">
+         <gt name="$data.id" value="0">
+            <input type="text" name="id" value="{$data.id}" hidden="">
+            <else/>
+            <input type="text" name="id" value="" hidden="">
+         </gt>
+         <div class="layui-form-item">
+            <label class="layui-form-label" style="width: 56px;">{:__('用户ID')}</label>
+            <div class="layui-input-inline">
+               <input name="id" value="{$data['id']}" readonly="readonly" type="text" class="layui-input"  />
+            </div>
+            <label class="layui-form-label" style="width: 56px;">{:__('用户昵称')}</label>
+            <div class="layui-input-inline">
+               <input value="{$data['nickname']}" readonly="readonly" type="text" class="layui-input"  />
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label" style="width: 56px;">{:__('当前Ⓖ币')}</label>
+            <div class="layui-input-inline">
+               <input value="{$business['amount']}"  type="text" class="layui-input" readonly="readonly" />
+            </div>
+
+            <label class="layui-form-label" style="width: 56px;">{:__('赠送数量')}</label>
+            <div class="layui-input-inline">
+               <input name="amount" placeholder="{:__('请输入赠送数量')}" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')"
+                      class="layui-input"  lay-verify="required" />
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label" style="width: 56px;">{:__('赠送原因')}</label>
+            <div class="layui-input-block" style="right: 25px;">
+               <input name="comment" placeholder="{:__('用户可见')}"  type="text" class="layui-input" />
+            </div>
+         </div>
+
+         <div class="layui-form-item" >
+            <label class="layui-form-label" style="width: 56px;">是否通知站内信</label>
+            <div class="layui-input-block" style="right: 25px;">
+               <input type="radio" name="notice" value="1" title="是">
+               <input type="radio" name="notice" value="0" title="否" checked="">
+            </div>
+         </div>
+
+
+         <div class="layui-footer layui-form-item layui-center">
+            <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+            <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+         </div>
+      </div>
+   </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

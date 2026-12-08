@@ -1,0 +1,99 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline"></div>
+
+<!--                    <div class="layui-inline">-->
+<!--                        &lt;!&ndash; // 打开添加页面 &ndash;&gt;-->
+<!--                        <button auth-hide="{:$auth->check('/battle/Roll/add_goods_list')}" class="layui-btn icon-btn"-->
+<!--                                lay-open="" data-title="{:__('添加')}" data-area="850px,640px" data-maxmin="true"-->
+<!--                                data-url="{:url('/battle/Roll/add_goods_list')}?battles_id={$battles_id}" >-->
+<!--                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}-->
+<!--                        </button>-->
+<!--                    </div>-->
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/battle/Battle/box_del')}" class="layui-table-text" data-url="{:url('/battle/Battle/box_del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/battle/Battle/box')}?battles_id={$battles_id}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 20,
+            limits: [20,50,100,500,1000],
+            even: true,
+            cellMinWidth:120,
+            cols: [[
+                {field:'box_image', width:80, templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.box_image+'">';
+                    }, title:'{:__("图片")}'},
+                {field:'box_name', width:280, title:'{:__("箱子名称")}'},
+                {field:'box_price', sort: true, title:'{:__("展示价")}'},
+                {field:'category_name', title:'{:__("分类")}'},
+                {field:'create_time', title:'{:__("添加时间")}'},
+                {align: 'center', toolbar: '#tableBar', width:120, fixed: 'right', title: '{:__("操作")}'},
+            ]]
+        });
+    })
+</script>
+
+<script>
+    $(function () {
+        $('body').on('click', '.66buff_photo', function (e, value, row, index) {
+            var Layer = layui.layer;
+            var data = [];
+            arr = $(this).parent().find("img");
+            $.each(arr, function (index, value) {
+                url = value.src;
+                data.push({
+                    src: url,
+                    thumb: url
+                });
+            });
+            Layer.photos({
+                photos: {
+                    "start": $(this).index(),
+                    "data": data
+                },
+                shadeClose: true,
+                closeBtn: 2,
+                anim: 10 //0-6的选择，指定弹出图片动画类型，默认随机（请注意，3.0之前的版本用shift参数）
+            });
+        })
+    });
+</script>

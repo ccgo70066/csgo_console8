@@ -1,0 +1,196 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('名称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="title" class="layui-input" type="text" placeholder="{:__('名称')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('状态')}</div>
+                        <div class="layui-input-inline">
+                            <select name="status">
+                                <option value="">{:__('状态')}</option>
+                                <option value="1" >{:__('正常')}</option>
+                                <option value="0" >{:__('禁用')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('用户类型')}</div>
+                        <div class="layui-input-inline">
+                            <select name="user_type">
+                                <option value="">{:__('全部')}</option>
+                                <option value="1">{:__('用户')}</option>
+                                <option value="2">{:__('主播')}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline"></div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button auth-hide="{:$auth->check('/set/LuckGoodsConfig/add')}" class="layui-btn icon-btn" lay-open=""
+                                data-title="{:__('添加')}" data-area="755px, 600px" data-maxmin="true" data-url="{:url('/set/LuckGoodsConfig/add')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+
+                        <button auth-hide="{:$auth->check('/set/LuckGoodsConfig/clearBottomData')}" class="layui-btn icon-btn" onclick="getCheckData()">
+                            <i class="layui-icon layui-icon-refresh"></i>{:__('批量重置沉底')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/set/LuckGoodsConfig/edit')}" class="layui-table-text" data-title="{:__('编辑')}" data-area="800px,600px" data-maxmin="true"
+       data-url="{:url('/set/LuckGoodsConfig/edit')}?id={{d.id}}" lay-event="edit" >{:__('编辑')}</a>
+    <div class="layui-divider layui-divider-vertical"></div>
+    <a auth-hide="{:$auth->check('/set/LuckGoodsConfig/del')}" class="layui-table-text" data-url="{:url('/set/LuckGoodsConfig/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+    <div class="layui-divider layui-divider-vertical"></div>
+    <a auth-hide="{:$auth->check('/set/LuckGoodsConfig/clearBottomData')}" class="layui-table-text" onclick="clearBottom('{{d.id}}')">{:__('重置沉底')}</a>
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/set/LuckGoodsConfig/index')}"
+            ,page: true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,limit: 30
+            ,limits: [30,50,100,500]
+            ,even: true
+            ,cellMinWidth:100
+            ,cols: [[
+                {type:'checkbox', fixed: 'left'},
+                {field:'id', title:'{:__("ID")}'},
+                {field:'title', title:'{:__("名称")}'},
+                {field:'user_type', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '用户';
+                        colsArr['2'] = '主播';
+                        var colorArr = [];
+                        colorArr['1'] = 'blue';
+                        colorArr['2'] = 'red';
+                        return '<span style="color:' + colorArr[d.user_type] + '">' + colsArr[d.user_type] + '</span>';
+                    }, title:'{:__("用户类型")}'},
+                {field:'min_price', width: 200, title:'{:__("价格范围")}', templet: function (d) {
+                        return d.min_price + '￥ - ' + d.max_price+ '￥';
+                    }},
+                {field:'min_percent', width: 200, templet: function (d) {
+                        return d.min_percent + '% - ' + d.max_percent+ '%';
+                    }, title:'{:__("概率范围")}'},
+                {field:'probability', templet: function (d) {
+                        return '<span>' + d.probability + '%</span>';
+                    }, title:'{:__("中奖概率")}'},
+                {field:'is_bottom_times', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '否';
+                        colsArr['1'] = '是';
+                        var colorArr = [];
+                        colorArr['0'] = 'red';
+                        colorArr['1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.is_bottom_times] + '">' + colsArr[d.is_bottom_times] + '</span>';
+                    }, title:'{:__("是否沉底")}'},
+                {field:'bottom_times', title:'{:__("沉底次数")}'},
+                {field:'sort', sort: true, title:'{:__("排序")}'},
+                {
+                    field: 'status', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '禁用';
+                        colsArr['1'] = '启用';
+                        var colorArr = [];
+                        colorArr['0'] = 'red';
+                        colorArr['1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    }, title: '{:__("状态")}'
+                },
+                {field:'create_time', width: 160, sort: true,title:'{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', width:218, fixed: 'right', title: '{:__("操作")}'},
+            ]]
+        })
+    })
+
+    function getCheckData(){ //获取选中数据
+        let checkStatus = layui.table.checkStatus('lay-tableList');
+        let data = checkStatus.data;
+        let ids = [];
+        if (data.length>0) {
+            for (var i=0; i<data.length; i++) {
+                ids.unshift(data[i].id);
+            }
+            clearBottomData(ids);
+        }
+    }
+
+    function clearBottom(id) {
+        let ids = [];
+        ids.unshift(id);
+        clearBottomData(ids);
+    }
+
+    //重置箱子的沉底次数
+    function clearBottomData(ids) {
+        layer.confirm('是否确认重置幸运饰品配置的沉底次数?',{
+            btn: ['确定', '取消']//按钮
+        }, function() {
+
+            $.ajax({
+                method: 'post',
+                url: "{:url('/set/LuckGoodsConfig/clearBottomData')}",
+                data: { ids: ids},
+                //返回数据成功
+                success: function (data) {
+                    layer.closeAll();
+                    if (data.code === 200){
+                        layer.msg(data.msg);
+
+                        setTimeout(function () {
+                            layuiTableReload();
+                        }, 2000);
+                    } else {
+                        layer.msg(data.msg, {icon: 2, time:3000});
+                    }
+                },
+            })
+
+        });
+
+    }
+</script>

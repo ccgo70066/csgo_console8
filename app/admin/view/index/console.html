@@ -1,0 +1,39 @@
+<include file="/public/header"/>
+<style>
+    .layui-row {
+        margin-bottom: 10px;
+    }
+    .total {
+        position: relative;
+        top: 10px;
+    }
+    .layui-card-header {
+        font-weight:600;
+    }
+</style>
+
+<div class="layui-fluid ">
+    <div class="layui-tab layui-tab-brief"  lay-filter="tab_field">
+        <ul class="layui-tab-title">
+            <li lay-id="packet">运营统计</li>
+            <li lay-id="ad_flag">广告渠道</li>
+        </ul>
+    </div>
+
+
+</div>
+<script src="__STATICADMIN__module/echarts/echarts.js"></script>
+<script src="__STATICADMIN__module/echarts/echarts-wordcloud.js"></script>
+<script src="__STATICADMIN__module/echarts/china.js"></script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script>
+    layui.use(['jquery','layer','laydate','element'], function () {
+
+        let $ = layui.jquery;
+        let layer = layui.layer;
+    })
+</script>
+</body>
+</html>

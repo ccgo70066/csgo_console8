@@ -1,0 +1,142 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<style>
+   .layui-bg-white .layui-input {
+      border:0px;
+   }
+   .layui-form-item .layui-input-inline {
+   }
+</style>
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+   <div class="layui-fluid" >
+      <div class="layui-tab">
+         <ul class="layui-tab-title">
+            <li class="layui-this">基础信息</li>
+         </ul>
+         <div class="layui-tab-content">
+            <div class="layui-tab-item layui-show">
+
+
+
+
+                <div class="layui-form-item">
+                   <label class="layui-form-label"><b>{:__('用户昵称')}</b></label>
+                   <div class="layui-input-inline">
+                       <div class="layui-input" style="display: flex;align-items: center;word-break: break-all;">{$data['user_name']}</div>
+                   </div>
+               </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>{:__('饰品名称')}</b></label>
+                    <div class="layui-input-inline" style="width: 420px!important">
+                        <!--                     <input class="layui-input">{$data['goods_name']} />-->
+                        <input value="{$data['goods_name']}" readonly="readonly" type="text" class="layui-input"  />
+
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>{:__('取回订单号')}</b></label>
+                    <div class="layui-input-inline">
+                        <div class="layui-input" style="display: flex;align-items: center;word-break: break-all;">{$data['order_no']}</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>{:__('商户订单号')}</b></label>
+                    <div class="layui-input-inline">
+                        <div class="layui-input" style="display: flex;align-items: center;word-break: break-all;">{$recoveryOrder['order_no2']}</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>{:__('v5订单号')}</b></label>
+                    <div class="layui-input-inline">
+                        <div class="layui-input" style="display: flex;align-items: center;word-break: break-all;">{$data['v5_order_no']}</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b title="预约采购为V5无在售库存时下单预约，实际成交价以到货为准">{:__('采购方式')}</b></label>
+                    <div class="layui-input-inline">
+                        <div class="layui-input" style="display: flex;align-items: center;word-break: break-all;">{$data['purchase_type_text']}</div>
+                    </div>
+                </div>
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b title="取回利润 = 平台价(美元) - 采购价(美元)">{:__('平台价(美元)')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['recovery_price']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+
+                  <label class="layui-form-label"><b style="color: red" title="V5采购价已按分(人民币)÷6.8换算成美元">{:__('采购价(美元)')}</b></label>
+                  <div class="layui-input-inline">
+                  <div class="layui-input-inline">
+                     <input value="{$data['purchase_price']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+<!--               <div class="layui-form-item">-->
+<!--                  <label class="layui-form-label"><b style="color: red" title="回收利润=采购价-平台价">{:__('回收利润')}<i class="layui-icon layui-icon-tips layui-font-14" style="margin-left: 5px;"></i></b></label>-->
+<!--                  <div class="layui-input-inline">-->
+<!--                     <input value="{$data['profit_amount']}" readonly="readonly" type="text" class="layui-input"  />-->
+<!--                  </div>-->
+<!--               </div>-->
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('交易链接')}</b></label>
+                  <div class="layui-input-inline" style="width: 360px!important">
+                     <input  value="{$data['transaction_url']}" type="text" readonly class="layui-input"/>
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('状态')}</b></label>
+                  <div class="layui-input-inline" style="width: 180px!important">
+                     <select name="status" disabled>
+                        <option value="">请选择</option>
+                        <volist name="statusMaps" id="item">
+                           <option value="{$item.value}"
+                           <if (isset($data['id']) && $data['id']) >
+                           <in name="$item.value" value="$data.status">selected</in>
+                           </if>
+                           >{$item.title}
+                           </option>
+                        </volist>
+                     </select>
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('创建时间')}</b></label>
+                  <div class="layui-input-inline" style="width: 360px!important">
+                     <input  value="{$data['create_time']}" type="text" readonly class="layui-input"/>
+                  </div>
+               </div>
+
+                   <blockquote class="layui-elem-quote">
+                       V5订单状态：{$recoveryOrder['status_msg']}（{$recoveryOrder['deliver_msg']}）
+                           <if $data['status'] !=3 && $data['status'] !=4>
+                           <button  onclick="sync_v5_order('{$data['v5_order_no']}')" class="layui-btn layui-btn-sm">订单同步</button>
+                       </if>
+                   </blockquote>
+
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+    <script>
+        function sync_v5_order(v5_order_no) {
+            $.ajax({
+                method: 'post',
+                url: "{:url('/goods/Goods/sync_v5_order')}",
+                data: { v5_order_no: v5_order_no},
+                //返回数据成功
+                success: function (res) {
+                    layui.layer.msg(res.msg, {time:2000});
+                    setTimeout(function () {
+                        window.location.reload();
+                    }, 1000);
+                },
+            })
+        }
+    </script>

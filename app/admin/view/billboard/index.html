@@ -1,0 +1,180 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button auth-hide="{:$auth->check('/Billboard/add')}" class="layui-btn icon-btn" lay-open="" data-title="{:__('添加')}" data-area="755px, 560px" data-maxmin="true" data-url="{:url('/Billboard/add')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/Billboard/edit')}" class="layui-table-text" data-title="{:__('编辑')}" data-area="755px,710px" data-maxmin="true"
+       data-url="{:url('/Billboard/edit')}?id={{d.id}}" lay-event="edit" >{:__('编辑')}</a>
+    <div class="layui-divider layui-divider-vertical"></div>
+    <a auth-hide="{:$auth->check('/Billboard/del')}" class="layui-table-text" data-url="{:url('/Billboard/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<!--<script src="https://cdn.jsdelivr.net/npm/svgaplayerweb@2.3.1/build/svga.min.js"></script>-->
+<script src="__STATICADMIN__layui/svga.min.js"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/Billboard/index')}"
+            ,page: true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,limit: 30
+            ,limits: [30,50,100,500]
+            ,cellMinWidth:100
+            ,even: true
+            ,cols: [[
+                {field:'lang',title:'{:__("语言")}'},
+                {
+                    field: 'position', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '首页轮播';
+                        colsArr['2'] = '个人中心';
+                        colsArr['3'] = '福利中心';
+                        var colorArr = [];
+                        colorArr['1'] = 'red';
+                        colorArr['2'] = 'blue';
+                        colorArr['3'] = 'green';
+                        return '<span style="color:' + colorArr[d.position] + '">' + colsArr[d.position] + '</span>';
+                    }, title: '{:__("展示位置")}'
+                },
+                {field:'title',title:'{:__("标题")}'},
+                {
+                    field: 'action', templet: function (d) {
+                        var colsArr = [];
+                        var colorArr = [];
+                        <volist name="JumpActionList" id="vo" key="i">
+                            console.log("{$vo.action}");
+                            console.log("{$vo.name}");
+
+                            colsArr["{$vo.action}"] = '{$vo.name}';
+                            colorArr["{$vo.action}"] = '';
+                        </volist>
+                        return '<span style="color:' + colorArr[d.action] + '">' + colsArr[d.action] + '</span>';
+                    }, title: '{:__("跳转")}'
+                },
+                {field:'image',templet:function(d) {
+                        // 匹配图片格式
+                        if(d.image.substring(d.image.lastIndexOf(".")+1)=='svga'){
+                            return ' <div  id="demoCanvas'+d.id+'" style="width:50px ;height: 50px;"  class="filesuffix 1v1_video"></div> ';
+
+                        }else {
+                            return '<img class="filesuffix 66buff_photo" src="'+d.image+'">';
+                        }
+
+                    },title:'{:__("广告图")}'},
+                {field:'action_url',width:200,title:'{:__("动作地址")}'},
+                {field:'sort',sort: true,title:'{:__("排序")}'},
+                {
+                    field: 'status', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '启用';
+                        colsArr['0'] = '禁用';
+                        var colorArr = [];
+                        colorArr['1'] = 'blue';
+                        colorArr['0'] = 'red';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    }, title: '{:__("状态")}'
+                },
+                {field:'create_time',width:180,sort: true,title:'{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', width:160, fixed: 'right', title: '{:__("操作")}'},
+            ]],
+            done: function (res) {
+                res.data.forEach(function (value, index) {
+                    if(value['image'].substring(value['image'].lastIndexOf(".")+1)=='svga'){
+
+                        var player = new SVGA.Player('#demoCanvas'+value['id']+'');
+                        var parser = new SVGA.Parser('#demoCanvas'+value['id']+''); // 如果你需要支持 IE6+，那么必须把同样的选择器传给 Parser。
+                        parser.load(value['image'], function(videoItem) {
+                            player.setVideoItem(videoItem);
+                            player.startAnimation();
+                        })
+                    }
+
+                });
+            }
+
+        })
+    })
+</script>
+
+<script>
+    $(function () {
+
+        $('body').on('click', '.66buff_photo', function (e, value, row, index) {
+            var Layer = layui.layer;
+            var data = [];
+            arr = $(this).parent().find("img");
+            $.each(arr, function (index, value) {
+                url = value.src;
+
+                data.push({
+                    src: url,
+                    thumb: url
+                });
+            });
+            Layer.photos({
+                photos: {
+                    "start": $(this).index(),
+                    "data": data
+                },
+                shadeClose: true,
+                closeBtn: 2,
+                anim: 10 //0-6的选择，指定弹出图片动画类型，默认随机（请注意，3.0之前的版本用shift参数）
+            });
+        })
+        $('body').on('click', '.1v1_video', function (e, value, row, index ,res) {
+             //加载svga动画弹窗
+            var Layer = layui.layer;
+            var data = [];
+            arr = $(this).parent().find("div");
+            $.each(arr, function (index, value) {
+
+                originid = value.id;
+              id = originid.split("demoCanvas").join(""); //截取出轮播记录图片id
+            });
+            layer.open({
+                type: 2,
+                title: 'SVGA格式动画',
+                shadeClose: true,
+                shade: 0.8,
+                area: ['1000px', '500px'],
+                closeBtn: 0,
+                content: "{:url('/Billboard/svga')}?id="+id//iframe的url
+            });
+        })
+    });
+</script>

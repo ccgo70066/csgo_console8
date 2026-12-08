@@ -1,0 +1,165 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 60px">{:__('订单编号')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="luck_no" class="layui-input" type="text" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 60px">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="uid" class="layui-input" type="text" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('用户类型')}</div>
+                        <div class="layui-input-inline">
+                            <select name="user_type">
+                                <option value="">{:__('全部')}</option>
+                                <option value="1">{:__('用户')}</option>
+                                <option value="2">{:__('主播')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('是否中奖')}</div>
+                        <div class="layui-input-inline">
+                            <select name="is_winning">
+                                <option value="">{:__('全部')}</option>
+                                <option value="0">{:__('未中奖')}</option>
+                                <option value="1">{:__('中奖')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline" >
+                        <label class="layui-form-label" style="text-align: left;left: -10px;">创建时间</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="create_time" class="layui-input" id="createTime" placeholder="创建时间">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/luck/luck/order')}?luck_goods_id={$luck_goods_id}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 20,
+            limits: [20,50,100,500],
+            even: true,
+            cellMinWidth:100,
+            cols: [[
+                {field:'luck_no', width:200, title:'{:__("订单编号")}', templet: function (d) {
+                        return '<span data-value="' + d.luck_no + '" onDblClick="getSpanId(this)">' + d.luck_no + '</span>';
+                    }},
+                {field:'uid', title:'{:__("用户ID")}', templet: function (d) {
+                        return '<span data-value="' + d.uid + '" onDblClick="getSpanId(this)">' + d.uid + '</span>';
+                    }},
+                {field:'user_name', width:120, title:'{:__("用户昵称")}'},
+                {field:'user_type', width:88, title:'{:__("用户类型")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '用户';
+                        colsArr['2'] = '主播';
+                        colsArr['3'] = 'robot';
+                        var colorArr = [];
+                        colorArr['1'] = '';
+                        colorArr['2'] = 'blue';
+                        colorArr['3'] = 'red';
+                        return '<span style="color:' + colorArr[d.user_type] + '">' + colsArr[d.user_type] + '</span>';
+                    }},
+                {field:'bottom_times', width:100, title:'{:__("沉底次数")}', templet: function (d) {
+                        var colorArr = [];
+                        colorArr['0'] = '#33CC00';
+                        colorArr['1'] = 'red';
+                        let color = 0;
+                        if (d.bottom_times > d.curr_bottom_times && d.is_winning === 1) {
+                            color = 1;
+                        }
+                        return '<span style="color:' + colorArr[color] + '"> ' + d.curr_bottom_times + '/' + d.bottom_times + '</span>';
+                    }},
+                {field:'goods_image', width:80, templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.goods_image+'">';
+                    }, title:'{:__("图片")}'},
+                {field:'goods_name', title:'{:__("幸运饰品")}'},
+                {field:'show_price', width:105, sort: true, title:'{:__("饰品价值")}'},
+                {field:'percent', width:90, templet: function (d) {
+                        return '<span>' + d.percent + '%</span>';
+                    }, title:'{:__("选择概率")}'},
+                {field:'pay_price', width:105, sort: true, title:'{:__("支付价格")}'},
+                {field:'exe_percent', width:90, templet: function (d) {
+                        return '<span>' + d.exe_percent + '%</span>';
+                    }, title:'{:__("执行概率")}'},
+                {field:'play_percent', width:90, title:'{:__("开出点数")}'},
+                {
+                    field: 'is_winning', width:90, templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '否';
+                        colsArr['1'] = '是';
+                        var colorArr = [];
+                        colorArr['0'] = '';
+                        colorArr['1'] = 'red';
+                        return '<span style="color:' + colorArr[d.is_winning] + '">' + colsArr[d.is_winning] + '</span>';
+                    }, title: '{:__("是否中奖")}'
+                },
+                {field:'goods_name2', width:160, title:'{:__("安慰奖名称")}'},
+                {field:'show_price2', width:110, title:'{:__("安慰奖价值")}'},
+                {field:'create_time', width:180, title:'{:__("创建时间")}'},
+            ]]
+        })
+
+        //table字段排序，重新table加载
+        layuiTableSortReload(table, 'lay-tableList');
+
+        //时间控件修改-日期选择组件
+        var laydate = layui.laydate;
+        dayController('#createTime', laydate);
+    })
+
+    function getSpanId(obj) {
+        let data = $(obj).attr('data-value');
+        copyText(data);
+    }
+</script>

@@ -1,0 +1,208 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('名称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="roll_name" class="layui-input" type="text" placeholder="{:__('名称')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('分类')}</div>
+                        <div class="layui-input-inline">
+                            <select name="roll_type">
+                                <option value="">{:__('分类')}</option>
+                                <volist name="typeMaps" id="vo" key="key1">
+                                    <option value="{$key1}">{$vo}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('开奖状态')}</div>
+                        <div class="layui-input-inline">
+                            <select name="status">
+                                <option value="999">{:__('全部')}</option>
+                                <option value="2" >{:__('进行中')}</option>
+                                <option value="3" >{:__('已结束')}</option>
+                                <option value="1" >{:__('未开始')}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+
+                    <div class="layui-inline"></div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button auth-hide="{:$auth->check('/info/Roll/add')}" class="layui-btn icon-btn" lay-open="" data-title="{:__('添加')}"
+                                data-area="800px,700px" data-maxmin="true" data-url="{:url('/info/Roll/add')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+
+    <a auth-hide="{:$auth->check('/info/Roll/edit')}" class="layui-table-text" data-title="{:__('编辑')}" data-area="800px,700px" data-maxmin="true"
+       data-url="{:url('/info/Roll/edit')}?id={{d.id}}" lay-event="edit" >{:__('编辑')}</a>
+    <div style="float: left">
+        <button type="button" class="layui-btn dropdown-btn layui-btn-xs">操作<i class="layui-icon layui-icon-down"></i></button>
+        <ul class="dropdown-menu pull-right" style="">
+            <li><a auth-hide="{:$auth->check('/info/Roll/goods')}" class="layui-table-text" onclick="copyRollData('{{d.id}}')" data-title="{:__('复制')}" >{:__('复制')}</a>
+            </li>
+            {{# if(d.status !== 3) { }}
+            <li><a auth-hide="{:$auth->check('/info/Roll/goods')}" class="layui-table-text" data-title="{:__('饰品编辑')}" data-area="98%,98%" data-maxmin="true"
+                   data-url="{:url('/info/Roll/goods')}?roll_id={{d.id}}" lay-event="edit" >{:__('饰品编辑')}</a>
+            </li>
+
+            <li><a auth-hide="{:$auth->check('/info/Roll/users')}" class="layui-table-text" data-title="{:__('人员编辑')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/info/Roll/users')}?roll_id={{d.id}}" lay-event="edit" >{:__('人员编辑')}</a>
+            </li>
+            {{# } }}
+
+            <li><a auth-hide="{:$auth->check('/info/Roll/log')}" class="layui-table-text" data-title="{:__('中奖记录')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/info/Roll/log')}?roll_id={{d.id}}" lay-event="edit" >{:__('中奖记录')}</a>
+            </li>
+
+            <li><a auth-hide="{:$auth->check('/info/Roll/del')}" class="layui-table-text" data-url="{:url('/info/Roll/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+            </li>
+        </ul>
+    </div>
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/info/Roll/index')}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 30,
+            limits: [30,50,100,500],
+            even: true,
+            cellMinWidth:120,
+            cols: [[
+                {field:'roll_name',width:'15%', title:'{:__("房间名称")}'},
+                {field:'roll_type', width:'5%', title:'{:__("类型")}'},
+                {field:'image', width:'8%', templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.image+'">';
+                    },title:'{:__("头像")}'},
+                {field:'goods_num', width:'7%', title:'{:__("饰品数量")}'},
+                {field:' ', width:'8%', title:'{:__("饰品总价值")}', templet: function (d) {
+                        var colorArr = [];
+                        colorArr['0'] = '';
+                        colorArr['1'] = 'red';
+                        var colsArr = [];
+                        colsArr['0'] = d.total_value;
+                        colsArr['1'] = d.total_value + '<i class="layui-icon layui-icon-tips layui-font-red" title="价格变动"></i>';
+                        return  '<span style="color:' + colorArr[d.is_price_change] + '">' + colsArr[d.is_price_change] + '</span>';
+                    }},
+                {field:'stats_value', width:'8%', title:'{:__("实际发放")}'},
+                {field:'limit_start_time', templet: function (d) {
+                        return d.limit_start_time + ' 至 ' + d.limit_end_time;
+                    }, width:360, title:'{:__("开始时间-结束时间")}'},
+                {field:'tag', templet: function (d) {
+                        return d.tag==1?'推荐':'-';
+                    }, width:60, title:'{:__("标签")}'},
+                {
+                    field: 'status', width:'7%', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '未开始';
+                        colsArr['2'] = '进行中';
+                        colsArr['3'] = '已结束';
+                        colsArr['4'] = '开奖中';
+                        var colorArr = [];
+                        colorArr['1'] = 'blue';
+                        colorArr['2'] = 'red';
+                        colorArr['3'] = '#009900';
+                        colorArr['3'] = 'green';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    }, title: '{:__("开奖状态")}'
+                },
+                {
+                    field: 'is_show', width:'5%',templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '禁用';
+                        colsArr['1'] = '启用';
+                        var colorArr = [];
+                        colorArr['0'] = 'red';
+                        colorArr['1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.is_show] + '">' + colsArr[d.is_show] + '</span>';
+                    }, title: '{:__("状态")}'
+                },
+                {field:'sort', width:'5%', title:'{:__("排序")}'},
+                {field:'create_time', width:'15%', title:'{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', width:'10%',  fixed: 'right', title: '{:__("操作")}'},
+            ]],
+            done: function(res, curr, count){
+                res.data.forEach(function(item, index){
+                    if(item.is_price_change == 1) { // 修改判断条件
+                        var elem = this.elem.next().find(".layui-table-body tr[data-index='"+index+"']");
+                        elem.css({
+                            'background-color': '#0faaa',
+                        });
+                    }
+                }.bind(this));
+            }
+        })
+    })
+
+    function copyRollData(roll_id) {
+        $.ajax({
+            method: 'post',
+            url: "{:url('/info/Roll/copy')}",
+            data: { roll_id: roll_id},
+            //返回数据成功
+            success: function (data) {
+                layui.layer.msg(data.msg, {time:2000});
+                setTimeout(function () {
+                    layuiTableReload();
+                }, 2000);
+            },
+        })
+    }
+</script>
+<link href="__STATICADMIN__css/option-menu.css?v={:release()}" rel="stylesheet" type="text/css" />
+<script>
+    reloadOptionMenu();
+    photoView();
+</script>

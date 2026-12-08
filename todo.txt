@@ -1,0 +1,80 @@
+
+
+路由转为小写
+
+充值卡密管理 暂时没用
+
+1.后台菜单功能完善
+2.后台显示优化
+3.整个业务逻辑优化
+
+
+支付公司：编码可以知道是调的哪家公司支付。
+支付渠道：（中间表） 支付宝、微信、银行卡   支付公司+支付方式
+支付项：（中间表）
+支付卡：支付额度
+
+
+箱子等ID展示，其他对运营没用的不展示。
+
+箱子等ID从1000开始
+
+支付和统计最后再调
+
+
+bag_type做了调整
+
+任务  站内信
+
+
+大表单    四字以上标题85px 窗口755px
+小表单    四字标题56px     窗口755px
+
+ 用户权限 （开箱、roll房、充值、取回、对战（新增））
+
+ 主播权限 摆放需要放一起
+
+新的分级想法
+  0-10次100%沉底 ，11-20次80%沉底，21-30次60%沉底，31-40次40%沉底，41-50次20%沉底，51-60次0%沉底
+ 通过等级的比例自动调整沉底次数
+
+机器人 对战和roll房间有关
+
+roll房间限制： 用户等级、充值、口令、 主播下级可参与
+
+机器人加入的规则：随机进入，具体规则需等待emma确认。
+
+roll:
+    1.没有指定饰品时，随机选择一个，每个用户只能获得一个饰品
+
+
+对战：
+    websocket： 加入房间人员变化。
+                开始开箱了
+                开箱结果
+    输方：有个安慰饰品
+    使用mq来处理每次延迟开箱。
+
+
+商城，只能用星钻进行购买
+
+
+使用其他角色登录
+
+#!/bin/bash
+cd /data/web/go_api
+git pull
+php start.php restart -d
+php webman api
+cd /data/web/go_ws
+git pull
+php start.php restart -d
+cd /data/web/go_console
+git pull
+php start.php restart -d
+cd /data/web/go_web
+git pull
+
+
+git config --global http.proxy http://127.0.0.1:7897
+git config --global https.proxy http://127.0.0.1:7897

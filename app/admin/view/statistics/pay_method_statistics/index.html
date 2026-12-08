@@ -1,0 +1,126 @@
+<include file="/public/header"/>
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-inline">
+            <p style="font-weight: bold;font-size: 30px;">{:__('充值支付方式统计')}</p>
+        </div>
+        <div class="layui-card-header layadmin-card-header-auto">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('日期范围')}</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="date" class="layui-input" id="searchDate"
+                                   placeholder="{:__('按下单日期区间统计，每天一条')}">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('渠道大类')}</label>
+                        <div class="layui-input-inline" style="width:130px;">
+                            <select name="type">
+                                <option value="">{:__('全部')}</option>
+                                <volist name="typeTexts" id="vo">
+                                    <option value="{$key}">{$vo}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('支付方式名称')}</label>
+                        <div class="layui-input-inline" style="width:150px;">
+                            <input type="text" name="name" class="layui-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline" lay-filter="formSearch" lay-submit>
+                        <button class="layui-btn icon-btn">
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn layui-btn-normal" onclick="exportData()">
+                            <i class="layui-icon layui-icon-download-circle"></i>{:__('导出')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+layui.use(['table', 'admin', 'layer', 'jquery', 'laydate', 'form'], function () {
+    var table   = layui.table;
+    var layer   = layui.layer;
+    var $       = layui.jquery;
+    var laydate = layui.laydate;
+
+    table.render({
+        elem: '#lay-tableList',
+        url: "{:url('statistics/PayMethodStatistics/index')}",
+        page: true,
+        loading: true,
+        text: { none: '{:__("暂无相关数据")}' },
+        limit: 20,
+        limits: [20, 50, 100, 500],
+        cellMinWidth: 80,
+        even: true,
+        cols: [[
+            { field: 'stat_date',   title: '{:__("统计日期")}',   width: '14%', minWidth: 110, sort: true },
+            { field: 'method_name', title: '{:__("支付方式名称")}', width: '18%', minWidth: 150 },
+            { field: 'type_text',   title: '{:__("渠道大类")}',   width: '12%', minWidth: 100 },
+            { field: 'order_count', title: '{:__("下单笔数")}',   width: '13%', minWidth: 100, sort: true },
+            { field: 'pay_count',   title: '{:__("支付笔数")}',   width: '13%', minWidth: 100, sort: true },
+            {
+                field: 'pay_amount',
+                title: '{:__("支付总金额")}',
+                width: '15%',
+                minWidth: 120,
+                sort: true,
+                templet: function (d) { return (parseFloat(d.pay_amount) || 0).toFixed(2); }
+            },
+            {
+                field: 'pay_rate',
+                title: '{:__("支付率")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="支付笔数 ÷ 下单笔数 × 100%"></i>',
+                width: '15%',
+                minWidth: 120,
+                sort: true,
+                templet: function (d) { return (d.pay_rate || 0) + '%'; }
+            }
+        ]],
+        done: function () {
+            $('.custom-tooltip').hover(function () {
+                layer.tips($(this).data('tips'), this, { tips: [1, '#333'], time: 0 });
+            }, function () {
+                layer.closeAll('tips');
+            });
+        }
+    });
+
+    // 日期范围选择器
+    laydate.render({ elem: '#searchDate', range: true, format: 'yyyy-MM-dd' });
+});
+
+function getFilterParams() {
+    var params = {};
+    var $ = layui.jquery;
+    var date = $('#searchDate').val();
+    var type = $('select[name="type"]').val();
+    var name = $('input[name="name"]').val();
+    if (date) params.date = date;
+    if (type) params.type = type;
+    if (name) params.name = name;
+    return params;
+}
+
+function exportData() {
+    var params = getFilterParams();
+    var query  = layui.jquery.param(params);
+    window.location.href = "{:url('/statistics/PayMethodStatistics/export')}" + (query ? '?' + query : '');
+}
+</script>

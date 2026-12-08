@@ -1,0 +1,354 @@
+<include file="/public/header" />
+<!-- 正文开始 -->
+<style>
+    .text-center {
+        text-align: center;
+    }
+    .user-info-head {
+        width: 110px;
+        height: 110px;
+        position: relative;
+        display: inline-block;
+        border-radius: 50%;
+        border: 2px solid #eee;
+    }
+
+    .user-info-head:hover:after {
+        content: '\e65d';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        color: #eee;
+        background: rgba(0, 0, 0, 0.5);
+        font-family: layui-icon;
+        font-size: 24px;
+        font-style: normal;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        cursor: pointer;
+        line-height: 110px;
+        border-radius: 50%;
+    }
+
+    .user-info-head img {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+    }
+
+    .info-list-item {
+        position: relative;
+        padding-bottom: 8px;
+    }
+
+    .info-list-item > .layui-icon {
+        position: absolute;
+    }
+
+    .info-list-item > p {
+        padding-left: 30px;
+    }
+
+    .dash {
+        border-bottom: 1px dashed #ccc;
+        margin: 15px 0;
+    }
+
+    .bd-list-item {
+        padding: 14px 0;
+        border-bottom: 1px solid #e8e8e8;
+        position: relative;
+    }
+
+    .bd-list-item .bd-list-item-img {
+        width: 48px;
+        height: 48px;
+        line-height: 48px;
+        margin-right: 12px;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .bd-list-item .bd-list-item-content {
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .bd-list-item .bd-list-item-lable {
+        margin-bottom: 4px;
+        color: #333;
+    }
+
+    .bd-list-item .bd-list-item-oper {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        text-decoration: none !important;
+        cursor: pointer;
+        transform: translateY(-50%);
+    }
+
+    .user-info-form .layui-form-item {
+        margin-bottom: 25px;
+    }
+.layui-form-radio {
+    margin-top: 0px;
+}
+    .editMood {
+        margin-top:8px;
+        height: 22px;
+    }
+    .editTags {
+        height: 22px;
+        font-size: 12px;
+    }
+
+    .layui-badge-list span .layui-icon {
+        right: 2px;
+        top: 4px;
+        z-index: 9999;
+        color: red;
+        width: 13px;
+        height: 13px;
+        line-height: 13px;
+        border-radius: 50%;
+        font-size: 10px;
+        position: absolute;
+        display: none;
+    }
+
+    .layui-badge-list span:hover .layui-icon {
+        display: block;
+        background-color: #FF5722;
+        color: #fff;
+    }
+
+    .layui-badge-list .layui-badge {
+        padding: 0px 7px;
+        border: 1px solid #ccc;
+        margin-bottom: 8px;
+        background-color: #fafafa!important;
+    }
+
+</style>
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+
+        <div class="layui-col-sm12">
+            <div class="layui-card">
+                <div class="layui-card-body">
+
+                    <div class="layui-tab layui-tab-brief" lay-filter="userInfoTab">
+                        <ul class="layui-tab-title">
+                            <li class="layui-this">{:__('系统基础配置')}</li>
+                        </ul>
+                        <div class="layui-tab-content">
+                            <div class="layui-tab-item layui-show">
+
+                                <form action="{:url('/config/index/set')}" class="layui-form user-info-form layui-text">
+                                    <div class="layui-form-item" style="display: none">
+                                        <label class="layui-form-label" style="width:160px">{$config.box_sell_price_multiple.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" type="text" name="box_sell_price_multiple" autocomplete="off" value="{$config.box_sell_price_multiple.value}"
+                                                   class="layui-input">
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.box_sell_price_multiple.tips}</div>
+                                    </div>
+
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.goods_recovery_ratio.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" type="text" name="goods_recovery_ratio" autocomplete="off" value="{$config.goods_recovery_ratio.value}"
+                                                   class="layui-input">
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.goods_recovery_ratio.tips}</div>
+                                    </div>
+
+
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.open_box_nums.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" type="text" name="open_box_nums" autocomplete="off" value="{$config.open_box_nums.value}"
+                                                   class="layui-input">
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.open_box_nums.tips}</div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.register_nums.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" type="text" name="register_nums" autocomplete="off" value="{$config.register_nums.value}"
+                                                   class="layui-input">
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.register_nums.tips}</div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.online_nums.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" type="text" name="online_nums" autocomplete="off" value="{$config.online_nums.value}"
+                                                   class="layui-input">
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.online_nums.tips}</div>
+                                    </div>
+
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.usd_rub.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input  type="text" name="usd_rub" id="usd_rub" autocomplete="off" value="{$config.usd_rub.value}"
+                                                    class="layui-input">
+                                        </div>
+                                        <div class="layui-input-inline" style="width:auto;margin-left:10px">
+                                            <button type="button" class="layui-btn layui-btn-primary" id="refreshUsdRub">
+                                                <i class="layui-icon layui-icon-refresh"></i> {:__('刷新汇率')}
+                                            </button>
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.usd_rub.tips}</div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.usd_eur.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input  type="text" name="usd_eur" id="usd_eur" autocomplete="off" value="{$config.usd_eur.value}"
+                                                    class="layui-input">
+                                        </div>
+                                        <div class="layui-input-inline" style="width:auto;margin-left:10px">
+                                            <button type="button" class="layui-btn layui-btn-primary" id="refreshUsdEur">
+                                                <i class="layui-icon layui-icon-refresh"></i> {:__('刷新汇率')}
+                                            </button>
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.usd_eur.tips}</div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.usd_brl.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input  type="text" name="usd_brl" id="usd_brl" autocomplete="off" value="{$config.usd_brl.value}"
+                                                    class="layui-input">
+                                        </div>
+                                        <div class="layui-input-inline" style="width:auto;margin-left:10px">
+                                            <button type="button" class="layui-btn layui-btn-primary" id="refreshUsdBrl">
+                                                <i class="layui-icon layui-icon-refresh"></i> {:__('刷新汇率')}
+                                            </button>
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.usd_brl.tips}</div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.promocode_max_limit.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" type="text" name="promocode_max_limit" autocomplete="off" value="{$config.promocode_max_limit.value}"
+                                                   class="layui-input">
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.promocode_max_limit.tips}</div>
+                                    </div>
+                                    <!-- 自动化审核配置 -->
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.auto_check_switch.title}</label>
+                                        <div class="layui-input-inline" style="width:auto">
+                                            <input type="hidden" name="auto_check_switch" value="0">
+                                            <input type="checkbox" name="auto_check_switch" value="1" lay-skin="switch" lay-text="开启|关闭" <eq name="$config.auto_check_switch.value" value="1">checked</eq>/>
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.auto_check_switch.tips}</div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.auto_amount_max_limit.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" type="text" name="auto_amount_max_limit" autocomplete="off" value="{$config.auto_amount_max_limit.value}"
+                                                   class="layui-input">
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.auto_amount_max_limit.tips}</div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.auto_multiple_limit.title}</label>
+                                        <div class="layui-input-inline">
+                                            <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" type="text" name="auto_multiple_limit" autocomplete="off" value="{$config.auto_multiple_limit.value}"
+                                                   class="layui-input">
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.auto_multiple_limit.tips}</div>
+                                    </div>
+                                    <!-- 掉落跑马灯补量推送开关 -->
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label" style="width:160px">{$config.drop_notice_push_switch.title}</label>
+                                        <div class="layui-input-inline" style="width:auto">
+                                            <input type="hidden" name="drop_notice_push_switch" value="0">
+                                            <input type="checkbox" name="drop_notice_push_switch" value="1" lay-skin="switch" lay-text="开启|关闭" <eq name="$config.drop_notice_push_switch.value" value="1">checked</eq>/>
+                                        </div>
+                                        <div class="layui-form-mid layui-word-aux">{$config.drop_notice_push_switch.tips}</div>
+                                    </div>
+                                    <div class="layui-form-item">
+                                        <div class="layui-input-block">
+                                            <button class="layui-btn" lay-filter="submitIframe" type="button" lay-submit>{:__('更新信息')}</button>
+                                        </div>
+                                    </div>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<include file="/public/footer" />
+
+<script>
+    layui.use(['admin'],function() {
+        var admin = layui.admin;
+        var jquery = layui.jquery;
+
+        admin.callback.imgHead = function(clickthis, colletction) {
+
+            var res = colletction.res;
+            if (res.code == 200) { // 查找元素
+                jquery('.imgHead').attr('src',res.url);
+                // // 执行后端投递工作
+                // jquery.post('{:url("/system/admin/modify")}',{
+                //     field: 'face'
+                //     ,face: res.url
+                // },function(res) {
+                //     layer.msg("{:__('上传成功')}");
+                // })
+            }
+            else {
+                layer.error(res.msg);
+            }
+        }
+
+        // 刷新汇率：只更新 name 对应的配置项并回填自身输入框
+        function refreshExchangeRate(that, name) {
+            var loadIndex = layer.load(2);
+            that.addClass('layui-btn-disabled').prop('disabled', true);
+            jquery.get('{:url("/config/index/exchange_rate")}', {name: name}, function (res) {
+                layer.close(loadIndex);
+                that.removeClass('layui-btn-disabled').prop('disabled', false);
+                if (res.code == 200) {
+                    jquery('#' + name).val(res.data[name]);
+                    layer.msg("{:__('汇率已更新')}", {icon: 1});
+                } else {
+                    layer.msg(res.msg, {icon: 2});
+                }
+            }, 'json').fail(function () {
+                layer.close(loadIndex);
+                that.removeClass('layui-btn-disabled').prop('disabled', false);
+                layer.msg("{:__('获取汇率失败，请稍后重试')}", {icon: 2});
+            });
+        }
+
+        jquery('#refreshUsdRub').on('click', function () {
+            refreshExchangeRate(jquery(this), 'usd_rub');
+        });
+
+        // 刷新 USD 兑 EUR 汇率
+        jquery('#refreshUsdEur').on('click', function () {
+            refreshExchangeRate(jquery(this), 'usd_eur');
+        });
+
+        // 刷新 USD 兑 BRL 汇率
+        jquery('#refreshUsdBrl').on('click', function () {
+            refreshExchangeRate(jquery(this), 'usd_brl');
+        });
+
+        // 后端绑定操作
+        // TODO...
+    })
+</script>

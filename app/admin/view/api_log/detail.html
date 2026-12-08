@@ -1,0 +1,121 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<style>
+   .layui-bg-white .layui-input {
+      border:0px;
+   }
+
+   .layui-form-item .layui-input-inline {
+   }
+</style>
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+   <div class="layui-fluid" >
+      <div class="layui-tab">
+         <ul class="layui-tab-title">
+            <li class="layui-this">详细信息</li>
+         </ul>
+         <div class="layui-tab-content">
+            <div class="layui-tab-item layui-show">
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('编号')}</b></label>
+                  <div class="layui-input-block">
+                     <input value="{$data['id']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+
+                  <label class="layui-form-label"><b>{:__('Uid')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['uid']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('User_id')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['user_id']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+
+                  <label class="layui-form-label"><b>{:__('昵称')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['username']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('请求地址')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['url']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+
+                  <label class="layui-form-label"><b>{:__('请求方式')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['method']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('请求参数')}</b></label>
+                  <div class="layui-input-block">
+                     <input value="{$data['param']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('响应内容')}</b></label>
+                  <div class="layui-input-block">
+                     <textarea cols="50" rows="10">{$data['response']}</textarea>
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('IP')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['ip']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+
+                  <label class="layui-form-label"><b>{:__('UA')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['ua']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('控制器')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['controller']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+
+                  <label class="layui-form-label"><b>{:__('接口名')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['action']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('状态码')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['code']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+
+                  <label class="layui-form-label"><b>{:__('耗时')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['time']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+               <div class="layui-form-item">
+                  <label class="layui-form-label"><b>{:__('请求时间')}</b></label>
+                  <div class="layui-input-inline">
+                     <input value="{$data['create_time']}" readonly="readonly" type="text" class="layui-input"  />
+                  </div>
+               </div>
+
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

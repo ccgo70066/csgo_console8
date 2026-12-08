@@ -1,0 +1,45 @@
+<include file="/public/header" />
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+   <form class="layui-form">
+      <div class="layui-fluid layui-bg-white">
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('昵称')}</b></label>
+            <div class="layui-input-inline">
+               <div class="layui-input" style="display: flex;align-items: center;word-break: break-all;">{$userInfo['nickname']}</div>
+            </div>
+            <label class="layui-form-label"><b>{:__('推广码')}</b></label>
+            <div class="layui-input-inline">
+               <div class="layui-input" style="display: flex;align-items: center;word-break: break-all;">{$userInfo['invite_code']}</div>
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('steamID')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$userInfo['mobile']}" readonly="readonly" type="text" class="layui-input"/>
+            </div>
+
+         </div>
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('Ⓖ币余额')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$business['amount']}" readonly="readonly" type="text" class="layui-input"/>
+            </div>
+         </div>
+         <div class="layui-form-item">
+            <label class="layui-form-label"><b>{:__('VIP等级')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$business['vip_level']}" type="text" readonly class="layui-input"/>
+            </div>
+            <label class="layui-form-label"><b>{:__('状态')}</b></label>
+            <div class="layui-input-inline">
+               <input value="{$userInfo['status_name']}" readonly="readonly" type="text" class="layui-input"/>
+            </div>
+         </div>
+
+      </div>
+   </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

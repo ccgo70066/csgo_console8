@@ -1,0 +1,12 @@
+/.idea
+/.vscode
+#/vendor
+*.log
+.env
+.env.example
+.env.prod
+.env.test
+/tests/tmp
+/tests/.phpunit.result.cache
+/public/api.html
+restfulapi

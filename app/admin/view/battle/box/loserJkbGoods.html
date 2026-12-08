@@ -1,0 +1,40 @@
+<include file="/public/header"/>
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+
+        <div class="layui-fluid layui-bg-white">
+            <div class="layui-form-item">
+                           <label class="layui-form-label">输家奖励Ⓖ币</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" class="layui-input"
+                           name="goods_price" placeholder="请输入" value="{$goods_price}"/>
+                </div>
+            </div>
+
+            </div>
+
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script>
+    layui.use(['admin', 'layer', 'jquery'], function () {
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+
+
+    })
+
+</script>
+

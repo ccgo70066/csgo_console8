@@ -1,0 +1,115 @@
+<include file="/public/header" />
+
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid">
+   <form class="layui-fluid layui-bg-white" >
+
+      <div class="layui-form layui-form-fixed">
+         <gt name="$data.id" value="0">
+            <input type="text" name="id" value="{$data.id}" hidden="">
+            <else/>
+            <input type="text" name="id" value="" hidden="">
+         </gt>
+         <div class="layui-form-item">
+            <label class="layui-form-label" style="width: 56px;">{:__('用户ID')}</label>
+            <div class="layui-input-inline">
+               <input name="id" value="{$data['id']}" readonly="readonly" type="text" class="layui-input" />
+            </div>
+            <label class="layui-form-label" style="width: 56px;">{:__('用户昵称')}</label>
+            <div class="layui-input-inline">
+               <input value="{$data['nickname']}" readonly="readonly" type="text" class="layui-input" />
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label" style="width: 56px;">{:__('当前Ⓖ币')}</label>
+            <div class="layui-input-inline">
+               <input name="coin" value="{$business['amount']}"  type="text" class="layui-input" readonly="readonly" />
+            </div>
+
+            <label class="layui-form-label" style="width: 56px;">{:__('充值数量')}</label>
+            <div class="layui-input-inline">
+               <eq name="$data.type" value="2">
+                  <input name="item_id" value="1" id="item_id" type="hidden"/>
+                  <select name="amount" id="amount" lay-filter="changeAmount">
+                     <volist name="payCards" id="item">
+                        <option value="{$item.amount}" data-id="{$item.id}">{$item.amount}</option>
+                     </volist>
+                  </select>
+               <else/>
+               <input name="amount" placeholder="{:__('请输入奖励数量')}" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')"
+                      class="layui-input"  lay-verify="required" />
+               </eq>
+            </div>
+         </div>
+
+         <div class="layui-footer layui-form-item layui-center">
+            <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+            <button class="layui-btn" type="button" lay-filter="submitIframe1" lay-submit>{:__('提交')}</button>
+         </div>
+      </div>
+   </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+<script>
+   layui.use(['layer', 'jquery'], function () {
+      var layer = layui.layer;
+      var $ = layui.jquery;
+      var form = layui.form;
+
+      form.on('submit(submitIframe1)', function(data){
+         var that = $(this), _form = that.parents('form'),
+                 // _close = that.data("close") || undefined,
+                 _url = _form.attr("action") || false;
+
+         if (_url === false || _url === '') {
+            try {
+               var app = _global_.app;
+               var action = _global_.action;
+               var controller = _global_.controller;
+               _url = app + '/' + controller + '/' + action;
+            } catch (error) {
+               console.warn(error);
+            }
+         }
+
+         if (typeof _url === 'undefined') {
+            layer.msg(i18n.prop('远程URL未定义'), 'error');
+            return false;
+         }
+
+         // var _parent = that.data('reload') || false;
+         that.attr("disabled", true);
+         $.post(_url, data.field, function (res) {
+
+            if (res.code === 200) {
+               top.layer.msg(res.msg);
+            } else {
+               top.layer.error(res.msg);
+            }
+
+            try {
+               if (typeof res.data.__token__ !== 'undefined') {
+                  $('input#__token__').val(res.data.__token__);
+               }
+            } catch (e) {
+               // 默认不处理异常
+            }
+
+         }, 'json');
+
+         setTimeout(function (e) {
+            that.attr("disabled", false);
+         }, 2000);
+
+         return false;
+      });
+
+      form.on('select(changeAmount)', function(){
+         let option = $('#amount option:selected');//获取select选中的值
+         let itemId = $(option).attr('data-id');
+         $('#item_id').val(itemId);
+      });
+   })
+</script>

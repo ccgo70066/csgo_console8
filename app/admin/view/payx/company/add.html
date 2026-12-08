@@ -1,0 +1,160 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid">
+    <form class="layui-form layui-card" >
+
+        <div class="layui-card-body">
+        <gt name="$data.id" value="0">
+            <input type="text" name="id" value="{$data.id}" hidden="">
+            <else/>
+            <input type="text" name="id" value="" hidden="">
+        </gt>
+        <div class="layui-form-item" >
+
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>{:__('支付供应商')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input"  name="name" placeholder="请输入" lay-verify="required" value="{$data.name}" >
+                </div>
+
+                <label class="layui-form-label"><font color="red">* </font>商户公司</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="merchant_name" placeholder="请输入" lay-verify=""value="{$data.merchant_name}">
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>编码</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="code" placeholder="请输入" lay-verify=""value="{$data.code}">
+                </div>
+            </div>
+
+            <h4>配置信息</h4>
+            <hr>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">商户编号</label>
+                <div class="layui-input-inline"><input class="layui-input"  name="mch_id" placeholder="请输入" lay-verify="" value="{$data.mch_id}" ></div>
+                <label class="layui-form-label">商户秘钥</label>
+                <div class="layui-input-inline"><input class="layui-input"  name="mch_key" placeholder="请输入" lay-verify="" value="{$data.mch_key}" ></div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">应用编号</label>
+                <div class="layui-input-inline"><input class="layui-input"  name="app_id" placeholder="请输入" lay-verify="" value="{$data.app_id}" ></div>
+                <label class="layui-form-label">应用密钥</label>
+                <div class="layui-input-inline"><input class="layui-input"  name="app_secret" placeholder="请输入" lay-verify="" value="{$data.app_secret}" ></div>
+            </div>
+
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">回调地址</label>
+                <div class="layui-input-inline" style="width: 515px!important">
+                    <input name="notify_url" placeholder="请输入回调地址" value="{$data.notify_url}" type="text" class="layui-input"/>
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">跳转地址</label>
+                <div class="layui-input-inline" style="width: 515px!important">
+                    <input name="return_url" placeholder="请输入跳转地址" value="{$data.return_url}" type="text" class="layui-input"/>
+                </div>
+            </div>
+
+            <h4>其他配置</h4>
+            <hr>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('商户公匙')}</label>
+                <div class="layui-input-inline" style="width: 515px!important">
+
+                <input class="layui-input" placeholder="商户公钥证书文件路径" name="app_public_key" type="text" value="{$data.app_public_key|htmlentities}" />
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('商户私匙')}</label>
+                <div class="layui-input-inline" style="width: 515px!important">
+
+                <input class="layui-input" placeholder="商户私钥文件路径" name="app_private_key" type="text" value="{$data.app_private_key|htmlentities}" />
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('支付方公匙')}</label>
+                <div class="layui-input-inline" style="width: 515px!important">
+
+                <input class="layui-input" placeholder="支付方公钥证书文件路径"  name="pay_public_key" type="text" value="{$data.pay_public_key|htmlentities}" />
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('支付方私匙')}</label>
+                <div class="layui-input-inline" style="width: 515px!important">
+
+                <input class="layui-input" placeholder="如:支付宝根证书文件路径"  name="pay_private_key" type="text" value="{$data.pay_private_key|htmlentities}"/>
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">扩展配置</label>
+                <div class="layui-input-block">
+                    <table class="layui-table">
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>变量值</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <notempty name="data.extend_json">
+                                <volist name="data.extend_json" id="vo" key="i">
+                                    <tr>
+                                        <td><input type="text" class="layui-input" name="extend_json[key][]" value="{$key}" ></td>
+                                        <td><input type="text" class="layui-input" name="extend_json[value][]" value="{$vo}"></td>
+                                        <td><i class="layui-icon fa-times" data-name="extend_json" onclick="layui.admin.resetInput(this);"></i></td>
+                                    </tr>
+                                </volist>
+                            </notempty>
+                        </tbody>
+                    </table>
+                    <button type="button" class="layui-btn layui-btn-normal layui-jsonvar-add" data-name="extend_json">追加</button>
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <php>$Status_LIST = [0=>['title'=>'启用','value'=>'1','checked'=>true,],1=>['title'=>'禁用','value'=>'0','checked'=>false,],];</php>
+                    <volist name="Status_LIST" id="vo">
+                        <input  type="radio"  name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+                <label class="layui-form-label">排序</label>
+                <div class="layui-input-inline"><input class="layui-input"  name="sort" placeholder="请输入" lay-verify=""value="{$data.sort}" ></div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">备注</label>
+                    <div class="layui-input-inline" style="width: 515px!important">
+                       <input class="layui-input"  name="comment" placeholder="请输入" lay-verify=""value="{$data.comment}" ></div>
+
+            </div>
+
+            <div class="layui-footer layui-form-footer">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

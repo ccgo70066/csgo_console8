@@ -1,0 +1,130 @@
+<include file="/public/header" />
+<style>
+    .layui-form-item .layui-form-label {
+        text-align: left;
+        left: -14px;
+        width: 56px;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <!-- // 自定义搜索参数 -->
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('控制器')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="controller" class="layui-input" type="text" placeholder="{:__('控制器')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('接口名')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="action" class="layui-input" type="text" placeholder="{:__('接口名')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('创建时间')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="create_time" lay-datetime data-range="true" data-type="date" data-dateformat="yyyy-MM-dd HH:mm:ss" class="layui-input" type="text" placeholder="{:__('创建时间')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('时间(分)')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="mdhi" class="layui-input" type="text" placeholder="{:__('时间(分)')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('时间(秒)')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="mdhis" class="layui-input" type="text" placeholder="{:__('时间(秒)')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('接口code')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="api_code" class="layui-input" onkeyup="this.value=this.value.replace(/\D/g,'')" type="text" placeholder="{:__('接口响应code')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('状态码')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="code" class="layui-input" onkeyup="this.value=this.value.replace(/\D/g,'')" type="text" placeholder="{:__('状态码')}"/>
+                        </div>
+                    </div>
+
+                   <!-- <div class="layui-inline">
+                        <div class="layui-input-inline ">
+                            <input name="create_time" lay-datetime data-range="true" data-type="date" data-dateformat="yyyy-MM-dd HH:mm:ss" class="layui-input" type="text" placeholder="{:__('请求时间')}"/>
+                        </div>
+                    </div>-->
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline" >
+                        <!-- // 默认搜索 -->
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit><i class="layui-icon layui-icon-search"></i>{:__('搜索')}</button>
+                    </div>
+                    <div class="layui-inline">
+                        <!-- // 删除所有 -->
+                        <button class="layui-btn icon-btn layui-btn-danger" lay-batch="" data-table="lay-tableList"  data-url="{:url('/ApiLog/del')}" >
+                            <i class="layui-icon layui-icon-delete"></i>{:__('删除')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar"> 
+    <a class="layui-table-text" data-title="{:__('详情')}" data-area="1000px,810px"  data-url="{:url('/RpcLog/detail')}?id={{d.id}}" lay-event="edit">{:__('详情')}</a>
+    <div class="layui-divider layui-divider-vertical"></div>
+</script>
+
+<include file="/public/footer" />
+<script>
+    layui.use(['table'], function () {
+
+        var table = layui.table;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/RpcLog/index')}"
+            ,page: true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,limit: 20
+            ,limits: [20,50,100,500,1000]
+            ,cols: [[
+                //{type: 'checkbox', width: 50},
+                //{field: 'id', align: 'left',width: 200, title: '{:__("编号")}'},
+                {field: 'url', align: 'left', title: '{:__("请求地址")}'},
+                {field: 'method', align: 'center',width:120,title: '{:__("请求方式")}'},
+                {field: 'ip', align: 'center',width:140,title: '{:__("IP")}'},
+                {field: 'ua', align: 'center', title: '{:__("UA")}'},
+                {field: 'controller', align: 'center',width:140,title: '{:__("控制器")}'},
+                {field: 'action', align: 'center',width:140,title: '{:__("接口名")}'},
+                {field: 'code', align: 'center',width:140,title: '{:__("状态码")}'},
+                {field: 'time', align: 'center',width:140,title: '{:__("耗时")}'},
+                {field: 'mdhis', align: 'center',width:140,title: '{:__("秒")}'},
+                {field: 'mdhi', align: 'center',width:140,title: '{:__("分")}'},
+                {field: 'create_time', align: 'center',width:180,title: '{:__("请求时间")}'},
+                {align: 'center', toolbar: '#tableBar',  width:120, fixed: 'right',title: '{:__("操作")}'},
+            ]]
+        })
+    })
+</script>

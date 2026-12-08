@@ -1,0 +1,197 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('名称')}
+                        </div>
+                        <div class="layui-input-inline ">
+                            <input name="name" class="layui-input" type="text" placeholder="{:__('名称')}"/>
+                        </div>
+                    </div>
+
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('状态')}
+                        </div>
+                        <div class="layui-input-inline">
+                            <select name="status">
+                                <option value="999">{:__('状态')}</option>
+                                <option value="1" selected>{:__('正常')}</option>
+                                <option value="0">{:__('禁用')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="layui-form-item">
+
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+
+                    <div class="layui-inline"></div>
+
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-open="" data-title="{:__('添加免费箱子')}"
+                                data-area="755px,605px" data-maxmin="true" data-url="{:url('/box/freeBox/add')}">
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <div style="float: left"><a class="layui-table-text" data-title="{:__('编辑')}" data-area="755px,95%"
+                                data-maxmin="true"
+                                data-url="{:url('/box/freeBox/edit')}?id={{d.id}}" lay-event="edit">{:__('编辑')}</a>
+    </div>
+    <div style="float: left">
+        <button type="button" class="layui-btn dropdown-btn layui-btn-xs">操作<i class="layui-icon layui-icon-down"></i>
+        </button>
+        <ul class="dropdown-menu pull-right" style="">
+            <li><a class="layui-table-text" onclick="copyBoxData('{{d.id}}')">{:__('复制')}</a></li>
+            <li>
+                <a class="layui-table-text" data-title="{:__('饰品维护')}" data-area="98%,98%" data-maxmin="true"
+                   data-url="{:url('/box/BoxDraft/freeIndex')}?box_id={{d.id}}" lay-event="edit">{:__('饰品维护')}</a>
+            </li>
+
+            {{# if(d.status ==1 || d.is_has_order >0) { }}
+            <li>
+                <a class="layui-table-text" data-title="{:__('查看')}" data-area="98%,98%" data-maxmin="true"
+                   data-url="{:url('/box/Box/goods')}?box_id={{d.id}}" lay-event="edit">{:__('查看')}</a>
+            </li>
+            {{# } }}
+            <li>
+                <a class="layui-table-text" data-title="{:__('测试')}" data-area="1000px,700px" data-maxmin="true"
+                   data-url="{:url('/box/BoxTest/index')}?box_id={{d.id}}" lay-event="edit">{:__('测试')}</a>
+            </li>
+            <li><a class="layui-table-text" data-url="{:url('/box/Box/del')}?id={{d.id}}"
+                   lay-event="del">{:__('删除')}</a></li>
+        </ul>
+    </div>
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/box/freeBox/index')}",
+            page: true,
+            loading: true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 100,
+            limits: [50, 100, 500],
+            even: true,
+            cellMinWidth: 150,
+            cols: [[
+                {type: 'checkbox', fixed: 'left'},
+                {field: 'need_recharge_level_text', title: '{:__("所需充值等级")}'},
+                {field: 'id', title: '{:__("箱子ID")}'},
+                {field: 'name', minWidth: 160, title: '{:__("箱子名称")}'},
+                {
+                    field: 'image', templet: function (d) {
+                        return '<img class="filesuffix 66buff_photo" src="' + d.image + '">';
+                    }, title: '{:__("封面")}'
+                },
+                // {field:'play_type_str', title: '{:__("箱子类型")}'},
+                {field: 'suggested_price', title: '{:__("市场建议价(Ⓖ币)")}'},
+                {field: 'goods_num', title: '{:__("饰品数量")}'},
+                {
+                    field: 'status', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '禁用';
+                        colsArr['1'] = '启用';
+                        var colorArr = [];
+                        colorArr['0'] = 'red';
+                        colorArr['1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    }, title: '{:__("状态")}'
+                },
+                {field: 'create_time', sort: true, width: 200, title: '{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', width: 180, fixed: 'right', title: '{:__("操作")}'},
+            ]], done: function (res, curr, count) {
+                console.log(res);
+                // 检查是否有数据
+                if (res.data && res.data.length > 0) {
+                    // 动态修改样式
+                    $('.layui-hide').attr('style', 'display: block !important');
+                } else {
+                    $('.layui-hide').attr('style', 'display: none !important');
+                }
+            }
+        })
+
+        table.on('edit(lay-tableList)', function (obj) {
+            editBox(obj.data.id, obj.field, obj.value);
+        });
+
+        tablePageFloat();
+    })
+
+    function copyBoxData(box_id) {
+        $.ajax({
+            method: 'post',
+            url: "{:url('/box/Box/copy')}",
+            data: {box_id: box_id},
+            //返回数据成功
+            success: function (res) {
+                layui.layer.msg(res.msg, {time: 2000});
+
+                setTimeout(function () {
+                    layuiTableReload();
+                    tablePageFloat();
+                }, 2000);
+            },
+        })
+    }
+
+
+    function editBox(id, field, value) {
+        $.ajax({
+            method: 'post',
+            url: "{:url('/box/Box/box_edit')}",
+            data: {id: id, field: field, value: value,},
+            //返回数据成功
+            success: function (data) {
+                layer.msg(data.msg);
+            },
+        })
+    }
+</script>
+<link href="__STATICADMIN__css/option-menu.css?v={:release()}" rel="stylesheet" type="text/css"/>
+<script>
+    reloadOptionMenu();
+    photoView();
+</script>

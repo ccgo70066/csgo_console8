@@ -1,0 +1,476 @@
+<include file="/public/header"/>
+<style>
+    .layui-bg-white .layui-input {
+        border: 0px;
+    }
+    .layui-form-item .layui-input-inline {
+        /*width: 220px;*/
+    }
+</style>
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="id" class="layui-input" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('昵称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="nickname" class="layui-input" type="text" placeholder="{:__('昵称')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('steamID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="mobile" class="layui-input" type="text" placeholder="{:__('steamID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('邮箱')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="email" class="layui-input" type="text" placeholder="{:__('邮箱')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('邀请码')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="invite_code" class="layui-input" type="text" placeholder="{:__('邀请码')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('用户类型')}</div>
+                        <div class="layui-input-inline">
+                            <select name="type">
+                                <option value="">{:__('全部')}</option>
+                                <option value="1">{:__('用户')}</option>
+                                <option value="2">{:__('主播')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('是否在线')}</div>
+                        <div class="layui-input-inline">
+                            <select name="is_online">
+                                <option value="">{:__('是否在线')}</option>
+                                <option value="1">{:__('是')}</option>
+                                <option value="0">{:__('否')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('状态')}</div>
+                        <div class="layui-input-inline">
+                            <select name="status">
+                                <option value="">{:__('状态')}</option>
+                                <option value="1">{:__('正常')}</option>
+                                <option value="0">{:__('封禁')}</option>
+                                <option value="-1">{:__('注销')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline" >
+                        <label class="layui-form-label" style="text-align: left;left: -10px;">注册时间</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="join_time" class="layui-input" id="regTime" placeholder="注册时间">
+                        </div>
+                    </div>
+
+                    <div class="layui-inline" >
+                        <label class="layui-form-label" style="text-align: left;left: -10px;">登录时间</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="login_time" class="layui-input" id="loginTime" placeholder="登录时间">
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('登录IP')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="login_ip" class="layui-input" placeholder="{:__('登录IP')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('交易链接')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="transaction_url" class="layui-input" placeholder="{:__('交易链接')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('渠道名')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="channel_code" class="layui-input" placeholder="{:__('渠道名')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('代理用户')}</div>
+                        <div class="layui-input-inline">
+                            <select name="is_agent">
+                                <option value="">{:__('全部')}</option>
+                                <option value="1">{:__('是')}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+
+                    <div class="layui-inline">
+                        <button id="search_btn"  class="layui-btn icon-btn btn-s" lay-filter="formSearch" lay-submit >
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+<!--                     <div class="layui-inline"> -->
+<!--                         &lt;!&ndash; // 打开添加页面 &ndash;&gt; -->
+<!--                         <button auth-hide="{:$auth->check('/system/User/add_user')}" class="layui-btn icon-btn" lay-open="" -->
+<!--                                 data-title="{:__('添加用户')}" data-area="755px, 560px" data-maxmin="true" data-url="{:url('system/User/add_user')}" > -->
+<!--                             <i class="layui-icon layui-icon-add-1"></i>{:__('添加用户')} -->
+<!--                         </button> -->
+<!--                     </div> -->
+<!--                     <div class="layui-inline"> -->
+<!--                         &lt;!&ndash; // 打开添加页面 &ndash;&gt; -->
+<!--                         <button auth-hide="{:$auth->check('/system/User/batch_add_user')}" class="layui-btn icon-btn" lay-open="" -->
+<!--                                 data-title="{:__('批量添加用户')}" data-area="640px, 360px" data-maxmin="true" data-url="{:url('system/User/batch_add_user')}" > -->
+<!--                             <i class="layui-icon layui-icon-add-1"></i>{:__('批量添加用户')} -->
+<!--                         </button> -->
+<!--                     </div> -->
+                    <div class="layui-inline">
+                        <button onclick="export_all()" type="button" class="layui-btn layui-btn-sm layui-btn-export">
+                            <i class="layui-icon layui-icon-export"></i>导出
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <div style="float: left">
+                    {{# if(d.type ==1) { }}
+
+        <a auth-hide="{:$auth->check('/system/User/detail')}" class="layui-table-text" data-title="{:__('详情')}"
+           data-url="{:url('/system/User/detail')}?id={{d.id}}" lay-event="edit" data-area="755px,90%">{:__('详情')}</a>
+            {{# } }}
+                            {{# if(d.type ==2) { }}
+
+        <a auth-hide="{:$auth->check('/system/User/detail')}" class="layui-table-text" data-title="{:__('详情')}"
+           data-url="{:url('/system/Anchor/detail')}?id={{d.id}}" lay-event="edit" data-area="775px,90%">{:__('详情')}</a>
+            {{# } }}
+    </div>
+    <div style="float: left">
+        <button type="button" class="layui-btn dropdown-btn layui-btn-xs">操作<i class="layui-icon layui-icon-down"></i></button>
+        <ul class="dropdown-menu pull-right" style="">
+            {{# if(d.type ==1) { }}
+            <li><a auth-hide="{:$auth->check('/system/User/update_info')}" class="layui-table-text" data-title="{:__('更新')}"
+                   data-url="{:url('/system/User/update_info')}?id={{d.id}}" lay-event="edit" data-area="755px,90%">{:__('更新')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/log/UserBag/index')}" class="layui-table-text" data-title="{:__('我的背包')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/log/UserBag/index')}?user_id={{d.id}}" lay-event="edit">{:__('我的背包')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/box/Box/orders')}" class="layui-table-text" data-title="{:__('开箱记录')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/box/Box/orders')}?user_id={{d.id}}" lay-event="edit">{:__('开箱记录')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/log/RollJoinLog/index')}" class="layui-table-text" data-title="{:__('ROLL房记录')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/log/RollJoinLog/index')}?user_id={{d.id}}" lay-event="edit">{:__('ROLL房记录')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/log/Invite/index')}" class="layui-table-text" data-title="{:__('邀请记录')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/log/Invite/index')}?user_id={{d.id}}" lay-event="edit">{:__('邀请记录')}</a>
+            </li>
+<!--            <li><a auth-hide="{:$auth->check('/user/UserBusinessLog/index')}" class="layui-table-text" data-title="{:__('余额明细')}" data-area="95%,95%" data-maxmin="true"-->
+<!--                   data-url="{:url('/user/UserBusinessLog/index')}?user_id={{d.id}}" lay-event="edit">{:__('余额明细')}</a>-->
+<!--            </li>-->
+         <li><a auth-hide="{:$auth->check('/user/UserBusinessLog/index')}" class="layui-table-text" data-title="{:__('余额明细')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/user/UserBusinessLogV2/index')}?user_id={{d.id}}" lay-event="edit">{:__('余额明细')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/User/add_amount')}" class="layui-table-text" data-title="{:__('赠送')}"
+                   data-url="{:url('/system/User/add_amount')}?id={{d.id}}" lay-event="edit" data-area="755px,500px">{:__('奖励')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/User/down_amount')}" class="layui-table-text" data-title="{:__('惩罚')}"
+                   data-url="{:url('/system/User/down_amount')}?id={{d.id}}" lay-event="edit" data-area="755px,500px">{:__('惩罚')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/User/reset_pwd')}" class="layui-table-text" data-title="{:__('重置密码')}"
+                   data-url="{:url('/system/User/reset_pwd')}?id={{d.id}}" lay-event="edit" data-area="511px,330px">{:__('重置密码')}</a>
+            </li>
+            <?php if (getenv('app_server') != 'prod111'): ?>
+            <li><a auth-hide="{:$auth->check('/system/User/del_steam')}" class="layui-table-text" data-url="{:url('/system/User/del_steam')}?id={{d.id}}" lay-ajax
+                   data-table="lay-tableList" data-confirm="确定要删除Steam绑定吗？">{:__('删除Steam绑定')}</a>
+            </li>
+            <?php endif; ?>
+            {{# if(d.status ==1) { }}
+            <li><a auth-hide="{:$auth->check('/system/User/ban_unseal')}" class="layui-table-text" data-url="{:url('/system/User/ban_unseal')}?id={{d.id}}" lay-ajax
+                   data-table="lay-tableList" data-confirm="确定要封禁吗？">{:__('封禁')}</a>
+            </li>
+            {{# } }}
+            {{# if(d.status ==0) { }}
+            <li><a auth-hide="{:$auth->check('/system/User/ban_unseal')}" class="layui-table-text" data-url="{:url('/system/User/ban_unseal')}?id={{d.id}}" lay-ajax
+                   data-table="lay-tableList" data-confirm="确定要解封吗？">解封</a></li>
+            {{# } }}
+            {{# } }}
+
+            {{# if(d.type ==2) { }}
+            <li><a auth-hide="{:$auth->check('/system/User/update_info')}" class="layui-table-text" data-title="{:__('更新')}"
+                   data-url="{:url('/system/Anchor/update_info')}?id={{d.id}}" lay-event="edit" data-area="755px,90%">{:__('更新')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/Anchor/regLog')}" class="layui-table-text" data-title="{:__('下级注册日报')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/system/Anchor/regLog')}?user_id={{d.id}}" lay-event="edit">{:__('下级注册日报')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/Anchor/rechargeLog')}" class="layui-table-text" data-title="{:__('下级充值日报')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/system/Anchor/rechargeLog')}?user_id={{d.id}}" lay-event="edit">{:__('下级充值日报')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/Anchor/rechargeStatistics')}" class="layui-table-text" data-title="{:__('下级充值统计')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/system/Anchor/rechargeStatistics')}?user_id={{d.id}}" lay-event="edit">{:__('下级充值统计')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/Anchor/statistics')}" class="layui-table-text" data-title="{:__('主播统计表')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/system/Anchor/statistics')}?user_id={{d.id}}" lay-event="edit">{:__('主播统计表')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/log/UserBag/index')}" class="layui-table-text" data-title="{:__('我的背包')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/log/UserBag/index')}?user_id={{d.id}}" lay-event="edit">{:__('我的背包')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/box/Box/orders')}" class="layui-table-text" data-title="{:__('开箱记录')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/box/Box/orders')}?user_id={{d.id}}" lay-event="edit">{:__('开箱记录')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/log/RollJoinLog/index')}" class="layui-table-text" data-title="{:__('ROLL房记录')}" data-area="95%,800px" data-maxmin="true"
+                   data-url="{:url('/log/RollJoinLog/index')}?user_id={{d.id}}" lay-event="edit">{:__('ROLL房记录')}</a>
+            </li>
+<!--            <li><a auth-hide="{:$auth->check('/user/UserBusinessLog/index')}" class="layui-table-text" data-title="{:__('余额明细')}" data-area="95%,95%" data-maxmin="true"-->
+<!--                   data-url="{:url('/user/UserBusinessLog/index')}?user_id={{d.id}}" lay-event="edit">{:__('余额明细')}</a>-->
+<!--            </li>-->
+                     <li><a auth-hide="{:$auth->check('/user/UserBusinessLog/index')}" class="layui-table-text" data-title="{:__('余额明细')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/user/UserBusinessLogV2/index')}?user_id={{d.id}}" lay-event="edit">{:__('余额明细')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/Anchor/add_recharge')}" class="layui-table-text" data-title="{:__('充值')}"
+                   data-url="{:url('/system/Anchor/add_recharge')}?id={{d.id}}" lay-event="edit" data-area="755px,500px">{:__('充值')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/User/add_amount')}" class="layui-table-text" data-title="{:__('奖励')}"
+                   data-url="{:url('/system/Anchor/add_amount')}?id={{d.id}}" lay-event="edit" data-area="755px,500px">{:__('奖励')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/User/down_amount')}" class="layui-table-text" data-title="{:__('惩罚')}"
+                   data-url="{:url('/system/Anchor/down_amount')}?id={{d.id}}" lay-event="edit" data-area="755px,500px">{:__('惩罚')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/system/User/reset_pwd')}" class="layui-table-text" data-title="{:__('重置密码')}"
+                   data-url="{:url('/system/Anchor/reset_pwd')}?id={{d.id}}" lay-event="edit" data-area="511px,330px">'重置密码'</a>
+            </li>
+            <?php if (getenv('app_server') != 'prod111'): ?>
+            <li><a auth-hide="{:$auth->check('/system/User/del_steam')}" class="layui-table-text" data-url="{:url('/system/User/del_steam')}?id={{d.id}}" lay-ajax
+                   data-table="lay-tableList" data-confirm="确定要删除Steam绑定吗？">{:__('删除Steam绑定')}</a>
+            </li>
+            <?php endif; ?>
+            {{# if(d.status ==1) { }}
+            <li><a auth-hide="{:$auth->check('/system/User/ban_unseal')}" class="layui-table-text" data-url="{:url('/system/User/ban_unseal')}?id={{d.id}}" lay-ajax
+                   data-table="lay-tableList" data-confirm="确定要封禁吗？">{:__('封禁')}</a>
+            </li>
+            {{# } }}
+            {{# if(d.status ==0) { }}
+            <li><a auth-hide="{:$auth->check('/system/User/ban_unseal')}" class="layui-table-text" data-url="{:url('/system/User/ban_unseal')}?id={{d.id}}" lay-ajax
+                   data-table="lay-tableList" data-confirm="确定要解封吗？">解封</a></li>
+            {{# } }}
+            {{# } }}
+            <li><a auth-hide="{:$auth->check('/log/UserBlockLog/index')}" class="layui-table-text" data-title="{:__('封禁/解禁记录')}"
+                   data-url="{:url('/log/UserBlockLog/index')}?user_id={{d.id}}" lay-event="edit" data-area="755px,700px">{:__('封禁/解禁记录')}</a>
+            </li>
+        </ul>
+    </div>
+
+</script>
+
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    var dataLists;
+    layui.use(['table', 'admin', 'layer', 'jquery', 'form', 'laydate'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        dataLists = [];
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/system/User/index')}?id={$user_id}",
+            page: true,
+            limit: 30,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limits: [30,50,100,500],
+            even: true,
+            // cellMinWidth: '100px',
+            cols: [[
+                {field: 'id', align: 'center', width: 100, title: '用户ID',fixed: 'left', templet: function (d) {
+                        // parent_id 为 0 且 agent_id > 0 时，用户ID 显示为橘色，以区分代理引入用户
+                        var color = (!d.parent_id && d.agent_id > 0) ? 'color:orange;' : '';
+                        return '<span data-value="' + d.id + '" onDblClick="getSpanId(this)" style="' + color + '">' + d.id + '</span>';
+                    }},
+                {field: 'nickname', align: 'left', width: 100, title: '{:__("昵称")}', templet: function (d) {
+                        return '<span data-value="' + d.nickname + '" onDblClick="getSpanId(this)">' + d.nickname + '</span>';
+                    }},
+                {field: 'type', align: 'center', width: 80, templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '用户';
+                        colsArr['2'] = '主播';
+                        colsArr['3'] = 'robot';
+                        var colorArr = [];
+                        colorArr['1'] = '';
+                        colorArr['2'] = 'blue';
+                        colorArr['3'] = 'red';
+                        return '<span style="color:' + colorArr[d.type] + '">' + colsArr[d.type] + '</span>';
+                    },title: '{:__("类型")}'},
+                {field:'avatar', width: 100, templet:function(d) {
+                        return '<img class="filesuffix" src="'+d.avatar+'">';
+                    }, title:'{:__("头像")}'},
+                {field: 'mobile', align: 'center', width: 140, title: '{:__("steamID")}', templet: function (d) {
+                        return '<span data-value="' + d.mobile + '" onDblClick="getSpanId(this)">' + d.mobile + '</span>';
+                    }},
+                {field: 'invite_code', align: 'center', width: 90, title: '{:__("邀请码")}', templet: function (d) {
+                        return '<span data-value="' + d.invite_code + '" onDblClick="getSpanId(this)">' + d.invite_code + '</span>';
+                    }},
+                {field: 'total_recharge', align: 'center', width: 120, title: '{:__("累计充值")}'},
+                // {field: 'total_exchange', align: 'center', width: 120, title: '{:__("累计兑换")}'},
+                {field: 'recovery_amount', align: 'center', width: 120, title: '{:__("取回金额")}'},
+                {field: 'total_amount', align: 'center', width: 120, title: '{:__("累计获得Ⓖ币")}'},
+                {field: 'amount', align: 'center', width: 120, title: '{:__("当前Ⓖ币余额")}'},
+                {field: 'bag_amount', align: 'center', width: 120, title: '{:__("背包金额")}'},
+                {field: 'freeze_amount', align: 'center', width: 120, title: '{:__("冻结金额")}'},
+                {field: 'vip_level', align: 'center', width: 90, title: '{:__("用户等级")}'},
+                {field: 'total_promotion', align: 'center', width: 120, title: '{:__("累计邀请充值")}'},
+                {field: 'promotion_level', align: 'center', width: 90, title: '{:__("邀请等级")}'},
+                {field: 'channel_code', align: 'center', width: 90, title: '{:__("渠道")}'},
+                {field: 'parent_id', align: 'center', width: 90, title: '{:__("上级ID")}', templet: function (d) {
+                        return d.parent_id > 0 ? d.parent_id : '--';
+                    }
+                },
+                {field: 'agent_id', align: 'center', width: 90, title: '{:__("代理ID")}'},
+                {
+                    field: 'is_online',align: 'center', width: 90, templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '在线';
+                        colsArr['0'] = '离线';
+                        var colorArr = [];
+                        colorArr['0'] = 'red';
+                        colorArr['1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.is_online] + '">' + colsArr[d.is_online] + '</span>';
+                    }, title: '{:__("是否在线")}'
+                },
+                {
+                    field: 'status', width: 80, templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '正常';
+                        colsArr['0'] = '封禁';
+                        colsArr['-1'] = '注销';
+                        var colorArr = [];
+                        colorArr['1'] = 'black';
+                        colorArr['0'] = 'red';
+                        colorArr['-1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    },  title: '{:__("状态")}'
+                },
+                {field: 'join_time', align: 'center', width: 180, sort: true, title: '{:__("注册时间")}'},
+                {field: 'login_time', align: 'center', width: 220, sort: true, title: '{:__("登录时间")}'},
+                {align: 'center', toolbar: '#tableBar', width: 150, fixed: 'right', title: '{:__("操作")}'},
+            ]],
+            done: function (res, curr, count) {
+                var $data = $('div[lay-id="lay-tableList"]').find('.layui-table-body').find('tr').eq(0).find('td');
+                var $head = $('div[lay-id="lay-tableList"]').find('.layui-table-header').find('tr').eq(0).find('th');
+                for (var i = 0; i < $data.length; i++) {
+                    var l1 = $data.eq(i).find('div').width();
+                    var l2 = $head.eq(i).find('div').width();
+                    if (l1 > l2) {
+                        $head.eq(i).find('div').width(l1);
+                    } else {
+                        $data.eq(i).find('div').width(l2);
+                    }
+                }
+
+                $('.btn-s').click(function (){
+                    isTable.config.url = "{:url('/system/User/index')}"
+                })
+                dataLists = res.data;
+            }
+        })
+
+        //table字段排序，重新table加载
+        layuiTableSortReload(table, 'lay-tableList');
+
+        //时间控件修改-日期选择组件
+        var laydate = layui.laydate;
+        dayController('#regTime', laydate);
+        dayController('#loginTime', laydate);
+
+        //导出按钮默认能点击
+        $('#search_btn').attr('value', 0);
+
+        // 监听第一个按钮的点击事件---搜索
+        $('#search_btn').click(function() {
+            // 禁用按钮--导出后状态还原=不能点
+            $(this).attr('value', 1);
+            var where_type=  layui.$('.layui-form').parent().serialize();
+            $('#search_btn').attr('where_type', where_type);
+        });
+    });
+
+    function getSpanId(obj) {
+        let data = $(obj).attr('data-value');
+        copyText(data);
+    }
+</script>
+
+<link href="__STATICADMIN__css/option-menu.css?v={:release()}" rel="stylesheet" type="text/css" />
+<script>
+    reloadOptionMenu();
+    photoView();
+
+    //导出data
+    function export_all() {
+        // 获取where_type属性的值
+        var whereType = $('#search_btn').attr('where_type');
+
+        const params = new URLSearchParams(whereType);
+        const arr = [];
+        for (const [key, value] of params) {
+            arr.push({name: key, value: value || ''});
+        }
+        let filteredArr = arr.filter(obj => obj.value !== '');
+        if(dataLists === null || dataLists.length === 0){
+            layui.layer.confirm('暂无导出数据！', {
+                btn: ['确定'],
+                shade: false //不显示遮罩
+            });
+        }else {
+            if(filteredArr.length > 0 && $('#search_btn').val()>0){
+                window.location.href = "{:url('/system/User/export_all')}?" + whereType;
+            } else {
+                layui.layer.confirm('导出前，请先进行数据的查询过滤！', {
+                    btn: ['确定'],
+                    shade: false //不显示遮罩
+                });
+            }
+        }
+    }
+</script>

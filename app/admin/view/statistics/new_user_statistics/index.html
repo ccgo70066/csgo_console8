@@ -1,0 +1,183 @@
+<include file="/public/header"/>
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-inline">
+            <p style="font-weight: bold;font-size: 30px;">{:__('新人用户数据统计')}</p>
+        </div>
+        <div class="layui-card-header layadmin-card-header-auto">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('日期范围')}</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="date" class="layui-input" id="searchDate"
+                                   placeholder="{:__('按照日期区间搜索')}">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('用户ID')}</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <input type="text" name="user_id" class="layui-input" placeholder="{:__('用户ID')}">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('用户名称')}</label>
+                        <div class="layui-input-inline" style="width:150px;">
+                            <input type="text" name="nickname" class="layui-input" placeholder="{:__('用户名称')}">
+                        </div>
+                    </div>
+
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline" lay-filter="formSearch" lay-submit>
+                        <button class="layui-btn icon-btn">
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn layui-btn-normal" onclick="exportData()">
+                            <i class="layui-icon layui-icon-download-circle"></i>{:__('导出')}
+                        </button>
+                    </div>
+<!--                     <div class="layui-inline" style="margin-left:20px;"> -->
+<!--                         <label class="layui-form-label" style="text-align:left;left:-10px;width:auto;padding:0 8px;">{:__('构建日期')}</label> -->
+<!--                         <div class="layui-input-inline" style="width:130px;"> -->
+<!--                             <input type="text" id="buildDate" class="layui-input" placeholder="yyyy-MM-dd"> -->
+<!--                         </div> -->
+<!--                         <button class="layui-btn icon-btn layui-btn-warm" onclick="buildStatistics()"> -->
+<!--                             <i class="layui-icon layui-icon-refresh"></i>{:__('构建统计')} -->
+<!--                         </button> -->
+<!--                     </div> -->
+                </div>
+            </div>
+        </div>
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery', 'laydate'], function () {
+        var table   = layui.table;
+        var layer   = layui.layer;
+        var $       = layui.jquery;
+        var laydate = layui.laydate;
+
+        table.render({
+            elem: '#lay-tableList',
+            url: "{:url('statistics/NewUserStatistics/index')}",
+            page: true,
+            loading: true,
+            text: { none: '{:__("暂无相关数据")}' },
+            limit: 20,
+            limits: [20, 50, 100, 500],
+            cellMinWidth: 80,
+            even: true,
+            cols: [[
+                { field: 'user_id',             title: '{:__("用户ID")}',       width: 90,  fixed: 'left' },
+                { field: 'nickname',            title: '{:__("用户名称")}',     width: 120, fixed: 'left' },
+                { field: 'join_time',           title: '{:__("注册时间")}',     width: 220, fixed: 'left' },
+                { field: 'date',                title: '{:__("日期")}',         width: 110 },
+                { field: 'game_flow_box',       title: '{:__("开箱流水")}',     width: 110 },
+                { field: 'game_flow_battle',    title: '{:__("对战流水")}',     width: 110 },
+                { field: 'game_flow_contract',  title: '{:__("合约流水")}',     width: 110 },
+                { field: 'game_flow_upgrade',   title: '{:__("升级流水")}',     width: 110 },
+                {
+                    field: 'game_flow',
+                    title: '{:__("游戏流水")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="开箱 + 对战 + 合约 + 升级"></i>',
+                    width: 110
+                },
+                { field: 'recharge_amount',     title: '{:__("充值金额")}',     width: 110 },
+                { field: 'bag_coin_amount',     title: '{:__("背包平台币")}',   width: 120 },
+                { field: 'bag_goods_amount',    title: '{:__("背包饰品金额")}', width: 130 },
+                { field: 'bag_amount',          title: '{:__("背包金额")}',     width: 110 },
+                { field: 'pickup_amount',       title: '{:__("取货金额")}',     width: 110 },
+                {
+                    field: 'cancel_pickup_amount',
+                    title: '{:__("取消提货金额")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="当日取回申请中已审核失败/已取消的金额，饰品已退回背包"></i>',
+                    width: 130
+                },
+                // { field: 'withdrawable_amount', title: '{:__("可提现金额")}',   width: 120 },
+                { field: 'total_asset',         title: '{:__("当日资产总值")}', width: 130 },
+                { field: 'prev_total_asset',    title: '{:__("前日资产总值")}', width: 130 },
+                {
+                    field: 'total_profit_loss',
+                    title: '{:__("总盈亏")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="当日资产总值 − 前日资产总值 − (当日充值 − 当日提货 + 当日取消提货)"></i>',
+                    width: 160
+                },
+                { field: 'lottery_cost',        title: '{:__("抽奖花费")}',     width: 110 },
+                { field: 'lottery_income',      title: '{:__("抽出物品金额")}', width: 130 },
+                {
+                    field: 'lottery_profit_loss',
+                    title: '{:__("抽奖盈亏")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="抽奖花费金额 − 抽出物品金额"></i>',
+                    width: 160
+                },
+                {
+                    field: 'update_time',
+                    title: '{:__("数据更新时间")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="当日数据每 10 分钟重跑一次；0 点后不再更新，为最终固定数据"></i>',
+                    width: 170
+                }
+            ]],
+            done: function () {
+                $('.custom-tooltip').hover(function () {
+                    layer.tips($(this).data('tips'), this, { tips: [1, '#333'], time: 0 });
+                }, function () {
+                    layer.closeAll('tips');
+                });
+            }
+        });
+
+        laydate.render({ elem: '#searchDate', range: true, format: 'yyyy-MM-dd' });
+
+        var yesterday = new Date(Date.now() - 86400000);
+        var yStr = yesterday.getFullYear() + '-' +
+            String(yesterday.getMonth() + 1).padStart(2, '0') + '-' +
+            String(yesterday.getDate()).padStart(2, '0');
+        laydate.render({ elem: '#buildDate', format: 'yyyy-MM-dd', value: yStr });
+    });
+
+    function getFilterParams() {
+        var params = {};
+        var date     = layui.jquery('#searchDate').val();
+        var userId   = layui.jquery('input[name="user_id"]').val();
+        var nickname = layui.jquery('input[name="nickname"]').val();
+        var uid      = layui.jquery('input[name="uid"]').val();
+        if (date)     params.date     = date;
+        if (userId)   params.user_id  = userId;
+        if (nickname) params.nickname = nickname;
+        if (uid)      params.uid      = uid;
+        return params;
+    }
+
+    function exportData() {
+        var params = getFilterParams();
+        var query  = layui.jquery.param(params);
+        window.location.href = "{:url('/statistics/NewUserStatistics/export')}" + (query ? '?' + query : '');
+    }
+
+    function buildStatistics() {
+        var date = layui.jquery('#buildDate').val();
+        if (!date) {
+            layui.layer.msg('{:__("请选择构建日期")}');
+            return;
+        }
+        layui.layer.confirm('{:__("确认构建")} ' + date + ' {:__("的新人用户统计数据？")}', function (index) {
+            layui.layer.close(index);
+            var loadIndex = layui.layer.load(2);
+            layui.jquery.post("{:url('/statistics/NewUserStatistics/build')}", { date: date }, function (res) {
+                layui.layer.close(loadIndex);
+                if (res.code === 1) {
+                    layui.layer.msg('{:__("构建成功")}', { icon: 1 });
+                    layui.table.reload('lay-tableList');
+                } else {
+                    layui.layer.msg(res.msg || '{:__("构建失败")}', { icon: 2 });
+                }
+            }, 'json').fail(function () {
+                layui.layer.close(loadIndex);
+                layui.layer.msg('{:__("请求失败")}', { icon: 2 });
+            });
+        });
+    }
+</script>

@@ -1,0 +1,248 @@
+<include file="/public/header"/>
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<!-- 引入 wangEditor 的 CSS 和 JavaScript -->
+<link href="https://cdn.jsdelivr.net/npm/wangeditor@latest/dist/css/wangEditor.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/wangeditor@latest/dist/wangEditor.min.js"></script>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>标题</label>
+                <div class="layui-input-inline">
+                    <select name="lang" lay-search="">
+                        <volist name="langArr" id="vo">
+                            <option value="{$vo}" <eq name="$data.lang" value="$vo">selected</eq>>{$vo}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>标题</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" lay-verify="required" name="title" placeholder="请输入" lay-verify="" value="{$data.title}">
+                </div>
+
+                <label class="layui-form-label">展示位置</label>
+                <div class="layui-input-inline">
+                    <php>$Position_LIST = [
+                        0=>['title'=>'首页轮播','value'=>'1','checked'=>true,],
+                        1=>['title'=>'个人中心','value'=>'2','checked'=>false,],
+                        2=>['title'=>'福利中心','value'=>'3','checked'=>false,],
+                        ];</php>
+                    <select name="position" lay-search="">
+                        <volist name="Position_LIST" id="vo">
+                            <option value="{$vo.value}"
+                            <if (isset($data[
+                            'id']) && $data['id']) >
+                            <in name="$vo.value" value="$data.position">selected</in>
+                            <else/>
+                            <eq name="$vo.checked" value="true">selected</eq>
+                            </if>
+                            >{$vo.title}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>广告图</label>
+                <div class="layui-input-block">
+                    <input lay-verify="required" readonly="readonly" type="text" style="display: none;" name="image" value="{$data.image}" class="layui-input layui-input-upload image">
+                    <button type="button" class="layui-btn" lay-upload="image" upload-dir="activity" data-type="images" data-accept="file" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.image) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg image" src="{:cdnurl($data.image)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">跳转</label>
+                <div class="layui-input-inline">
+                    <select name="action" lay-search="" id="action" lay-filter="select1">
+                        <volist name="JumpActionList" id="vo">
+                            <option value="{$vo.action}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <in name="$vo.action" value="$data.action">selected</in>
+                            </if>
+                            >{$vo.name}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item" id="action_url_div">
+                <label class="layui-form-label">动作地址</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" lay-verify=”url” id="action_url" name="action_url" placeholder="请输入"
+                           lay-verify="" value="{$data.action_url}">
+                </div>
+            </div>
+
+            <div class="layui-form-item" id="richText" style="display: none; position: relative; z-index: 1;">
+                <label class="layui-form-label">富文本内容</label>
+                <div class="layui-input-block">
+                    <div style="margin-bottom: 8px;">
+                        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="toggleSourceBtn">查看源码</button>
+                    </div>
+                    <div id="richTextEditor"></div>
+                    <textarea id="richTextSource" class="layui-textarea" spellcheck="false"
+                              style="display:none; min-height:400px; font-family: Consolas, Monaco, 'Courier New', monospace; font-size: 13px; line-height: 1.6; white-space: pre; overflow-wrap: normal; overflow-x: auto;"></textarea>
+                    <input type="hidden" name="richText" id="richTextContent">
+                    <textarea id="richTextInit" style="display: none;">{$data.action_url|raw}</textarea>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">排序</label>
+                <div class="layui-input-inline"><input class="layui-input" oninput="this.value = this.value.replace(/[^0-9]/g, '')" name="sort" placeholder="请输入" lay-verify="" value="{$data.sort}"></div>
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <php>$Status_LIST = [0=>['title'=>'启用','value'=>'1','checked'=>true,],1=>['title'=>'禁用','value'=>'0','checked'=>false,],];</php>
+                    <volist name="Status_LIST" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data[
+                        'id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script>
+
+    layui.use(['table', 'admin', 'layer', 'jquery', 'form'], function () {
+        var layer = layui.layer,
+            $ = layui.jquery,
+            form = layui.form;
+        var laydate = layui.laydate;
+
+        // 富文本编辑器：延迟初始化，避免在 display:none 容器中创建导致 wangEditor
+        // 与 layui 的 document 级点击事件相互干扰（表现为选择富文本后 select 下拉不再弹出）
+        var E = window.wangEditor;
+        var editor = null;
+        var editorInited = false;
+        var sourceMode = false;
+
+        function initRichTextEditor() {
+            if (editorInited) {
+                return;
+            }
+            editorInited = true;
+            editor = new E('#richTextEditor');
+            editor.config.uploadImgServer = '{:url("/ajax/upload")}?dir=editor';
+            editor.config.uploadImgAccept = ['jpg', 'jpeg', 'png', 'gif'];
+            editor.config.fieldname = 'file';
+            editor.config.uploadImgHooks = {
+                customInsert: function (insertImgFn, result) {
+                    if (result.code === 1) {
+                        insertImgFn(result.data.url);
+                    } else {
+                        layer.msg(result.msg, {icon: 2});
+                    }
+                }
+            };
+            editor.config.onchange = function (newHtml) {
+                $('#richTextContent').val(newHtml);
+            };
+            editor.create();
+
+            // 回显已有富文本内容
+            var richTextInit = $('#richTextInit').val();
+            if (richTextInit) {
+                editor.txt.html(richTextInit);
+                $('#richTextContent').val(richTextInit);
+            }
+        }
+
+        // 查看/编辑源码切换：源码模式下用 textarea 展示当前 HTML，可编辑后回写到 wangEditor
+        $(document).on('click', '#toggleSourceBtn', function () {
+            if (!editorInited || !editor) {
+                layer.msg('请先初始化富文本编辑器', {icon: 2});
+                return;
+            }
+            if (!sourceMode) {
+                // 进入源码模式：把编辑器当前 HTML 同步到 textarea
+                var html = editor.txt.html() || '';
+                $('#richTextSource').val(html);
+                $('#richTextEditor').hide();
+                $('#richTextSource').show();
+                $(this).text('返回编辑');
+                sourceMode = true;
+            } else {
+                // 退出源码模式：把 textarea 内容回写到编辑器
+                var newHtml = $('#richTextSource').val() || '';
+                editor.txt.html(newHtml);
+                $('#richTextContent').val(newHtml);
+                $('#richTextSource').hide();
+                $('#richTextEditor').show();
+                $(this).text('查看源码');
+                sourceMode = false;
+            }
+        });
+
+        // 源码模式下实时同步到隐藏域，保证直接提交表单时提交的是最新源码
+        $(document).on('input', '#richTextSource', function () {
+            if (sourceMode) {
+                $('#richTextContent').val($(this).val());
+            }
+        });
+
+        show_config_value_div($("#action").val());
+
+        form.on('select(select1)', function (data) {
+            show_config_value_div($("#action").val());
+        });
+
+        function show_config_value_div(action) {
+            if (action == 'richText') {
+                $('#richText').show();
+                $('#action_url_div').hide();
+                // 容器可见后再创建编辑器，保证 wangEditor 能拿到正确的宽高
+                initRichTextEditor();
+                return;
+            }
+            $('#richText').hide();
+            <volist name="JumpActionList" id="vo">
+                if (action == '{$vo.action}') {
+                if ("{$vo.actionUrl}" == 0) {
+                $('#action_url_div').hide();
+                return;
+            }
+                $('#action_url_div').show();
+                $('#action_url').attr('placeholder', "{$vo.input_text}");
+            }
+            </volist>
+        };
+    });
+</script>

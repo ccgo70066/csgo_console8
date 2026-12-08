@@ -1,0 +1,48 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+        <gt name="$data.id" value="0">
+            <input type="text" name="id" value="{$data.id}" hidden="">
+            <else/>
+            <input type="text" name="id" value="" hidden="">
+        </gt>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>签到名称</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" lay-verify="required"  name="name" placeholder="" required="1" value="{$data.name}" >
+                </div>
+
+                <label class="layui-form-label"><font color="red">* </font>连续签到天数</label>
+                <div class="layui-input-inline">
+                    <input lay-verify="required" onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input"  name="day" placeholder="" required="1" value="{$data.day}" >
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">奖励最小额</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')"
+                           name="min_amount" placeholder="请输入" value="{$data.min_amount}" />
+                </div>
+
+                <label class="layui-form-label">奖励最大额</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')"
+                           name="max_amount" placeholder="请输入" value="{$data.max_amount}" />
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

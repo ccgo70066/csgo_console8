@@ -1,0 +1,104 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('名称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="name" class="layui-input" type="text" placeholder="{:__('名称')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('状态')}</div>
+                        <div class="layui-input-inline">
+                            <select name="status">
+                                <option value="">{:__('状态')}</option>
+                                <option value="1" >{:__('正常')}</option>
+                                <option value="0" >{:__('禁用')}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline"></div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button auth-hide="{:$auth->check('/set/BoxPriceConfig/add')}" class="layui-btn icon-btn" lay-open="" data-title="{:__('添加')}" data-area="755px, 550px" data-maxmin="true" data-url="{:url('/set/BoxPriceConfig/add')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/set/BoxPriceConfig/edit')}" class="layui-table-text" data-title="{:__('编辑')}" data-area="755px,550px" data-maxmin="true"
+       data-url="{:url('/set/BoxPriceConfig/edit')}?id={{d.id}}" lay-event="edit" >{:__('编辑')}</a>
+    <div class="layui-divider layui-divider-vertical"></div>
+    <a auth-hide="{:$auth->check('/set/BoxPriceConfig/del')}" class="layui-table-text" data-url="{:url('/set/BoxPriceConfig/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<script>
+    layui.use(['table', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/set/BoxPriceConfig/index')}"
+            ,page: true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,limit: 20
+            ,limits: [20,50,100,500,1000]
+            ,even: true
+            ,cellMinWidth:100
+            ,cols: [[
+                // {field:'id',title:'{:__("ID")}'},
+                {field:'name',title:'{:__("名称")}'},
+                {field:'range_min',title:'{:__("区间上限(Ⓖ币)")}'},
+                {field:'range_max',title:'{:__("区间下限(Ⓖ币)")}'},
+                {field:'price_ratio',title:'{:__("价格比例")}'},
+                {field:'sort',sort: true,title:'{:__("排序")}'},
+                {
+                    field: 'status', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '禁用';
+                        colsArr['1'] = '启用';
+                        var colorArr = [];
+                        colorArr['0'] = 'red';
+                        colorArr['1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    }, title: '{:__("状态")}'
+                },
+                {field:'create_time',width: 180,sort: true,title:'{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', width:218, fixed: 'right', title: '{:__("操作")}'},
+            ]]
+        })
+    })
+</script>

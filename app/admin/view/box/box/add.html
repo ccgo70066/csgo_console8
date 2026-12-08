@@ -1,0 +1,302 @@
+<include file="/public/header"/>
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>物品名称</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="name" placeholder="请输入" required="1" lay-verify="required" value="{$data.name}">
+                </div>
+                <label class="layui-form-label"><font color="red">* </font>类别</label>
+                <div class="layui-input-inline">
+                    <select name="category_id" lay-search="">
+                        <option value="">请选择</option>
+                        <volist name="categoryArray" id="vo">
+                            <option value="{$vo.id}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <in name="$vo.id" value="$data.category_id">selected</in>
+                            </if>
+                            >{$vo.name}
+                            </option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>多语言</label>
+                <div class="layui-input-block">
+                    <table class="layui-table">
+                        <thead>
+                        <tr>
+                            <th>语言</th>
+                            <th>名称</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <volist name="data.name_json" id="vo" key="i">
+                            <tr>
+                                <td><input type="text" class="layui-input" name="name_json[key][]" value="{$key}"></td>
+                                <td><input type="text" class="layui-input" name="name_json[value][]" value="{$vo}"></td>
+                                <td><i class="layui-icon fa-times" data-name="name_json" onclick="layui.admin.resetInput(this);"></i></td>
+                            </tr>
+                        </volist>
+                        </tbody>
+                    </table>
+                    <button type="button" class="layui-btn layui-btn-normal layui-jsonvar-add" data-name="name_json">追加</button>
+                </div>
+            </div>
+
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>封面图</label>
+                <div class="layui-input-block">
+                    <input lay-verify="required" type="text" name="image" style="display: none" value="{$data.image}" class="layui-input layui-input-upload image" >
+                    <button type="button" class="layui-btn" upload-dir="box" lay-upload="image" data-type="images" data-accept="file" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.image) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg image" src="{:cdnurl($data.image)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">原价</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" class="layui-input readonly" id="box_price" onblur="changeBoxPrice()"
+                           name="price" placeholder="请输入" disabled <gt name="$data.id" value="0">value="{$data.price}"<else/>value="0"</gt> />
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">折扣(%)</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" class="layui-input readonly" name="discount_ratio"
+                           onblur="changeBoxPrice()" id="discount_ratio"
+                           placeholder="请输入" disabled <gt name="$data.id" value="0">value="{$data.discount_ratio}"<else/>value="100"</gt>/>
+                </div>
+
+                <label class="layui-form-label">销售价(Ⓖ币)</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/\D/g, '')" class="layui-input readonly" name="discount_price" id="discount_price"
+                           placeholder="请输入" disabled <gt name="$data.id" value="0">value="{$data.discount_price}"<else/>value=""</gt>/>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>沉底次数</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="bottom_times" onkeyup="value=value.replace(/[^\d]/g,'')" placeholder="请输入"
+                           lay-verify="required" <gt name="$data.id" value="0">value="{$data.bottom_times}"<else/>value="10"</gt>>
+                </div>
+                <label class="layui-form-label">标签</label>
+                <div class="layui-input-inline">
+                    <select name="tag" lay-search="">
+                        <option value="">请选择</option>
+                        <option value="1"
+                        <if (isset($data['id']) && $data['id']) >
+                        <in name="1" value="$data.tag">selected</in>
+                        </if>
+                        >推荐
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">是否每日限量</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <volist name="statusList" id="vo">
+                        <input type="radio" name="is_limit" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.is_limit">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+                <label class="layui-form-label"><font color="red">* </font>每日总限量数</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input"
+                           name="total_limit_times" placeholder="请输入" lay-verify="required" <gt name="$data.id" value="0">value="{$data.total_limit_times}"<else/>value="100"</gt>>
+                </div>
+
+            </div>
+
+            <div class="layui-form-item">
+
+
+                <label class="layui-form-label">是否新箱子</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <input type="radio" name="is_new" value="0" title="否"
+                    <if (isset($data[
+                    'id']) && $data['id']) >
+                    <eq name="0" value="$data.is_new">checked</eq>
+                    <else/>
+                    </if>
+                    >
+                    <input type="radio" name="is_new" value="1" title="是"
+                    <if (isset($data[
+                    'id']) && $data['id']) >
+                    <eq name="1" value="$data.is_new">checked</eq>
+                    <else/>
+                    </if>
+                    >
+                </div>
+                <label class="layui-form-label">肾上腺素</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <select name="adrenaline" lay-search="">
+                        <option value="">请选择</option>
+                        <volist name="getAdrenalineList" id="vo">
+                            <option value="{$key}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <in name="$key" value="$data.adrenaline">selected</in>
+                            </if>
+                            >{$vo}
+                            </option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">用户分组限制</label>
+                <div class="layui-input-inline">
+                    <select name="user_filter_id" lay-search="">
+                        <option value="">请选择</option>
+                        <volist name="getFilterList" id="vo">
+                            <option value="{$vo.id}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <in name="$vo.id" value="$data.user_filter_id">selected</in>
+                            </if>
+                            >{$vo.name}
+                            </option>
+                        </volist>
+                    </select>
+                </div>
+
+                <label class="layui-form-label">用户总限制</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="user_total_limit" placeholder="请输入" value="{$data.user_total_limit}"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+
+                <label class="layui-form-label">用户每日限制</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="user_day_limit" placeholder="请输入" value="{$data.user_day_limit}"/>
+                </div>
+                <label class="layui-form-label">用户每周限制</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="user_week_limit" placeholder="请输入" value="{$data.user_week_limit}"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">期望阈值</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,4})?).*$/g, '$1')" class="layui-input" name="user_rate_limit" placeholder="请输入" <gt name="$data.id" value="0">value="{$data.user_rate_limit}"<else/>value=""</gt>/>
+                </div>
+            </div>
+            </div>
+
+
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">到期时间</label>
+                <div class="layui-input-inline">
+                    <input type="text" class="layui-input" id="expire_time" name="expire_time" placeholder="请选择" readonly
+                           <gt name="$data.id" value="0">value="{$data.expire_time}"<else/>value=""</gt>>
+                </div>
+                <label class="layui-form-label">发布时间</label>
+                <div class="layui-input-inline">
+                    <input type="text" class="layui-input" id="publish_time" name="publish_time" placeholder="请选择" readonly
+                           <gt name="$data.id" value="0">value="{$data.publish_time}"<else/>value=""</gt>>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>排序</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="sort" placeholder="请输入"
+                           lay-verify="required" <gt name="$data.id" value="0">value="{$data.sort}"<else/>value="100"</gt>/>
+                </div>
+
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <volist name="statusList" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script>
+    layui.use(['admin', 'layer', 'jquery'], function () {
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+
+        var laydate = layui.laydate;
+        laydate.render({
+            elem: '#expire_time',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            type: 'datetime',
+        });
+        laydate.render({
+            elem: '#publish_time',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            type: 'datetime',
+        });
+    })
+
+    function changeBoxPrice() {
+        let boxPrice = $('#box_price').val();
+        let ratio = $('#discount_ratio').val();
+        if (ratio<=0) {
+            layer.msg('折扣率必需大于0', {icon: 2, time:3000});
+            return;
+        }
+        let result = boxPrice*ratio/100;
+        $('#discount_price').val(result.toFixed(2));
+    }
+</script>
+

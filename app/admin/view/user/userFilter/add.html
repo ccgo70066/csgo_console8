@@ -1,0 +1,200 @@
+<include file="/public/header"/>
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<style>
+    .layui-form-label{
+        width: 130px;
+    }
+    .condition-row{
+        margin-bottom: 4px;
+    }
+    .condition-row .layui-inline{
+        margin-right: 4px;
+        margin-bottom: 0;
+    }
+    .condition-title,
+    .condition-unit,
+    .condition-sep{
+        line-height: 38px;
+        padding-right: 4px;
+    }
+    .condition-check .layui-form-checkbox{
+        margin: 4px 8px 0 0;
+    }
+</style>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>标题</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" width="100%" name="name" placeholder="请输入" required="1" lay-verify="required" value="{$data.name}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>提示语</label>
+                <div class="layui-input-block">
+                    <table class="layui-table">
+                        <thead>
+                            <tr>
+                                <th>语言</th>
+                                <th>提示语</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <volist name="data.message_json" id="vo" key="i">
+                                <tr>
+                                    <td><input type="text" class="layui-input" name="message_json[key][]" value="{$key}"></td>
+                                    <td><input type="text" class="layui-input" name="message_json[value][]" value="{$vo}"></td>
+                                    <td><i class="layui-icon fa-times" data-name="message_json" onclick="layui.admin.resetInput(this);"></i></td>
+                                </tr>
+                            </volist>
+                        </tbody>
+                    </table>
+                    <button type="button" class="layui-btn layui-btn-normal layui-jsonvar-add" data-name="message_json">追加</button>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">自动筛选条件</label>
+                <div class="layui-input-block">
+                    <div id="conditionBox"></div>
+                    <input type="hidden" name="condition_json" id="conditionJson" value="">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <php>$Status_LIST =
+                        [0=>['title'=>'启用','value'=>'1','checked'=>true,],1=>['title'=>'禁用','value'=>'0','checked'=>false,],];
+                    </php>
+                    <volist name="Status_LIST" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script>
+    var conditionTypes = {$conditionTypes|raw};
+    var conditionOperators = {$conditionOperators|raw};
+    var conditionData = {$conditionJson|raw};
+
+    layui.use(['form', 'layer', 'jquery', 'laydate'], function () {
+        var form = layui.form;
+        var layer = layui.layer;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+
+        /**
+         * 构建单条规则行
+         */
+        function buildRow(item) {
+            var meta = conditionTypes[item.type] || {title: item.type, unit: ''};
+            var html = '<div class="layui-form-item condition-row" data-type="' + item.type + '" data-date="' + (meta.date ? 1 : 0) + '">';
+            html += '<div class="layui-inline condition-check"><input type="checkbox" lay-skin="primary" lay-filter="condChange" class="cond-switch"' + (item.switch == 1 ? ' checked' : '') + '></div>';
+            if (meta.date) {
+                html += '<div class="layui-inline"><input type="text" class="layui-input cond-start" style="width:110px;" placeholder="开始日期" readonly value="' + (item.start || '') + '"></div>';
+                html += '<div class="layui-inline condition-sep">~</div>';
+                html += '<div class="layui-inline"><input type="text" class="layui-input cond-end" style="width:110px;" placeholder="结束日期" readonly value="' + (item.end || '') + '"></div>';
+            }
+            html += '<div class="layui-inline condition-title">' + meta.title + '</div>';
+            html += '<div class="layui-inline" style="width:110px;"><select class="cond-operator" lay-filter="condChange">';
+            for (var op in conditionOperators) {
+                html += '<option value="' + op + '"' + (op === (item.operator || '>=') ? ' selected' : '') + '>' + conditionOperators[op] + '</option>';
+            }
+            html += '</select></div>';
+            html += '<div class="layui-inline"><input type="text" class="layui-input cond-value" style="width:100px;" value="' + (item.value || 0) + '"></div>';
+            if (meta.unit) {
+                html += '<div class="layui-inline condition-unit">' + meta.unit + '</div>';
+            }
+            html += '</div>';
+            return html;
+        }
+
+        /**
+         * 收集规则行同步到隐藏域
+         */
+        function collectConditions() {
+            var list = [];
+            $('#conditionBox .condition-row').each(function () {
+                var $row = $(this);
+                var item = {
+                    type: $row.data('type'),
+                    operator: $row.find('.cond-operator').val(),
+                    value: parseFloat($row.find('.cond-value').val()) || 0
+                };
+                if ($row.data('date') == 1) {
+                    item.start = $row.find('.cond-start').val() || '';
+                    item.end = $row.find('.cond-end').val() || '';
+                }
+                item.switch = $row.find('.cond-switch').prop('checked') ? 1 : 0;
+                list.push(item);
+            });
+            $('#conditionJson').val(JSON.stringify(list));
+        }
+
+        // 渲染规则行
+        var html = '';
+        for (var i = 0; i < conditionData.length; i++) {
+            html += buildRow(conditionData[i]);
+        }
+        $('#conditionBox').html(html);
+        form.render();
+
+        // 日期选择器
+        laydate.render({
+            elem: '.cond-start',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            done: function () {
+                collectConditions();
+            }
+        });
+        laydate.render({
+            elem: '.cond-end',
+            type: 'date',
+            format: 'yyyy-MM-dd',
+            done: function () {
+                collectConditions();
+            }
+        });
+
+        // 开关/操作符/数值变化时同步隐藏域
+        form.on('checkbox(condChange)', function () {
+            collectConditions();
+        });
+        form.on('select(condChange)', function () {
+            collectConditions();
+        });
+        $('#conditionBox').on('input', '.cond-value', function () {
+            collectConditions();
+        });
+
+        collectConditions();
+    });
+</script>

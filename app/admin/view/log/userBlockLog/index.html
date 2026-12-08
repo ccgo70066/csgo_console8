@@ -1,0 +1,90 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 60px">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="uid" class="layui-input" type="text" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('状态')}</div>
+                        <div class="layui-input-inline" style="width: 160px!important">
+                            <select name="disable">
+                                <option value="">{:__('全部')}</option>
+                                <option value="0">{:__('解禁')}</option>
+                                <option value="1">{:__('封禁')}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/log/UserBlockLog/index')}?user_id={$user_id}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 30,
+            limits: [30,50,100,500],
+            even: true,
+            cellMinWidth:120,
+            cols: [[
+                {field:'user_id', title:'{:__("用户ID")}'},
+                {field:'user_name', title:'{:__("用户昵称")}'},
+                {field:'disable', title:'{:__("状态")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '解封';
+                        colsArr['1'] = '封禁';
+                        var colorArr = [];
+                        colorArr['0'] = 'green';
+                        colorArr['1'] = 'red';
+                        return '<span style="color:' + colorArr[d.disable] + '">' + colsArr[d.disable] + '</span>';
+                    }},
+                {field:'create_time', width:180, title:'{:__("创建时间")}'},
+            ]]
+        })
+
+        //双击复制
+        table.on('rowDouble(lay-tableList)', function(obj){
+            var data = obj.data;
+            copyText(data.user_id);
+        });
+    })
+</script>

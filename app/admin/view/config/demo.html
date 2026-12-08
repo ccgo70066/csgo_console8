@@ -1,0 +1,52 @@
+<include file="/public/header" />
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+
+        <div class="layui-col-sm12">
+            <div class="layui-card">
+                <div class="layui-card-body">
+
+                    <div class="layui-tab layui-tab-brief" lay-filter="userInfoTab">
+                        <ul class="layui-tab-title">
+                            <li class="layui-this">{:__('演示用户配置')}</li>
+                        </ul>
+                        <div class="layui-tab-content">
+                            <div class="layui-tab-item layui-show">
+
+                                <empty name="config">
+                                    <div class="layui-word-aux" style="padding:5px 0;">
+                                        {:__('暂无配置项，需在配置表中添加 group 为 demo 的记录')}
+                                    </div>
+                                </empty>
+
+                                <notempty name="config">
+                                    <form action="{:url('/config/index/set')}" class="layui-form user-info-form layui-text" method="post">
+
+                                        <volist name="config" id="vo">
+                                            <div class="layui-form-item">
+                                                <label class="layui-form-label" style="width:160px">{$vo.title}</label>
+                                                <div class="layui-input-inline">
+                                                    <input type="text" name="{$vo.name}" autocomplete="off" value="{$vo.value}" class="layui-input">
+                                                </div>
+                                                <div class="layui-form-mid layui-word-aux">{$vo.tips} <span style="color:#bbb;">{$vo.name}</span></div>
+                                            </div>
+                                        </volist>
+
+                                        <div class="layui-form-item">
+                                            <div class="layui-input-block">
+                                                <button class="layui-btn" lay-filter="submitIframe" type="button" lay-submit>{:__('更新信息')}</button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </notempty>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<include file="/public/footer" />

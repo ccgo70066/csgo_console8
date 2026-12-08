@@ -1,0 +1,180 @@
+<include file="/public/header"/>
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-inline">
+            <p style="font-weight: bold;font-size: 30px;">{:__('活动详情统计')}</p>
+        </div>
+        <div class="layui-card-header layadmin-card-header-auto">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('日期范围')}</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="date" class="layui-input" id="searchDate"
+                                   placeholder="{:__('按照日期区间搜索')}">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('活动类型')}</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <select name="activity_type">
+                                <option value="">{:__('全部')}</option>
+                                <option value="1">{:__('开盒')}</option>
+                                <option value="2">{:__('对战')}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('箱子ID')}</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <input type="text" name="box_id" class="layui-input" onkeyup="this.value=this.value.replace(/\D/g,'')">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('箱子名称')}</label>
+                        <div class="layui-input-inline" style="width:150px;">
+                            <input type="text" name="box_name" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align:left;left:-10px;">{:__('箱子分类')}</label>
+                        <div class="layui-input-inline" style="width:150px;">
+                            <input type="text" name="category_name" class="layui-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline" lay-filter="formSearch" lay-submit>
+                        <button class="layui-btn icon-btn">
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn layui-btn-normal" onclick="exportData()">
+                            <i class="layui-icon layui-icon-download-circle"></i>{:__('导出')}
+                        </button>
+                    </div>
+<!--                     <div class="layui-inline" style="margin-left:20px;"> -->
+<!--                         <label class="layui-form-label" style="text-align:left;left:-10px;width:auto;padding:0 8px;">{:__('构建日期')}</label> -->
+<!--                         <div class="layui-input-inline" style="width:130px;"> -->
+<!--                             <input type="text" id="buildDate" class="layui-input" placeholder="yyyy-MM-dd"> -->
+<!--                         </div> -->
+<!--                         <button class="layui-btn icon-btn layui-btn-warm" onclick="buildStatistics()"> -->
+<!--                             <i class="layui-icon layui-icon-refresh"></i>{:__('构建统计')} -->
+<!--                         </button> -->
+<!--                     </div> -->
+                </div>
+            </div>
+        </div>
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery', 'laydate', 'form'], function () {
+        var table  = layui.table;
+        var layer  = layui.layer;
+        var $      = layui.jquery;
+        var laydate = layui.laydate;
+
+        table.render({
+            elem: '#lay-tableList',
+            url: "{:url('statistics/ActivityDetailStatistics/index')}",
+            page: true,
+            loading: true,
+            text: { none: '{:__("暂无相关数据")}' },
+            limit: 20,
+            limits: [20, 50, 100, 500],
+            cellMinWidth: 80,
+            even: true,
+            cols: [[
+                { field: 'date',              title: '{:__("日期")}',       width: 110, fixed: 'left' },
+                { field: 'activity_type_str', title: '{:__("活动类型")}',   width: 90,  fixed: 'left' },
+                { field: 'box_id',            title: '{:__("箱子ID")}',     width: 90 },
+                { field: 'box_name',          title: '{:__("箱子名称")}',   width: 180 },
+                { field: 'category_name',     title: '{:__("箱子分类")}',   width: 130 },
+                { field: 'consumer_count',    title: '{:__("消费人数")}',   width: 100 },
+                { field: 'open_goods_count',  title: '{:__("开出物品总计")}', width: 120 },
+                { field: 'income_total',      title: '{:__("收入总计")}',   width: 120 },
+                { field: 'output_total',      title: '{:__("产出总计")}',   width: 120 },
+                { field: 'profit',            title: '{:__("收益")}',       width: 120 },
+                {
+                    field: 'profit_rate',
+                    title: '{:__("平台收益率")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="收益 ÷ 收入总计 × 100%"></i>',
+                    width: 140,
+                    templet: function (d) { return (d.profit_rate || 0) + '%'; }
+                },
+                {
+                    field: 'update_time',
+                    title: '{:__("数据更新时间")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size:12px;color:#999;" data-tips="当日数据每 10 分钟重跑一次；0 点后不再更新，为最终固定数据"></i>',
+                    width: 170
+                }
+            ]],
+            done: function () {
+                $('.custom-tooltip').hover(function () {
+                    layer.tips($(this).data('tips'), this, { tips: [1, '#333'], time: 0 });
+                }, function () {
+                    layer.closeAll('tips');
+                });
+            }
+        });
+
+        // 日期范围选择器
+        laydate.render({ elem: '#searchDate', range: true, format: 'yyyy-MM-dd' });
+        // 构建日期选择器（默认昨天）
+        var yesterday = new Date(Date.now() - 86400000);
+        var yStr = yesterday.getFullYear() + '-' +
+            String(yesterday.getMonth() + 1).padStart(2, '0') + '-' +
+            String(yesterday.getDate()).padStart(2, '0');
+        laydate.render({ elem: '#buildDate', format: 'yyyy-MM-dd', value: yStr });
+    });
+
+    function getFilterParams() {
+        var params = {};
+        var $ = layui.jquery;
+        var date = $('#searchDate').val();
+        var type = $('select[name="activity_type"]').val();
+        var boxId = $('input[name="box_id"]').val();
+        var boxName = $('input[name="box_name"]').val();
+        var categoryName = $('input[name="category_name"]').val();
+        if (date) params.date = date;
+        if (type) params.activity_type = type;
+        if (boxId) params.box_id = boxId;
+        if (boxName) params.box_name = boxName;
+        if (categoryName) params.category_name = categoryName;
+        return params;
+    }
+
+    function exportData() {
+        var params = getFilterParams();
+        var query  = layui.jquery.param(params);
+        window.location.href = "{:url('/statistics/ActivityDetailStatistics/export')}" + (query ? '?' + query : '');
+    }
+
+    function buildStatistics() {
+        var date = layui.jquery('#buildDate').val();
+        if (!date) {
+            layui.layer.msg('{:__("请选择构建日期")}');
+            return;
+        }
+        layui.layer.confirm('{:__("确认构建")} ' + date + ' {:__("的活动详情统计数据？")}', function (index) {
+            layui.layer.close(index);
+            var loadIndex = layui.layer.load(2);
+            layui.jquery.post("{:url('/statistics/ActivityDetailStatistics/build')}", { date: date }, function (res) {
+                layui.layer.close(loadIndex);
+                if (res.code === 1) {
+                    layui.layer.msg('{:__("构建成功")}', { icon: 1 });
+                    layui.table.reload('lay-tableList');
+                } else {
+                    layui.layer.msg(res.msg || '{:__("构建失败")}', { icon: 2 });
+                }
+            }, 'json').fail(function () {
+                layui.layer.close(loadIndex);
+                layui.layer.msg('{:__("请求失败")}', { icon: 2 });
+            });
+        });
+    }
+</script>

@@ -1,0 +1,351 @@
+<include file="/public/header"/>
+<!-- // 重定位style -->
+<!---->
+<style>
+    .layui-form-label{
+        width: 110px;
+    }
+</style>
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>Roll房名称</label>
+                <div class="layui-input-inline" style="width: 520px!important">
+                    <input class="layui-input" name="roll_name" placeholder="请输入" required="1" lay-verify="required" value="{$data.roll_name}">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>多语言</label>
+                <div class="layui-input-block">
+                    <table class="layui-table">
+                        <thead>
+                            <tr>
+                                <th>语言</th>
+                                <th>名称</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <volist name="data.name_json" id="vo" key="i">
+                                <tr>
+                                    <td><input type="text" class="layui-input" name="name_json[key][]" value="{$key}"></td>
+                                    <td><input type="text" class="layui-input" name="name_json[value][]" value="{$vo}"></td>
+                                    <td><i class="layui-icon fa-times" data-name="name_json" onclick="layui.admin.resetInput(this);"></i></td>
+                                </tr>
+                            </volist>
+                        </tbody>
+                    </table>
+                    <button type="button" class="layui-btn layui-btn-normal layui-jsonvar-add" data-name="name_json">追加</button>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font></label>
+                <div class="layui-input-inline" style="width: 195px!important">
+                    <select name="roll_type" id="rollType" lay-filter="changeRollType">
+                        <volist name="typeMaps" id="item" key="key1">
+                            <option value="{$key1}" data-value="{$key1}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <in name="$key1" value="$data.roll_type">selected</in>
+                            </if>
+                            >{$item}
+                            </option>
+                        </volist>
+                    </select>
+                </div>
+
+
+                <label id="anchor_label" class="layui-form-label"
+                <if (isset($data['id']) && $data['id'] && $data['roll_type']==2) >
+                <else/>
+                style="display: none"
+                </if>
+                >主播选择</label>
+                <div id="anchor_div" class="layui-input-inline"
+                <if (isset($data['id']) && $data['id'] && $data['roll_type']==2) >
+                style="width: 195px!important"
+                <else/>
+                style="width: 195px!important;display: none"
+                </if>
+                >
+                <select name="anchor_id" id="anchor_id" lay-filter="changeAnchor" lay-search="">
+                    <option value="" data-avatar="{$default_img}">请选择</option>
+                    <volist name="anchors" id="item">
+                        <option value="{$item.id}" data-avatar="{$item.avatar}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <in name="$item.id" value="$data.anchor_id">selected</in>
+                        </if>
+                        >{$item.id} - {$item.nickname}
+                        </option>
+                    </volist>
+                </select>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">Roll房icon</label>
+                <div class="layui-input-block">
+                    <input type="hidden" name="image" id="roll_image" <gt name="$data.id" value="0">value="{$data.image}"<else/>value="{$default_img}"</gt>>
+                    <input type="hidden" id="cdnurl" value="{$cdnurl}">
+                    <input type="hidden" id="default_img" value="{$default_img}">
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="">
+                            <img class="layui-upload-dragimg image" id="_rollImage"
+                            <if (isset($data['id']) && $data['id'])>
+                            src="{:cdnurl($data.image)}"
+                            <else/>
+                            src="{:cdnurl($default_img)}"
+                            </if>
+                            >
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">粉丝群URL</label>
+                <div class="layui-input-inline" style="width: 520px!important">
+                    <input class="layui-input" name="fan_base_url" placeholder="请输入" value="{$data.fan_base_url}">
+                </div>
+            </div>
+
+
+            <div class="layui-form-item" style="display: none">
+                <label class="layui-form-label">注册开始时间</label>
+                <div class="layui-input-inline" style="width: 195px!important">
+                    <input class="layui-input" name="reg_start_time" id="regStartTime" placeholder="" value="{$data.reg_start_time}" >
+                </div>
+
+                <label class="layui-form-label">注册结束时间</label>
+                <div class="layui-input-inline" style="width: 195px!important">
+                    <input class="layui-input" name="reg_end_time" id="regEndTime" placeholder="" value="{$data.reg_end_time}" >
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>开始时间</label>
+                <div class="layui-input-inline" style="width: 195px!important">
+                    <input class="layui-input" name="limit_start_time" lay-verify="required" id="limitStartTime"
+                           placeholder="限制开始时间" value="{$data.limit_start_time}" >
+                </div>
+
+                <label class="layui-form-label"><font color="red">* </font>结束时间</label>
+                <div class="layui-input-inline" style="width: 195px!important">
+                    <input class="layui-input" name="limit_end_time" lay-verify="required" id="limitEndTime"
+                           placeholder="限制结束时间" value="{$data.limit_end_time}" />
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">Roll房口令</label>
+                <div class="layui-input-inline" style="width: 195px!important">
+                    <input class="layui-input" name="join_password" placeholder="请输入" value="{$data.join_password}">
+                </div>
+                  <label class="layui-form-label"><font color="red">* </font>参加需充值Ⓖ币</label>
+                <div class="layui-input-inline" style="width: 195px!important">
+                    <input class="layui-input" lay-verify="required" id="minRecharge" onblur="getInputValue('#minRecharge')" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')"
+                           name="min_recharge" placeholder="充值限定" <gt name="$data.id" value="0">value="{$data.min_recharge}"<else/>value="0"</gt>/>
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>人数限制</label>
+                <div class="layui-input-inline" style="width: 195px!important">
+                    <input class="layui-input" name="limit_user_num" id="limitUserNum" onblur="getInputValue('#limitUserNum')" lay-verify="required" onkeyup="value=value.replace(/[^\d]/g,'')"
+                           placeholder="人数限制(0表示不限)" <gt name="$data.id" value="0">value="{$data.limit_user_num}"<else/>value="0"</gt> />
+                </div>
+
+
+                <label class="layui-form-label"><font color="red">* </font>排序</label>
+                <div class="layui-input-inline" style="width: 195px!important">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="sort"
+                           placeholder="请输入" lay-verify="required" <gt name="$data.id" value="0">value="{$data.sort}"<else/>value="100"</gt>>
+                </div>
+            </div>
+
+            <div class="layui-form-item" style="display: none">
+                <label class="layui-form-label">开奖状态</label>
+                <div class="layui-input-inline" style="width: 360px!important">
+                    <volist name="statusList" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">标签</label>
+                <div class="layui-input-inline">
+                    <select name="tag" lay-filter="changeRollType">
+                        <option value="" data-value="">选择</option>
+                        <option value="1" data-value="1" <if (isset($data['id']) && $data['id']) ><eq name="$data.tag" value="1">selected</eq></if> >推荐</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <volist name="showList" id="vo">
+                        <input type="radio" name="is_show" value="{$vo.value}" <gt name="$data.id" value="0"><else/>disabled</gt> title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.is_show">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>参与条件</label>
+                <div class="layui-input-block"><textarea class="layui-textarea" style="width: 520px!important" name="rule_txt" id="ruleTxt" placeholder="请输入" lay-verify="required">{$data.rule_txt}</textarea></div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">参与条件多语言</label>
+                <div class="layui-input-block">
+                    <table class="layui-table">
+                        <thead>
+                            <tr>
+                                <th>语言</th>
+                                <th>内容</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <volist name="data.rule_txt_json" id="vo" key="i">
+                                <tr>
+                                    <td><input type="text" class="layui-input" name="rule_txt_json[key][]" value="{$key}"></td>
+                                    <td><textarea class="layui-textarea" name="rule_txt_json[value][]" rows="1">{:htmlspecialchars($vo)}</textarea></td>
+                                    <td><i class="layui-icon fa-times" data-name="rule_txt_json" onclick="layui.admin.resetInput(this);"></i></td>
+                                </tr>
+                            </volist>
+                        </tbody>
+                    </table>
+                    <button type="button" class="layui-btn layui-btn-normal layui-jsonvar-add" data-name="rule_txt_json" data-value-textarea="1">追加</button>
+                </div>
+            </div>
+            <div class="layui-footer layui-form-item layui-center" <eq name="$data.status" value="3">style="display: none"<else />style=""</eq>>
+                    <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                    <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script>
+    //会员等级为Vip0及以上用户在2023-08-31 17:32:00至2023-09-30 17:30:00期间充值满5000币即可参与
+    let remark = '';
+    let limitTimeTxt = '';
+    //let limitLevelTxt = '会员等级为Vip0及以上用户';
+    let limitLevelTxt = '用户';
+    let rechargeTxt = '充值满0Ⓖ币即可参与';
+    layui.use(['layer', 'jquery'], function () {
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+
+        <eq name="$data.id" value="0">
+            showRuleTxt();
+            <else/>
+            limitTimeTxt = '在{$data.limit_start_time}至{$data.limit_end_time}期间';
+            rechargeTxt = '充值满{$data.min_recharge}Ⓖ币即可参与';
+        </eq>
+        var laydate = layui.laydate;
+        laydate.render({
+            elem: '#regStartTime',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            type: 'datetime',
+        });
+        laydate.render({
+            elem: '#regEndTime',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            type: 'datetime',
+        });
+        laydate.render({
+            elem: '#limitStartTime',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            type: 'datetime',
+            done: function(value){
+                let limitEndTime = $('#limitEndTime').val();
+                limitTimeTxt = '在'+value+'至'+limitEndTime+'期间';
+                showRuleTxt();
+            }
+        });
+        laydate.render({
+            elem: '#limitEndTime',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            type: 'datetime',
+            done: function(value){
+                //$('#lotteryTime').attr('value', value);
+                let limitStartTime = $('#limitStartTime').val();
+                limitTimeTxt = '在'+limitStartTime+'至'+value+'期间';
+                showRuleTxt();
+            }
+        });
+
+        form.on('select(changeRollType)', function(){
+            let option = $('#rollType option:selected');//获取select选中的值
+            let rollType = $(option).attr('data-value');
+            let cdnurl = $('#cdnurl').val();
+            let default_img = $('#default_img').val();
+            if ( rollType === '2') {
+                $('#anchor_label').show();
+                $('#anchor_div').show();
+                $('#_rollImage').attr('src', cdnurl+default_img);
+            } else {
+                $('#anchor_label').hide();
+                $('#anchor_div').hide();
+                $('#_rollImage').attr('src', cdnurl+default_img);
+                $('#roll_image').val(default_img);
+            }
+        });
+
+        form.on('select(changeAnchor)', function(){
+            let option = $('#anchor_id option:selected');//获取select选中的值
+            let anchorAvatar = $(option).attr('data-avatar');
+            let cdnurl = $('#cdnurl').val();
+
+            $('#anchor_label').show();
+            $('#anchor_div').show();
+            $('#_rollImage').attr('src', cdnurl+anchorAvatar);
+            $('#roll_image').val(anchorAvatar);
+
+        });
+
+    })
+
+    function getInputValue(id) {
+        let data = $(id).val();
+        if (id=='#minRecharge') {
+            rechargeTxt = '充值满满'+ data +'Ⓖ币即可参与';
+            showRuleTxt();
+        }
+        if (id=='#limitLevel') {
+            limitLevelTxt = '会员等级为VIP'+ data +'及以上用户';
+            showRuleTxt();
+        }
+    }
+    function showRuleTxt() {
+        remark = limitLevelTxt + limitTimeTxt + rechargeTxt;
+        $('#ruleTxt').val(remark);
+    }
+</script>

@@ -1,0 +1,83 @@
+<!--// 加载CommonJS-->
+<script src="__STATICADMIN__layui/layui.js?v={:release()}"></script>
+<script src="__STATICADMIN__js/common.js?v={:release()}"></script>
+<script src="__STATICADMIN__js/cascadata.js?v={:release()}"></script>
+<script src="__STATICADMIN__js/jquery.min.js"></script>
+<script>
+    $('.layui-form').wrap("<form onsubmit='return false'></form>");
+    $(".layui-icon-search").parent().after('<button type="reset" id="reset" class="layui-btn icon-btn layui-btn-warm"><i\n' +
+        '                            class="layui-icon layui-icon-refresh"></i>重置</button>');
+    $("#reset").click(function(){
+        let url = window.location.href;
+        let is_stop = false;
+        witle_list = ['StatisticalReport'];
+        for (val in witle_list){
+            if (url.indexOf(witle_list[val]) != -1){
+                is_stop = true
+            }
+        }
+        if (is_stop){
+            return false;
+        }
+        setTimeout(function () {
+            $(".layui-icon-search").parent().click();
+            //导出按钮默认能点击
+            $('#search_btn').attr('value', 0);
+              location.reload();
+            // $('.layui-form').attr('select', '4%2C5%2C6%2C7%2C8');
+            // $('select[xm-select="call_status_div"]').siblings('.xm-select').find('.xm-select-label').empty();
+            // $('#call_status_div').val(''); // 让select下拉菜单的已选值清空
+        },50);
+    });
+
+    /**
+     * 导出数据时loading
+     * @param url 请求的地址
+     */
+    function export_data(url) {
+        if (!url) {
+            layer.msg('导出失败:参数不足');
+        }
+        var loadingIndex = layer.load(2, {
+            shade: [0.5, '#fff'], // 遮罩颜色与透明度
+            time: 0, // 不自动关闭loading层
+            // 自定义加载文本
+            content: '<div style="font: 14px Helvetica Neue,Helvetica,PingFang SC,Tahoma,Arial,sans-serif; color: #000;width: 180px;padding-top: 30px;margin-left: -35px;">正在导出，请稍候......</div>',
+        });
+
+        let where = layui.$('.layui-form').parent().serialize();
+
+
+        fetch(url) // 修改为实际接口地址
+            .then(response => {
+                var contentDisposition = response.headers.get('Content-Disposition');
+                if (contentDisposition && contentDisposition.indexOf('attachment') !== -1) {
+                    let filename = null;
+                    //解决中文乱码
+                    filename = decodeURIComponent(escape(contentDisposition.split('filename=')[1]));
+                    return response.blob().then(blob => {
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        //解决中文乱码
+                        link.download = JSON.parse(filename); // 修改文件名
+                        document.body.appendChild(link);
+                        link.click(); // 模拟点击下载
+                        // document.body.removeChild(link);
+                        // URL.revokeObjectURL(url);
+                    });
+                } else {
+                    layer.msg('导出失败:code1');
+
+                }
+            })
+            .catch(error => {
+                layer.msg('导出失败:code1');
+
+            })
+            .finally(() => {
+                layer.close(loadingIndex);
+            });
+    }
+
+</script>

@@ -1,0 +1,159 @@
+<include file="/public/header" />
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>标题</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" lay-verify="required"  name="title" placeholder="请输入" lay-verify=""value="{$data.title}" >
+                </div>
+
+            <label class="layui-form-label"><font color="red">* </font>展示位置</label>
+            <div class="layui-input-inline">
+                <div class="layui-form" style="padding-bottom: 0">
+                    <volist name="positionMap" id="vo" key="i">
+                        <input value="{$i}" type="checkbox" name="position[]" title="{$vo}"<if in_array($i,explode(',',$data.position))>checked</if>>
+                    </volist>
+                </div>
+            </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">跳转</label>
+                <div class="layui-input-inline">
+                    <select name="action" lay-search="" id="action" lay-filter="select1">
+                        <volist name="JumpActionList" id="vo">
+                            <option value="{$vo.action}"
+                            <if (isset($data[
+                            'id']) && $data['id']) >
+                            <in name="$vo.action" value="$data.action">selected</in>
+                            </if>
+                            >{$vo.name}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item" id="action_url_div">
+                <label class="layui-form-label">动作地址</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" lay-verify=”url” id="action_url" name="action_url" placeholder="请输入"
+                           lay-verify="" value="{$data.action_url}">
+                </div>
+            </div>
+            <div class="layui-form-item" >
+                <label class="layui-form-label">广告图</label>
+                <div class="layui-input-block">
+                    <input  readonly="readonly" type="text" name="cover_image" value="{$data.cover_image}" class="layui-input layui-input-upload image" >
+                    <button type="button" class="layui-btn" lay-upload="image" upload-dir="activity" data-type="images" data-accept="file" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.cover_image) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg image" src="{:cdnurl($data.cover_image)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="layui-form-item" >
+                <label class="layui-form-label">文本内容</label>
+                <div class="layui-input-block">
+                    <textarea class="layui-textarea" name="content" placeholder="请输入" >{$data.content}</textarea></div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">排序</label>
+                <div class="layui-input-inline"><input class="layui-input" oninput="this.value = this.value.replace(/[^0-9]/g, '')"   name="sort" placeholder="请输入" lay-verify=""value="{$data.sort|default=100}" ></div>
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <php>$Status_LIST = [0=>['title'=>'启用','value'=>'1','checked'=>true,],1=>['title'=>'禁用','value'=>'0','checked'=>false,],];</php>
+                    <volist name="Status_LIST" id="vo">
+                        <input  type="radio"  name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+
+            <label class="layui-form-label"><font color="red">* </font>展示开始时间</label>
+            <div class="layui-input-inline" style="width: 188px!important">
+                <input class="layui-input" name="show_start_time" id="date1" lay-verify="required" placeholder="展示开始时间" value="{$data.show_start_time|default=datetime('Y-m-d H:i:s')}" >
+            </div>
+            </div>
+            <label class="layui-form-label"><font color="red">* </font>展示结束时间</label>
+            <div class="layui-input-inline" style="width: 188px!important">
+                <input class="layui-input" name="show_end_time" id="date2" lay-verify="required" placeholder="展示结束时间" value="{$data.show_end_time}" >
+            </div>
+            </div>
+
+
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+
+<script>
+
+    layui.use(['table', 'admin', 'layer', 'jquery', 'form'], function () {
+        var layer = layui.layer,
+            $ = layui.jquery,
+            form = layui.form;
+        var laydate = layui.laydate;
+        // 渲染
+        laydate.render({
+            elem: '#date1',
+            type: 'datetime'
+        });
+        laydate.render({
+            elem: '#date2',
+            type: 'datetime'
+        });
+        form.render('checkbox');
+        show_config_value_div($("#action").val());
+
+        form.on('select(select1)', function (data) {
+            show_config_value_div($("#action").val());
+        });
+
+        function show_config_value_div(action) {
+
+            <volist name="JumpActionList" id="vo">
+                if (action == '{$vo.action}') {
+                if ("{$vo.actionUrl}" == 0) {
+                $('#action_url_div').hide();
+                return;
+            }
+                $('#action_url_div').show();
+                $('#action_url').attr('placeholder', "{$vo.input_text}");
+
+            }
+            </volist>
+        };
+    });
+</script>

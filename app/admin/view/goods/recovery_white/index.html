@@ -1,0 +1,118 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('用户ID')}</div>
+                        <div class="layui-input-inline" style="width: 140px!important">
+                            <input name="user_id" class="layui-input" type="text" onkeyup="value=value.replace(/[^\d]/g,'')" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline"></div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button  class="layui-btn icon-btn" lay-open="" data-title="{:__('添加')}" data-area="600px, 320px" data-maxmin="true" data-url="{:url('/goods/GoodsRecoveryWhite/add')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn layui-btn-danger icon-btn" id="resetAllWhite" auth-hide="{:$auth->check('/goods/GoodsRecoveryWhite/reset')}">
+                            <i class="layui-icon layui-icon-delete"></i>{:__('删除所有')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<!-- // 列表状态栏 -->
+<script type="text/html" id="columnStatus">
+    <input type="checkbox" lay-filter="switchStatus" data-url="{:url('/goods/GoodsRecoveryWhite/status')}" value="{{d.id}}"
+           lay-skin="switch" lay-text="{:__('启用')}|{:__('禁用')}" {{d.status==1?'checked':''}}/>
+</script>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/goods/GoodsRecoveryWhite/del')}" class="layui-table-text" data-url="{:url('/goods/GoodsRecoveryWhite/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<script>
+    layui.use(['table', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/goods/GoodsRecoveryWhite/index')}"
+            ,page: true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,limit: 20
+            ,limits: [20,50,100,500,1000]
+            ,even: true
+            ,cellMinWidth:100
+            ,cols: [[
+                {field:'user_name', width: '14%', title:'{:__("昵称")}'},
+                {field:'user_id', width: '10%', title:'{:__("ID")}', templet: function (d) {
+                        // 代理用户（parent_id=0 且 agent_id>0）用户ID显示为橘色，口径同用户管理
+                        var color = d.is_agent == 1 ? 'color:orange;' : '';
+                        return '<span style="' + color + '">' + d.user_id + '</span>';
+                    }},
+                {field:'user_type', width: '9%', align: 'center', title:'{:__("身份")}', templet: function (d) {
+                        var colsArr = {1: '用户', 2: '主播', 3: 'robot'};
+                        var colorArr = {1: '', 2: 'blue', 3: 'red'};
+                        return '<span style="color:' + colorArr[d.user_type] + '">' + (colsArr[d.user_type] || '--') + '</span>';
+                    }},
+                {field:'is_agent', width: '9%', align: 'center', title:'{:__("是否代理")}', templet: function (d) {
+                        return d.is_agent == 1 ? '<span style="color:orange">是</span>' : '否';
+                    }},
+                {field:'agent_name', width: '14%', title:'{:__("上级代理")}'},
+                {field:'channel_code', width: '10%', align: 'center', title:'{:__("所属渠道")}', templet: function (d) {
+                        return d.channel_code || '--';
+                    }},
+                {field:'status', width: '9%', align: 'center', templet: '#columnStatus', title:'{:__("状态")}'},
+                {field:'create_time', width: '15%', title:'{:__("加入时间")}'},
+                {align: 'center', toolbar: '#tableBar', fixed: 'right', width: 100, title: '{:__("操作")}'},
+            ]]
+        })
+
+        // 删除所有：确认后清空取回白名单
+        $('#resetAllWhite').on('click', function () {
+            layer.confirm('确认删除所有取回白名单记录？此操作不可恢复', {btn: ['确定', '取消'], title: '提示'}, function (index) {
+                layer.close(index);
+                $.post("{:url('/goods/GoodsRecoveryWhite/reset')}", {}, function (data) {
+                    if (data.code === 200) {
+                        layer.msg(data.msg);
+                        table.reload('lay-tableList');
+                    } else {
+                        layer.msg(data.msg, {icon: 2, time: 3000});
+                    }
+                }, 'json');
+            });
+        });
+    })
+</script>

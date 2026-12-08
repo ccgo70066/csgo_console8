@@ -1,0 +1,183 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline"></div>
+
+<!--                    <div class="layui-inline">-->
+<!--                        &lt;!&ndash; // 打开添加页面 &ndash;&gt;-->
+<!--                        <button auth-hide="{:$auth->check('/battle/Battle/add_users_list')}" class="layui-btn icon-btn"-->
+<!--                                lay-open="" data-title="{:__('添加')}" data-area="800px,640px" data-maxmin="true"-->
+<!--                                data-url="{:url('/battle/Battle/add_users_list')}?battles_id={$battles_id}" >-->
+<!--                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}-->
+<!--                        </button>-->
+<!--                    </div>-->
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/battle/Battle/users_del')}" class="layui-table-text" data-url="{:url('/battle/Battle/users_del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/battle/Battle/users')}?battles_id={$battles_id}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 20,
+            limits: [20,50,100,500,1000],
+            even: true,
+            cellMinWidth:100,
+            cols: [[
+                {field:'user_id', title:'{:__("用户ID")}', templet: function (d) {
+                        return '<span data-value="' + d.user_id + '" onDblClick="getSpanId(this)">' + d.user_id + '</span>';
+                    }},
+                {field:'user_name',  title:'{:__("用户名")}'},
+                {field:'is_homeowner', title:'{:__("身份")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '房主';
+                        colsArr['0'] = '用户';
+                        var colorArr = [];
+                        colorArr['1'] = 'red';
+                        colorArr['0'] = 'blue';
+                        return '<span style="color:' + colorArr[d.is_homeowner] + '">' + colsArr[d.is_homeowner] + '</span>';
+                    }},
+                {field:'user_avatar', width:80, templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.user_avatar+'">';
+                    }, title:'{:__("图片")}'},
+                {field:'user_type', width:90, title:'{:__("用户类型")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '用户';
+                        colsArr['2'] = '主播';
+                        colsArr['3'] = 'robot';
+                        colsArr['4'] = 'robot';
+                        var colorArr = [];
+                        colorArr['1'] = '';
+                        colorArr['2'] = 'blue';
+                        colorArr['3'] = 'red';
+                        colorArr['4'] = 'red';
+                        return '<span style="color:' + colorArr[d.user_type] + '">' + colsArr[d.user_type] + '</span>';
+                    }},
+                {field:'battle_type', width:90, title:'{:__("游戏模式")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '常规对战';
+                        colsArr['2'] = '比惨大会';
+                        colsArr['3'] = '组队对战';
+                        var colorArr = [];
+                        colorArr['1'] = 'blue';
+                        colorArr['2'] = 'red';
+                        colorArr['3'] = '#FF9900';
+                        return '<span style="color:' + colorArr[d.battle_type] + '">' + colsArr[d.battle_type] + '</span>';
+                    }},
+                {field:'is_winner', width:90, title:'{:__("战果")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '--';
+                        colsArr['1'] = '胜利者';
+                        colsArr['2'] = '失败者';
+                        colsArr['3'] = '平局';
+                        colsArr['4'] = '退回';
+                        var colorArr = [];
+                        colorArr['0'] = '';
+                        colorArr['1'] = '#FF9900';
+                        colorArr['2'] = 'red';
+                        colorArr['3'] = '';
+                        colorArr['4'] = '#6633CC';
+                        return '<span style="color:' + colorArr[d.is_winner] + '">' + colsArr[d.is_winner] + '</span>';
+                    }},
+                {field:'battle_curr_amount', width:90, title:'{:__("战况")}'},
+                {field:'winner_income', width:90, title:'{:__("赢家收益")}'},
+            ]]
+        });
+    })
+
+    function getSpanId(obj) {
+        let data = $(obj).attr('data-value');
+        copyText(data);
+    }
+
+    function createElement(text) {
+        var isRTL = document.documentElement.getAttribute('dir') === 'rtl';
+        var element = document.createElement('textarea');
+        // 防止在ios中产生缩放效果
+        element.style.fontSize = '12pt';
+        // 重置盒模型
+        element.style.border = '0';
+        element.style.padding = '0';
+        element.style.margin = '0';
+        // 将元素移到屏幕外
+        element.style.position = 'absolute';
+        element.style[isRTL ? 'right' : 'left'] = '-9999px';
+        // 移动元素到页面底部
+        let yPosition = window.pageYOffset || document.documentElement.scrollTop;
+        element.style.top = `${yPosition}px`;
+        //设置元素只读
+        element.setAttribute('readonly', '');
+        element.value = text;
+        document.body.appendChild(element);
+        return element;
+    }
+
+    function copyText(text) {
+        var element = createElement(text);
+        element.select();
+        element.setSelectionRange(0, element.value.length);
+        document.execCommand('copy');
+        element.remove();
+        layer.msg("已复制到剪切板");
+    }
+</script>
+
+<script>
+    $(function () {
+        $('body').on('click', '.66buff_photo', function (e, value, row, index) {
+            var Layer = layui.layer;
+            var data = [];
+            arr = $(this).parent().find("img");
+            $.each(arr, function (index, value) {
+                url = value.src;
+                data.push({
+                    src: url,
+                    thumb: url
+                });
+            });
+            Layer.photos({
+                photos: {
+                    "start": $(this).index(),
+                    "data": data
+                },
+                shadeClose: true,
+                closeBtn: 2,
+                anim: 10 //0-6的选择，指定弹出图片动画类型，默认随机（请注意，3.0之前的版本用shift参数）
+            });
+        })
+    });
+</script>

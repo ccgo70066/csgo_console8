@@ -1,0 +1,257 @@
+<include file="/public/header" />
+<!---->
+<style>
+    .layui-form-item .layui-form-label {
+        text-align: left;
+        left: -14px;
+        width: 56px;
+        /*width: 220px;*/
+    }
+    .laytable-cell-1-0-2{
+        width: auto !important;
+    }
+</style>
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <!-- // 自定义搜索参数 -->
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('区域')}</div>
+                        <div class="layui-input-inline ">
+                            <select name="area_id">
+                                <option value="">{:__('请选择区域')}</option>
+                                <volist name="areaArray" id="vo">
+                                    <option value="{$vo.id}" >{$vo.name}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('订单编号')}</div>
+                        <div class="layui-input-inline ">
+                        <input name="order_no" class="layui-input" type="text" placeholder="{:__('订单编号')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="user_id" class="layui-input" type="text" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('用户包名')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="packet" class="layui-input" type="text" placeholder="{:__('用户包名')}"/>
+                        </div>
+                    </div>
+                    <!--<div class="layui-inline">
+                        <div class="layui-form-label">{:__('广告标识')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="ad_flag" class="layui-input" type="text" placeholder="{:__('广告标识')}"/>
+                        </div>
+                    </div>-->
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('支付公司')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="company_name" class="layui-input" type="text" placeholder="{:__('支付公司')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('币种')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="currency" class="layui-input" type="text" placeholder="{:__('币种')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('系统平台')}</div>
+                        <div class="layui-input-inline ">
+                            <select name="system">
+                                <option value="">{:__('系统平台')}</option>
+                                <option value="1">{:__('IOS')}</option>
+                                <option value="2">{:__('ANDROID')}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('充值状态')}</div>
+                        <div class="layui-input-inline ">
+                            <select name="status">
+                                <option value="">{:__('充值状态')}</option>
+                                <option value="0">{:__('支付失败')}</option>
+                                <option value="1">{:__('支付成功')}</option>
+                                <option value="3">{:__('系统下单')}</option>
+                                <option value="4">{:__('渠道下单')}</option>
+                                <option value="5">{:__('已退款')}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('充值时间')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="create_time" lay-datetime data-range="true" data-type="date" data-dateformat="yyyy-MM-dd HH:mm:ss" class="layui-input" type="text" placeholder="{:__('充值时间')}"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-form-label">{:__('回调时间')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="update_time" lay-datetime data-range="true" data-type="date" data-dateformat="yyyy-MM-dd HH:mm:ss" class="layui-input" type="text" placeholder="{:__('回调时间')}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline" >
+                        <!-- // 默认搜索 -->
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit><i class="layui-icon layui-icon-search"></i>{:__('搜索')}</button>
+                    </div>
+                    <div class="layui-inline">
+                        <button onclick="export_all()" type="button" class="layui-btn layui-btn-sm layui-btn-export">
+                            <i class="layui-icon layui-icon-export"></i>导出
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<!-- // 列表状态栏 -->
+<script type="text/html" id="columnStatus">
+    <input type="checkbox" lay-filter="switchStatus" data-url="{:url('/log/UserPayLog/status')}" value="{{d.id}}" lay-skin="switch" {{d.status==1?'checked':''}}  />
+</script>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+
+    <a class="layui-table-text"  data-url="{:url('/log/UserPayLog/del')}?id={{d.id}}" lay-event="del" >{:__('删除')}</a>
+</script>
+
+
+
+<script type="text/html" id="tableButton"></script>
+
+<include file="/public/footer" />
+<script>
+    layui.use(['admin','table'], function () {
+
+        var admin = layui.admin;
+        var table = layui.table;
+
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/log/UserVip/index')}"
+            ,title:'VIP订单'
+            ,page: true
+            ,limit: 20
+            ,limits: [20,50,100,500,1000]
+            ,even:true
+            ,loading:true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,cellMinWidth: 'auto'
+            ,cols: [[
+                {field:'order_no',align: 'center',title:'{:__("订单编号")}',templet:function (d){
+                        return d.order_no+'\t';
+                    }
+                },
+                {field:'trade_no',align: 'center',title:'{:__("三方交易号")}',templet:function (d){
+                        if(d.trade_no){
+                            return d.trade_no+'\t';
+                        }else{
+                            return '';
+                        }
+                    }},
+                {field:'user_id',align: 'center',event: 'user_id',title:'{:__("用户ID")}',style:'color: blue;text-decoration:underline'},
+                {field:'area_name',align: 'center',title:'{:__("区域")}'},
+                {field:'packet',align: 'center',title:'{:__("用户包名")}'},
+                //{field:'ad_flag',align: 'center',title:'{:__("广告标识")}'},
+                {
+                    field: 'status',align: 'center', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '支付失败';
+                        colsArr['1'] = '支付成功';
+                        colsArr['3'] = '系统下单';
+                        colsArr['4'] = '渠道下单';
+                        colsArr['5'] = '已退款';
+                        var colorArr = [];
+                        colorArr['0'] = 'black';
+                        colorArr['1'] = 'red';
+                        colorArr['3'] = 'blue';
+                        colorArr['4'] = 'grey';
+                        colorArr['5'] = 'green';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    }, title: '{:__("状态")}'
+                },
+                {
+                    field:'day',align: 'center',templet: function (d){
+                    if(d.day == -1){
+                        return '永久';
+                    }else{
+                        return d.day;
+                    }
+                    },title:'{:__("购买VIP时长")}'
+                },
+                {field:'card_price',align: 'center',title:'{:__("实充金额")}'},
+                {field:'pay_amount',align: 'center',title:'{:__("调用金额")}'},
+                {field:'diamond',align: 'center',title:'{:__("赠送JKB")}'},
+                {field:'pay_company_name',align: 'center',title:'{:__("支付公司")}'},
+                {field:'pay_way_name',align: 'center',width: 100,title:'{:__("支付渠道")}'},
+                {field:'currency',align: 'center',title:'{:__("币种")}'},
+                {
+                    field: 'system',align: 'center', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = 'IOS';
+                        colsArr['2'] = 'ANDROID';
+                        var colorArr = [];
+                        colorArr['1'] = 'red';
+                        colorArr['2'] = 'blue';
+                        return '<span style="color:' + colorArr[d.system] + '">' + colsArr[d.system] + '</span>';
+                    }, title: '{:__("平台")}'
+                },
+                {field:'update_time',align: 'center',sort: true,title:'{:__("回调时间")}'},
+                {field:'create_time',align: 'center',sort: true,title:'{:__("充值时间")}'},
+            ]],
+            done: function (res, curr, count) {
+                var $data = $('div[lay-id="lay-tableList"]').find('.layui-table-body').find('tr').eq(0).find('td');
+                var $head = $('div[lay-id="lay-tableList"]').find('.layui-table-header').find('tr').eq(0).find('th');
+                for (var i = 0; i < $data.length; i++) {
+                    var l1 = $data.eq(i).find('div').width();
+                    var l2 = $head.eq(i).find('div').width();
+                    if (l1 > l2) {
+                        $head.eq(i).find('div').width(l1);
+                    } else {
+                        $data.eq(i).find('div').width(l2);
+                    }
+                }
+            }
+        })
+
+        //监听工具条
+        table.on('tool(lay-tableList)', function(obj){
+            var data = obj.data;
+            if(obj.event === 'user_id'){
+                layer.open({
+                    type: 2,
+                    shadeClose: true,
+                    shade: 0.3,
+                    area: ['1200px', '700px'],
+                    content: "{:url('/system/User/index')}?id="+data.user_id
+                });
+            }
+        })
+
+    })
+    function export_all(){
+        let where = layui.$('.layui-form').parent().serialize();
+        window.location.href ="{:url('/log/UserVip/export_all')}?"+where;
+    }
+</script>

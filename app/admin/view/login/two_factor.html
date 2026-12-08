@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title> {:__('安全验证')}</title>
+    <link href="/favicon.ico" rel="icon">
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <link href="__STATICADMIN__layui/css/layui.css?v={:release()}" rel="stylesheet" type="text/css" />
+    <link href="__STATICADMIN__css/login.css?v={:release()}" rel="stylesheet" type="text/css" />
+    <style>
+        .swiftadmin-2fa-tip {
+            color: #999;
+            font-size: 12px;
+            line-height: 24px;
+            padding-bottom: 12px;
+        }
+
+        .swiftadmin-2fa-qr {
+            text-align: center;
+            padding-bottom: 12px;
+        }
+
+        .swiftadmin-2fa-qr table {
+            margin: 0 auto;
+        }
+
+        .swiftadmin-2fa-secret {
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            line-height: 22px;
+            word-break: break-all;
+            padding-bottom: 15px;
+        }
+
+        .swiftadmin-2fa-secret b {
+            color: #1890ff;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+<div class="swiftadmin-login">
+    <div class="swiftadmin-login-main">
+        <!-- // 头部信息2 -->
+        <div class="swiftadmin-login-box swiftadmin-login-header">
+            <h2><img  src="__ADMINIMAGES__logo.png" alt="logo" class="logo">{:config('site.name')}</h2>
+            <p></p>
+        </div>
+        <!-- // 二次验证页面 -->
+        <div id="two-factor" class="swiftadmin-login-box swiftadmin-login-body layui-form" style="display: block;">
+            <form action="{:url('/login/twoFactor')}" method="post" class="layui-form layui-form-pane login" >
+                <input type="hidden" name="__token__" value="{:token()}" />
+                <input type="hidden" id="otpUrl" value="{$otp_url}" />
+                <div class="layui-form-item">
+                    <div class="item">
+                        <label class="swiftadmin-login-icon layui-icon layui-icon-username" ></label>
+                        <input type="text" value="{$name}" class="layui-input" readonly>
+                    </div>
+                </div>
+
+                <empty name="$bind">
+                    <div class="swiftadmin-2fa-tip">{:__('首次登录请先绑定验证器')}：</div>
+                    <div class="swiftadmin-2fa-qr" id="qrcode"></div>
+                    <div class="swiftadmin-2fa-secret">
+                        {:__('无法扫码时可手动录入密钥')}：<b>{$secret}</b>
+                    </div>
+                </empty>
+
+                <div class="layui-form-item">
+                    <div class="item">
+                        <label class="swiftadmin-login-icon layui-icon layui-icon-vercode" ></label>
+                        <input type="text" name="code" lay-verify="required|number" maxlength="6"
+                               autocomplete="off" placeholder="{:__('6位动态验证码')}" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <input type="submit" value="{:__('验证并登录')}" lay-submit="" lay-filter="twoFactor" class="layui-btn layui-btn-fluid layui-btn-normal">
+                </div>
+
+                <div class="layui-trans layui-form-item swiftadmin-login-other">
+                    <a href="{:url('/login/index')}" class="swiftadmin-link">{:__('返回重新登录')}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="layui-trans swiftadmin-login-footer">
+        <p><div class="copyright"> Copyright © 2020 {:config('site.name')} co., ltd</div></p>
+    </div>
+</div>
+</body>
+<script src="__STATICADMIN__layui/layui.js?v={:release()}"></script>
+<script src="__STATICADMIN__module/QRCode.js?v={:release()}"></script>
+<script src="__STATICADMIN__js/common.js?v={:release()}"></script>
+<script>
+    layui.use(['layer','form'],function() {
+        var $ = layui.jquery,
+            layer = layui.layer,
+            form = layui.form,
+            QRCode = layui.QRCode,
+            otpUrl = $('#otpUrl').val();
+
+        // 二维码由浏览器本地生成，密钥不经过第三方服务
+        if (otpUrl && QRCode && $('#qrcode').length) {
+            new QRCode(document.getElementById('qrcode'), {
+                text: otpUrl,
+                width: 180,
+                height: 180,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        // 动态口令提交
+        form.on('submit(twoFactor)', function(data) {
+            var that = $(this),
+                code = $('input[name="code"]').val(),
+                __token__ = $('input[name="__token__"]').val();
+            layer.msg("{:__('数据提交中...')}",'warning');
+            that.prop('disabled', true);
+            $_ajax(that,{code: code, __token__: __token__});
+            return false;
+        })
+
+        /**
+         * 提交数据
+         */
+        function $_ajax(that,data,jump) {
+
+            var _urls = that.parents('form').attr('action');
+
+            $.ajax({
+                type: "POST",
+                url: _urls,
+                data: data,
+                success: function (res) {
+
+                    if(res.code == 200){
+
+                        layer.msg(res.msg);
+
+                        if (jump === undefined) {
+                            window.location = res.url; // 跳转到主页
+                        }
+
+                    }else {
+
+                        layer.error(res.msg);
+                        that.prop('disabled', false);
+                        if (res.data && res.data.token) {
+                            $('input[name=__token__]').val(res.data.token);
+                        }
+
+                        return false;
+                    }
+                },
+                error: function() {
+                    that.prop('disabled', false);
+                    layer.msg("{:__('好像是网络出错了...')}",'error');
+                }
+            })
+        }
+    })
+</script>
+</html>

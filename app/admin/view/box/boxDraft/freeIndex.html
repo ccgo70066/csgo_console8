@@ -1,0 +1,503 @@
+<include file="/public/header"/>
+<!--Developer-->
+<style>
+    .layui-form-label{
+        width: 105px;!important;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto"><!--style="position: fixed;z-index: 999999"-->
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-row">
+                        <div class="layui-col-xs4 layui-col-sm9">
+                            <div class="grid-demo">
+                                <button auth-hide="{:$auth->check('/box/BoxDraft/goods_list')}" class="layui-btn icon-btn"
+                                        lay-open="" data-title="{:__('添加')}" data-area="90%,90%" data-maxmin="true"
+                                        data-url="{:url('/box/BoxDraft/goods_list')}?box_id={$box_id}" >
+                                    <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}
+                                </button>
+
+                                <button auth-hide="{:$auth->check('/box/BoxDraft/goods_calculate')}" class="layui-btn icon-btn"
+                                        data-url="{:url('/box/BoxDraft/goods_calculate')}"
+                                        data-box_id="{$box_id}"
+                                        id="goods_calculate" onclick="goodsCalculate()" title="用公式计算概率（会对调整概率进行覆盖）">
+                                    <i class="layui-icon layui-icon-set-sm"></i>{:__('计算概率')}
+                                </button>
+                                <button class="layui-btn layui-btn-primary"
+                                        id="showRules" title="">
+                                    <i class="layui-icon layui-icon-set-sm"></i>{:__('说明')}
+                                </button>
+                            </div>
+                        </div>
+                        <div class="layui-col-xs4 layui-col-sm1">
+                            <div class="grid-demo">
+                                <button auth-hide="{:$auth->check('/box/BoxDraft/goods_save_draft')}" class="layui-btn icon-btn"
+                                        data-url="{:url('/box/BoxDraft/goods_save_draft')}"
+                                        data-box_id="{$box_id}"
+                                        id="goods_draft" onclick="goodsSaveDraft()" >
+                                    {:__('暂存')}
+                                </button>
+                            </div>
+                        </div>
+                        <div class="layui-col-xs4 layui-col-sm2">
+                            <div class="grid-demo">
+                                <button auth-hide="{:$auth->check('/box/BoxDraft/goods_publish')}" class="layui-btn icon-btn"
+                                        data-url="{:url('/box/BoxDraft/goods_publish')}"
+                                        data-box_id="{$box_id}"
+                                        id="goods_publish" onclick="goodsPublish()" >
+                                    <i class="layui-icon layui-icon-set-sm"></i>{:__('发布')}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <fieldset class="layui-elem-field layui-elem-quote">
+                <legend>数据统计</legend>
+                <div class="layui-field-box">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="font-weight: bold;width: 120px;padding-right:0px" >市场建议价(Ⓖ币) :</div>
+                        <div class="layui-input-inline" style="width: 80px;">
+                            <input style="border: none; background-color: #fafafa;" value="{$box.suggested_price}" id="suggested_price" type="text" class="layui-input" readonly="readonly" />
+                        </div>
+                    </div>
+                    <div class="layui-row">
+                        <div class="layui-col-xs4 layui-col-sm10">
+                            <div class="grid-demo">&nbsp;</div>
+                        </div>
+                        <div class="layui-col-xs4 layui-col-sm2">
+                            <div class="grid-demo" style="background-color: #009966" id="pre_total_percentage">合计：{$total_percent}%</div>
+                        </div>
+                    </div>
+                    <div class="layui-row">
+                        <div class="layui-col-xs4 layui-col-sm6">
+                            <div class="grid-demo">&nbsp;</div>
+                        </div>
+                        <div class="layui-col-xs4 layui-col-sm6">
+                            <div class="grid-demo">
+                                <div class="layui-row" style="display:flex;flex-wrap:nowrap">
+                                    <div class="layui-col-xs3 layui-col-sm3">
+                                        <div class="grid-demo" style="background-color:#E4AE39" id="red_percent">金色：{$red_percent}%</div>
+                                    </div>
+                                    <div class="layui-col-xs3 layui-col-sm3">
+                                        <div class="grid-demo" style="background-color:#EB4B4B" id="high_percent">红色：{$high_percent}%</div>
+                                    </div>
+                                    <div class="layui-col-xs3 layui-col-sm3">
+                                        <div class="grid-demo" style="background-color:#8847FF" id="middle_percent">紫色：{$middle_percent}%</div>
+                                    </div>
+                                    <div class="layui-col-xs3 layui-col-sm3">
+                                        <div class="grid-demo" style="background-color:#4B69FF" id="general_percent">蓝色：{$general_percent}%</div>
+                                    </div>
+                                    <div class="layui-col-xs3 layui-col-sm3">
+                                        <div class="grid-demo" style="background-color:#B0C3D9" id="white_percent">白色：{$white_percent}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+<div id="rulesModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1000;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 5px; width: 80%; max-width: 600px;">
+        <h3>说明</h3>
+        <p>饰品 原市场价 指的是计算概率时使用的市场价格</p>
+        <p>平台价指的饰品在箱子中显示的价格, 该价格不会随着更新市场价时更新,该价格决定了饰品中奖后的回收价</p>
+        <p>市场建议价是基于饰品源价参与公式计算得来,并非平台价</p>
+        <p>配置建议价是在市场建议价的基础上根据价格配置进行计算得来</p>
+        <p>箱子销售价是在配置建议价的基础上根据折扣进行计算得来</p>
+        <button class="layui-btn" id="closeModal">关闭</button>
+    </div>
+</div>
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/box/BoxDraft/goods_del')}" class="layui-table-text" lay-event="del">{:__('删除')}</a>
+</script>
+
+<script type="text/html" id="switchTpl">
+    <input type="checkbox" name="is_bottom_times" value="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="isBottomTimes" {{ d.is_bottom_times==1?'checked':'' }}/>
+</script>
+
+<script type="text/html" id="setCoverTpl">
+    <input type="checkbox" name="is_cover" value="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="isCover" {{ d.is_cover==1?'checked':'' }}/>
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    let dataLists = [];
+    let fieldList = ['id', 'percentage', 'is_bottom_times', 'bottom_times', 'price_type', 'is_cover'];
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/box/BoxDraft/index')}?box_id={$box_id}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 100,
+            limits: [100,200,500],
+            even: true,
+            cellMinWidth:100,
+            cols: [[
+                {field:'goods_image', width:80, templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.goods_image+'">';
+                    }, title:'{:__("图片")}'},
+                {field:'goods_name', width:220,  title:'{:__("饰品名称")}'},
+                // {field:'color_str',width:100, title:'{:__("默认颜色")}', templet: function (d) {
+                //         //1=金色、2=红色、3=粉色、4=紫色、5=蓝色、6=浅蓝色、7=白色
+                //         var colorArr = [];
+                //         colorArr['1'] = '#CC9900';
+                //         colorArr['2'] = '#9900FF';
+                //         colorArr['3'] = '#CC0000';
+                //         colorArr['4'] = '#0099FF';
+                //         return '<span style="color:' + colorArr[d.color] + '">' + d.color_str + '</span>';
+                //     }},
+                {field:'goods_color',width:100, title:'{:__("调整颜色")}', templet: function(d){
+                        return '<select name="goods_color" class="layui-border" data-id="' + d.id + '" onchange="changeColorOrPriceType(this)" lay-ignore>' + goodsColorOptions(d.goods_color) + '</select>';
+                    }, exportTemplet: function(d, obj){
+                        var td = obj.td(this.field); // 获取当前 td
+                        return td.find('select').val();
+                    }},
+                {field:'original_price', width:140,  sort: true, title:'{:__("市场价(¥)")}'},
+                {field:'goods_price', width:140,  sort: true, title:'{:__("原市场价(¥)")}'},
+                {field:'show_price', width:140,  sort: true, title:'{:__("平台价(Ⓖ币)")}',style: 'background-color: #FFFFCC;'},
+                {field:'price_change', width:90, title:'{:__("价格变化")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '否';
+                        colsArr['1'] = '是';
+                        var colorArr = [];
+                        colorArr['0'] = 'blue';
+                        colorArr['1'] = 'red';
+                        return '<span style="color:' + colorArr[d.price_change] + '">' + colsArr[d.price_change] + '</span>';
+                    }},
+                {field:'on_sale_stock', width:80, title:'{:__("库存")}'},
+                {field:'percentage', title:'{:__("概率(%)")}',
+                    fieldTitle:'{:__("概率%")}', hide: 0, edit:'text', id:function (d) {
+                        return 'percentage_'+d.percentage;
+                    }},
+                {field:'rate', title:'{:__("概率2")}',
+                    fieldTitle:'{:__("概率%")}', hide: 0, edit:'text', id:function (d) {
+                        return 'percentage_'+d.percentage;
+                    }},
+                {field:'is_bottom_times', title:'{:__("沉底此饰品")}', templet: '#switchTpl', unresize: true},
+                {field:'bottom_times', title:'{:__("沉底次数")}', width:100, edit:'text'},
+
+                {align: 'center', toolbar: '#tableBar', width: 120, fixed: 'right', title: '{:__("操作")}'},
+            ]],
+            done: function(res, curr, count){
+                res.data.forEach(function(item, index){
+                    if(item.price_change == 1) { // 修改判断条件
+                        var elem = this.elem.next().find(".layui-table-body tr[data-index='"+index+"']");
+                        elem.css({
+                            'background-color': '#0faaa',
+                        });
+                    }
+                }.bind(this));
+            }
+        });
+
+        table.on('tool(lay-tableList)', function(obj) {
+            var data = obj.data;
+            if (obj.event === 'del') {
+                layer.confirm('确认删除？', function (index) {
+                    layer.close(index);
+
+                    $.ajax({
+                        method: 'post',
+                        url: "{:url('/box/BoxDraft/goods_del')}",
+                        data: { id: obj.data.id },
+                        //返回数据成功
+                        success: function (data) {
+                            if (data.code === 200){
+                                layer.msg(data.msg);
+                                window.location.reload();
+                            } else {
+                                layer.msg(data.msg, {icon: 2, time:3000});
+                            }
+                        },
+                    })
+
+                });
+            }
+        });
+
+        //监听性别操作
+        form.on('switch(isBottomTimes)', function(obj){
+            let value = obj.elem.checked ? 1 : 0;
+            editGoods(this.value, this.name, value);
+            //editGoodsData(this.value, this.name, value);
+        });
+
+        form.on('switch(isCover)', function(obj){
+            let value = obj.elem.checked ? 1 : 0;
+            let currentId = this.value;
+            editGoods(currentId, 'is_cover', value);
+            if (value) {
+                // 更新其他行的 is_cover 状态
+                table.cache['lay-tableList'].forEach(function(item) {
+                    if (item.id != currentId) {
+                        item.is_cover = 0;
+                        // 更新表格中的开关状态
+                        $('input[name="is_cover"][value="' + item.id + '"]').prop('checked', false);
+                        form.render('checkbox'); // 重新渲染开关
+                    }
+                });
+
+            }
+        });
+
+
+        table.on('edit(lay-tableList)', function(obj){
+            //editGoodsData(obj.data.id, obj.field, obj.value);
+
+            if (obj.field === 'percentage') {
+                //饰品概率预调整
+                preEditBoxGoodsPercent(obj.data.id, obj.field, obj.value);
+            } else {
+                editGoods(obj.data.id, obj.field, obj.value);
+            }
+        });
+
+        //双击复制
+        table.on('rowDouble(lay-tableList)', function(obj){
+            var data = obj.data;
+            copyText(data.goods_name);
+        });
+    });
+
+    function goodsCalculate() {
+        layer.confirm('是否用公式计算概率（会对调整概率进行覆盖）?',{
+            btn: ['确定', '取消']//按钮
+        }, function() {
+            let url = $("#goods_calculate").attr('data-url');
+            let box_id = $("#goods_calculate").attr('data-box_id');
+            $.ajax({
+                method: 'post',
+                url: url,
+                data: {box_id: box_id},
+                //返回数据成功
+                success: function (data) {
+                    layer.msg(data.msg);
+                    window.location.reload();
+                    $("#profit_margin").val(data.data.profit_margin);
+                    $("#suggested_price").val(data.data.suggested_price);
+                    $("#box_price").val(data.data.price);
+                    $("#discount_price").val(data.data.discount_price);
+                    $("#pre_total_percentage").text('合计：' + data.data.totalPercentage + '%');
+                },
+            })
+        });
+    }
+
+    function changeColorOrPriceType(obj) {
+        let id = $(obj).attr('data-id');
+        let field = $(obj).attr('name');
+        let value = obj.value;
+        editGoods(id, field, value);
+        //editGoodsData(id, field, value);
+    }
+
+    function changeBoxPrice() {
+        let boxPrice = $('#box_price').val();
+        let ratio = $('#discount_ratio').val();
+        let result = boxPrice*ratio/100;
+        $('#discount_price').val(result.toFixed(2));
+
+
+    }
+    document.getElementById('showRules').addEventListener('click', function() {
+        document.getElementById('rulesModal').style.display = 'block';
+    });
+
+    document.getElementById('closeModal').addEventListener('click', function() {
+        document.getElementById('rulesModal').style.display = 'none';
+    });
+    function editGoods(id, field, value) {
+        $.ajax({
+            method: 'post',
+            url: "{:url('/box/BoxDraft/goods_edit')}",
+            data: { id: id, field: field, value: value,},
+            //返回数据成功
+            success: function (data) {
+                if (data.code === 200){
+                    layer.msg(data.msg);
+                    let Data = data.data;
+                    $("#general_percent").text('蓝色：' + Data.general_percent +'%');
+                    $("#red_percent").text('金色：' + Data.red_percent +'%');
+                    $("#middle_percent").text('紫色：' + Data.middle_percent +'%');
+                    $("#high_percent").text('红色：' + Data.high_percent +'%');
+                    $("#white_percent").text('白色：' + (Data.white_percent || 0) +'%');
+                    $("#pre_total_percentage").text('合计：' + Data.totalPercentage +'%');
+                } else {
+                    layer.msg(data.msg, {icon: 2, time:3000});
+                }
+            },
+        })
+    }
+
+    function editGoodsData(id, field, data) {
+        if (dataLists.length >= 1) {
+            let isHas = true;
+            for (let key in dataLists) {
+                let newList = {};
+                newList = dataLists[key];
+                if (newList['id'] === id) {
+                    for (let i = 0; i < fieldList.length; i++) {
+                        if (fieldList[i] === field) {
+                            newList[fieldList[i]] = data;
+                        }
+                    }
+                    isHas = false;
+                    dataLists.splice(key, 1);
+                    dataLists.push(newList);
+                }
+            }
+            if (isHas) {
+                let newList2 = {};
+                newList2['id'] = id;
+                newList2[field] = data;
+                dataLists.push(newList2);
+            }
+        } else {
+            let newArr = {};
+            newArr['id'] = id;
+            newArr[field] = data;
+            dataLists.push(newArr);
+        }
+    }
+
+    function preEditBoxGoodsPercent(id, field, value) {
+        $.ajax({
+            method: 'post',
+            url: "{:url('/box/BoxDraft/pre_goods_edit')}",
+            data: { id: id, field: field, value: value,},
+            //返回数据成功
+            success: function (data) {
+                if (data.code === 200){
+                    layer.msg(data.msg)
+                    let Data = data.data;
+                    let ratio = $('#discount_ratio').val();
+                    $("#profit_margin").val(Data.profit_margin);
+                    $("#suggested_price").val(Data.suggested_price);
+                    $("#box_price").val(Data.price);
+                    $("#discount_price").val(Data.discount_price);
+                    $("#pre_total_percentage").text('合计：' + Data.totalPercentage +'%');
+                } else {
+                    layer.msg(data.msg, {icon: 2, time:3000});
+                }
+            },
+        })
+    }
+
+    function goodsPublish() {
+        for (let key in dataLists) {
+            if (dataLists[key]['id'] === undefined) {
+                dataLists.splice(key, 1);
+            }
+        }
+
+        layer.confirm('是否确认发布?',{
+            btn: ['确定', '取消']//按钮
+        }, function() {
+
+            let box_id = $("#goods_publish").attr('data-box_id');
+            let url = $("#goods_publish").attr('data-url');
+            let suggested_price = $("#suggested_price").val();
+            let price = $("#box_price").val();
+            let discount_ratio = $('#discount_ratio').val();
+            let discount_price = $("#discount_price").val();
+            $.ajax({
+                method: 'post',
+                url: url,
+                data: {
+                    box_id: box_id,
+                    suggested_price: suggested_price,
+                    price: price,
+                    discount_ratio: discount_ratio,
+                    discount_price: discount_price,
+                    goods : dataLists
+                },
+                //返回数据成功
+                success: function (data) {
+                    if (data.code === 200){
+                        layer.msg(data.msg);
+
+                        setTimeout(function () {
+                            var index = parent.layer.getFrameIndex(window.name);
+                            parent.layer.close(index);
+                            window.parent.location.reload();
+                        }, 2000);
+
+                    } else {
+                        layer.msg(data.msg, {icon: 2, time:3000});
+                    }
+                },
+            })
+
+        });
+    }
+
+    //暂存草稿
+    function goodsSaveDraft() {
+        for (let key in dataLists) {
+            if (dataLists[key]['id'] === undefined) {
+                dataLists.splice(key, 1);
+            }
+        }
+
+        let box_id = $("#goods_draft").attr('data-box_id');
+        let url = $("#goods_draft").attr('data-url');
+        let suggested_price = $("#suggested_price").val();
+        let price = $("#box_price").val();
+        let discount_ratio = $('#discount_ratio').val();
+        let discount_price = $("#discount_price").val();
+        $.ajax({
+            method: 'post',
+            url: url,
+            data: {
+                box_id: box_id,
+                suggested_price: suggested_price,
+                price: price,
+                discount_ratio: discount_ratio,
+                discount_price: discount_price,
+                goods : dataLists
+            },
+            //返回数据成功
+            success: function (data) {
+                if (data.code === 200){
+                    layer.msg(data.msg, {time:3000});
+                    window.location.reload();
+                } else {
+                    layer.msg(data.msg, {icon: 2, time:3000});
+                }
+            },
+        })
+    }
+</script>
+
+<script>
+    photoView();
+</script>

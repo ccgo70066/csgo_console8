@@ -1,0 +1,125 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid">
+    <form class="layui-form layui-card" >
+
+        <div class="layui-card-body">
+        <gt name="$data.id" value="0">
+            <input type="text" name="id" value="{$data.id}" hidden="">
+            <else/>
+            <input type="text" name="id" value="" hidden="">
+        </gt>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>{:__('充值渠道')}</label>
+                <div class="layui-input-inline">
+                    <php>$methodList = \app\common\model\payx\PayxMethod::where('type',3)->column('name','id');</php>
+                    <select name="method_id" lay-search="" lay-verify="required">
+                        <option value="">{:__('请选择')}</option>
+                        <volist name="methodList" id="vo">
+                            <option value="{$key}"
+                            <if (isset($data['id']) && $data['id']) >
+                            <eq name="$key" value="$data.method_id">selected</eq>
+                            </if>
+                            >{$vo}</option>
+                        </volist>
+                    </select>
+                </div>
+
+                <label class="layui-form-label"><font color="red">* </font>{:__('面值金额')}</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" name="amount" placeholder="请输入" type="number" step="0.000001" lay-verify="required" value="{$data.amount}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><font color="red">* </font>{:__('购买跳转链接')}</label>
+                <div class="layui-input-block" style="width: 515px!important">
+                    <input class="layui-input" name="link" placeholder="请输入购买跳转链接" lay-verify="required" value="{$data.link}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('渐变色')}</label>
+                <div class="layui-input-block" style="width: 515px!important">
+                    <input class="layui-input" name="color" placeholder="如:linear-gradient(146deg, #347A26 20.05%, #90CE48 97.02%)" value="{$data.color}">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('图片')}</label>
+                <div class="layui-input-block">
+                    <input readonly="readonly" type="text" name="image" value="{$data.image}" class="layui-input layui-input-upload image" >
+                    <button type="button" class="layui-btn" upload-dir="payx" lay-upload="image" data-type="images" data-accept="image" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.image) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg image" src="{:cdnurl($data.image)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('背景图')}</label>
+                <div class="layui-input-block">
+                    <input readonly="readonly" type="text" name="background" value="{$data.background}" class="layui-input layui-input-upload image" >
+                    <button type="button" class="layui-btn" upload-dir="payx" lay-upload="image" data-type="images" data-accept="image" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.background) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg image" src="{:cdnurl($data.background)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">{:__('排序')}</label>
+                <div class="layui-input-inline">
+                    <input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="weigh" placeholder="请输入"
+                           <gt name="$data.id" value="0">value="{$data.weigh}"<else/>value="0"</gt>>
+                </div>
+
+                <label class="layui-form-label">{:__('状态')}</label>
+                <div class="layui-input-inline">
+                    <php>$Status_LIST = [0=>['title'=>'启用','value'=>'1','checked'=>true,],1=>['title'=>'禁用','value'=>'0','checked'=>false,],];</php>
+                    <volist name="Status_LIST" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-footer">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

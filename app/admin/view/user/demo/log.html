@@ -1,0 +1,148 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <div class="layui-card">
+        <div class="layui-card-body" style="padding: 10px 0 0 0;">
+            <table id="lay-tableList" lay-filter="lay-tableList"></table>
+        </div>
+    </div>
+</div>
+
+<include file="/public/footer"/>
+<script>
+    layui.use(['table', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+
+        // 备注原文按日志id暂存, 供弹窗取用
+        var memoMap = {};
+
+        function escape_html(str) {
+            var map = { '&': '&amp;', '\x3c': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+            return String(str).replace(/[&\x3c>"']/g, function (ch) {
+                return map[ch];
+            });
+        }
+
+        // 备注字段中文名: key 逐个对齐写入方 csgo_api/app/api/service/UserDemoService 的 trace, 未命中的原样显示
+        var memo_label = {
+            1: {
+                box_id: '箱子ID', count: '开箱次数', investment: '本次投入', roll: 'Roll点', rate: '收益倍率',
+                quota: '开箱前剩余额度', available: '本次可用额度', min_price: '箱内最低价',
+                profit: '本次目标收益', capped: '是否额度封顶', picks: '取物明细',
+                limit: '本件最高可花费', wish: '本件期望金额', candidates: '价格可承受候选数',
+                fresh: '其中未出现过的候选数', fallback: '是否最低价兜底',
+                goods_id: '饰品ID', goods_price: '饰品价格',
+                box_order_id: '开箱订单ID', goods_value: '入库饰品合计', profit_loss: '实际盈亏'
+            },
+            2: {
+                invest: '本次合计投入', target: '目标饰品价值', quota: '升级前剩余额度',
+                diff: '额度差额(投入+剩余-目标)', real_rate: '实际命中率', bonus: '追加概率加成',
+                rate: 'Roll点使用概率', upgrade_id: '升级记录ID',
+                goods_value: '产出饰品合计', profit_loss: '实际盈亏'
+            }
+        };
+        var memo_text = {
+            roll: {win: '盈利局', lose: '亏损局'},
+            capped: {1: '是', 0: '否'},
+            fallback: {1: '是', 0: '否'}
+        };
+
+        function label_keys(val, labels) {
+            if (val === null || typeof val !== 'object') return val;
+            var out = Array.isArray(val) ? [] : {};
+            Object.keys(val).forEach(function (key) {
+                var named = labels[key] || key;
+                var child = val[key];
+                if (child !== null && typeof child === 'object') {
+                    out[named] = label_keys(child, labels);
+                } else {
+                    out[named] = memo_text[key] ? (memo_text[key][String(child)] || child) : child;
+                }
+            });
+            return out;
+        }
+
+        // 备注为json时按场景展开成键值列表, 非 json 那么原文展示
+        function memo_html(raw, type) {
+            if (!raw) return '无备注';
+            var labels = memo_label[type] || {};
+            var obj = null;
+            try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+            if (!obj || typeof obj !== 'object') {
+                return '<div style="word-break:break-all;">' + escape_html(raw) + '</div>';
+            }
+
+            var trs = '';
+            Object.keys(obj).forEach(function (key) {
+                var val = obj[key];
+                var complex = val !== null && typeof val === 'object';
+                var text = complex ? JSON.stringify(label_keys(val, labels), null, 2) : String(val);
+                if (!complex && memo_text[key]) {
+                    text = memo_text[key][text] || text;
+                }
+                var cell = complex
+                    ? '<pre style="margin:0;white-space:pre-wrap;font-family:inherit;">' + escape_html(text) + '</pre>'
+                    : escape_html(text);
+                trs += '<tr><td style="width:130px;color:#999;padding:6px 8px;vertical-align:top;border-bottom:1px solid #f2f2f2;">'
+                    + escape_html(labels[key] || key) + '</td><td style="padding:6px 8px;word-break:break-all;border-bottom:1px solid #f2f2f2;">'
+                    + cell + '</td></tr>';
+            });
+            return '<table style="width:100%;border-collapse:collapse;font-size:13px;line-height:20px;">' + trs + '</table>';
+        }
+
+        table.render({
+            elem: "#lay-tableList"
+            ,url: "{:url('/user/demo/quotaLog')}?id={$demoId}"
+            ,page: true
+            ,loading: true
+            ,text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            ,limit: 20
+            ,limits: [20, 50, 100]
+            ,even: true
+            ,cellMinWidth: 90
+            ,cols: [[
+                {field: 'id', title: '{:__("ID")}'},
+                {field: 'user_id', title: '{:__("用户ID")}'},
+                {field: 'type_text', title: '{:__("类型")}'},
+                {field: 'befor', title: '{:__("变更前")}'},
+                {field: 'after', title: '{:__("变更后")}'},
+                {field: 'amount', width: 110, templet: function (d) {
+                        var color = Number(d.amount) > 0 ? '#00CC00' : (Number(d.amount) === 0 ? 'gray' : 'red');
+                        return '<span style="color:' + color + '">' + d.amount + '</span>';
+                    }, title: '{:__("变化")}'},
+                {field: 'memo', width: 220, templet: function (d) {
+                        var raw = d.memo || '';
+                        if (!raw) return '--';
+                        var brief = raw.length > 24 ? raw.substring(0, 24) + '…' : raw;
+                        return '<a href="javascript:;" class="layui-table-text memo-view" data-log="' + d.id + '" title="{:__("点击查看完整备注")}">'
+                            + escape_html(brief) + '</a>';
+                    }, title: '{:__("备注")}'},
+                {field: 'create_time', width: 170, title: '{:__("创建时间")}'},
+            ]],
+            done: function (res) {
+                memoMap = {};
+                layui.each(res.data || [], function (i, row) {
+                    memoMap[row.id] = row;
+                });
+            }
+        });
+
+        $(document).on('click', '.memo-view', function () {
+            var row = memoMap[$(this).data('log')] || {};
+            layer.open({
+                type: 1,
+                title: '{:__("备注")}',
+                area: ['620px', '480px'],
+                shadeClose: true,
+                maxmin: true,
+                content: '<div style="padding:12px;box-sizing:border-box;height:100%;overflow:auto;">' + memo_html(row.memo, row.type) + '</div>'
+            });
+        });
+    });
+</script>

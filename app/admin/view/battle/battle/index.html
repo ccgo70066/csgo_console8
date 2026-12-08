@@ -1,0 +1,403 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('房主ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="uid" class="layui-input" type="text" placeholder="{:__('房主ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('参与者ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="join_uid" class="layui-input" type="text" placeholder="{:__('参与者ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('对战编号')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="order_no" class="layui-input" type="text" placeholder="{:__('对战编号')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('对局结果')}</div>
+                        <div class="layui-input-inline ">
+                            <select name="is_winner">
+                                <option value="">{:__('全部')}</option>
+                                <option value="1" >{:__('胜利')}</option>
+                                <option value="2" >{:__('失败')}</option>
+                                <option value="3" >{:__('平局')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+<!--                    <div class="layui-inline">-->
+<!--                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('对战类型')}</div>-->
+<!--                        <div class="layui-input-inline">-->
+<!--                            <select name="battle_type">-->
+<!--                                <option value="">{:__('对战类型')}</option>-->
+<!--                                <volist name="typeArray" id="vo" key="key1">-->
+<!--                                    <option value="{$key1}">{$vo}</option>-->
+<!--                                </volist>-->
+<!--                            </select>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('对战状态')}</div>
+                        <div class="layui-input-inline">
+                            <select name="status">
+                                <option value="">{:__('全部')}</option>
+                                <option value="1" >{:__('等待加入')}</option>
+                                <option value="2" >{:__('进行中')}</option>
+                                <option value="3" >{:__('已结束')}</option>
+                                <option value="4" >{:__('对战过期')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline" >
+                        <label class="layui-form-label" style="text-align: left;left: -10px;">创建时间</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="create_time" class="layui-input" id="createTime" placeholder="创建时间">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+
+                    <div class="layui-inline"></div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+<!--                        <button auth-hide="{:$auth->check('/battle/Battle/add')}" class="layui-btn icon-btn" lay-open="" data-title="{:__('添加')}"-->
+<!--                                data-area="755px,800px" data-maxmin="true" data-url="{:url('/battle/Battle/add')}" >-->
+<!--                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}-->
+<!--                        </button>-->
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <div style="float: left">
+        <button type="button" class="layui-btn dropdown-btn layui-btn-xs">操作<i class="layui-icon layui-icon-down"></i></button>
+        <ul class="dropdown-menu pull-right" style="">
+            <li><a auth-hide="{:$auth->check('/battle/Battle/box')}" class="layui-table-text" data-title="{:__('对战箱子')}" data-area="1000px,700px" data-maxmin="true"
+                   data-url="{:url('/battle/Battle/box')}?battles_id={{d.id}}" lay-event="edit1" >{:__('对战箱子')}</a>
+            </li>
+            <li><a auth-hide="{:$auth->check('/battle/Battle/users')}" class="layui-table-text" data-title="{:__('对战人员')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/battle/Battle/users')}?battles_id={{d.id}}" lay-event="edit2" >{:__('对战人员')}</a>
+            </li>
+
+            <li><a auth-hide="{:$auth->check('/battle/Battle/log')}" class="layui-table-text" data-title="{:__('对战记录')}" data-area="95%,95%" data-maxmin="true"
+                   data-url="{:url('/battle/Battle/log')}?battles_id={{d.id}}" lay-event="edit3" >{:__('对战记录')}</a>
+            </li>
+            </li>
+        </ul>
+    </div>
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/battle/Battle/index')}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 30,
+            limits: [30,50,100,500],
+            even: true,
+            cellMinWidth:160,
+            cols: [[
+                {field:'id', width:'15%', title:'{:__("对战编号")}',event: 'collapse', templet: function (d) {
+                        return '<div style="position: relative;\n' + '    padding: 0 10px 0 20px;">' + d.order_no + '<i style="left: 0px;" lay-tips="展开" class="layui-icon layui-colla-icon layui-icon-right"></i></div>'
+                    }},
+                // {field:'battle_type', width:110, title:'{:__("对战类型")}'},
+                {field:'user_type', width:'7%', title:'{:__("房主身份")}', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '用户';
+                        colsArr['2'] = '主播';
+                        colsArr['3'] = 'robot';
+                        colsArr['4'] = 'robot';
+                        var colorArr = [];
+                        colorArr['1'] = '';
+                        colorArr['2'] = '#FFCC00';
+                        colorArr['4'] = 'red';
+                        return '<span style="color:' + colorArr[d.user_type] + '">' + colsArr[d.user_type] + '</span>';
+                    }},
+                {field:'user_id', width:'7%', title:'{:__("房主ID")}', templet: function (d) {
+                        return '<span data-value="' + d.user_id + '" onDblClick="getSpanId(this)">' + d.user_id + '</span>';
+                    }},
+                {field:'nickname', width:'10%', title:'{:__("房主昵称")}'},
+                {field:'total_amount', width:'7%',  title:'{:__("对战金额")}'},
+                {field:'battle_amount', width:'7%',  title:'{:__("对战奖励")}'},
+                {field:'room_num', width:'7%', title:'{:__("房间人数")}', templet: function (d) {
+                        var colsStr = d.join_num +'/'+ d.room_num;
+                        return colsStr;
+                    }},
+                {field:'bout', width:'7%', title:'{:__("对战回合")}', templet: function (d) {
+                        var colsStr = d.current_bout +'/'+ d.bout;
+                        return colsStr;
+                    }},
+                {
+                    field: 'status', width:'7%', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '等待加入';
+                        colsArr['2'] = '进行中';
+                        colsArr['3'] = '已结束';
+                        colsArr['4'] = '对战过期';
+                        var colorArr = [];
+                        colorArr['1'] = '';
+                        colorArr['2'] = '#FFCC00';
+                        colorArr['3'] = '#009900';
+                        colorArr['4'] = 'red';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    }, title: '{:__("对战状态")}'
+                },
+                {
+                    field: 'is_winner', width:'7%', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '--';
+                        colsArr['1'] = '胜';
+                        colsArr['2'] = '败';
+                        colsArr['3'] = '平';
+                        var colorArr = [];
+                        colorArr['0'] = '';
+                        colorArr['1'] = '#FFCC00';
+                        colorArr['2'] = 'red';
+                        colorArr['3'] = '#009900';
+                        return '<span style="color:' + colorArr[d.is_winner] + '">' + colsArr[d.is_winner] + '</span>';
+                    }, title: '{:__("对局结果")}'
+                },
+                {field:'create_time', width:'13%', title:'{:__("创建时间")}'},
+                {field:'update_time',sort: true, width:'13%', title:'{:__("结束时间")}'},
+                {align: 'center', toolbar: '#tableBar', width: 120,  fixed: 'right', title: '{:__("操作")}'},
+            ]]
+        })
+
+        //时间控件修改-日期选择组件
+        var laydate = layui.laydate;
+        dayController('#createTime', laydate);
+
+        //监听工具条table嵌套
+        table.on('tool(lay-tableList)', function(obj) {
+            var data = obj.data;
+            if (obj.event === 'edit1') {
+                layer.open({
+                    type: 2,
+                    shadeClose: true,
+                    shade: 0.3,
+                    area: ['1200px', '800px'],
+                    content: "{:url('/battle/Battle/box')}?battles_id=" + data.id
+                });
+            } else if (obj.event === 'edit2') {
+                layer.open({
+                    type: 2,
+                    shadeClose: true,
+                    shade: 0.3,
+                    area: ['1200px', '800px'],
+                    content: "{:url('/battle/Battle/users')}?battles_id=" + data.id
+                });
+            } else if (obj.event === 'edit3') {
+                layer.open({
+                    type: 2,
+                    shadeClose: true,
+                    shade: 0.3,
+                    area: ['1200px', '800px'],
+                    content: "{:url('/battle/Battle/log')}?battles_id=" + data.id
+                });
+            } else if (obj.event === 'collapse') {
+                var trObj = layui.$(this).parent('tr'); //当前行
+                var accordion = true //开启手风琴，那么在进行折叠操作时，始终只会展现当前展开的表格。
+                var content = '<table></table>' //内容
+                //表格行折叠方法
+                collapseTable({
+                    elem: trObj,
+                    accordion: accordion,
+                    content: content,
+                    success: function (trObjChildren, index) { //成功回调函数
+                        //trObjChildren 展开tr层DOM
+                        //index 当前层索引
+                        trObjChildren.find('table').attr("id", index);
+                        table.render({
+                            elem: "#" + index,
+                            url: "{:url('/battle/Battle/users')}?battles_id=" + data.id,
+                            loading: true,
+                            text: {
+                                none: '暂无相关数据' //默认：无数据。
+                            },
+                            limit: 4,
+                            cols: [[
+                                {field:'user_id', width: 280, title:'{:__("用户ID")}'},
+                                {field:'user_name', width: '10%', title:'{:__("用户名")}'},
+                                {field:'is_homeowner', width: '10%', title:'{:__("身份")}', templet: function (d) {
+                                        var colsArr = [];
+                                        colsArr['1'] = '房主';
+                                        colsArr['2'] = '用户';
+                                        var colorArr = [];
+                                        colorArr['1'] = 'red';
+                                        colorArr['2'] = 'blue';
+                                        d.is_homeowner = d.is_homeowner == 1 ? 1 : 2;
+                                        return '<span style="color:' + colorArr[d.is_homeowner] + '">' + colsArr[d.is_homeowner] + '</span>';
+                                    }},
+                                {field:'user_avatar', width: '10%', templet:function(d) {
+                                        return '<img class="filesuffix 66buff_photo" src="'+d.user_avatar+'">';
+                                    }, title:'{:__("图片")}'},
+                                {field:'user_type', width: '10%', title:'{:__("用户类型")}', templet: function (d) {
+                                        var colsArr = [];
+                                        colsArr['1'] = '用户';
+                                        colsArr['2'] = '主播';
+                                        colsArr['4'] = 'robot';
+                                        var colorArr = [];
+                                        colorArr['1'] = '';
+                                        colorArr['2'] = 'blue';
+                                        colorArr['4'] = 'red';
+                                        return '<span style="color:' + colorArr[d.user_type] + '">' + colsArr[d.user_type] + '</span>';
+                                    }},
+                                {field:'battle_type', width: '10%', title:'{:__("游戏模式")}', templet: function (d) {
+                                        var colsArr = [];
+                                        colsArr['1'] = '常规对战';
+                                        colsArr['2'] = '比惨大会';
+                                        colsArr['3'] = '组队对战';
+                                        var colorArr = [];
+                                        colorArr['1'] = 'blue';
+                                        colorArr['2'] = 'red';
+                                        colorArr['3'] = '#FF9900';
+                                        return '<span style="color:' + colorArr[d.battle_type] + '">' + colsArr[d.battle_type] + '</span>';
+                                    }},
+                                {field:'is_winner', width: '10%', title:'{:__("战果")}', templet: function (d) {
+                                        var colsArr = [];
+                                        colsArr['0'] = '--';
+                                        colsArr['1'] = '胜利者';
+                                        colsArr['2'] = '失败者';
+                                        colsArr['3'] = '平局';
+                                        colsArr['4'] = '退回';
+                                        var colorArr = [];
+                                        colorArr['0'] = '';
+                                        colorArr['1'] = '#FF9900';
+                                        colorArr['2'] = 'red';
+                                        colorArr['3'] = '';
+                                        colorArr['4'] = '#6633CC';
+                                        return '<span style="color:' + colorArr[d.is_winner] + '">' + colsArr[d.is_winner] + '</span>';
+                                    }},
+                                {field:'battle_curr_amount', width: '10%', title:'{:__("战况")}'},
+                                {field:'winner_income', width: '10%', title:'{:__("赢家收益")}'}
+                            ]],
+                            done: function (res, curr, count) {
+                                $('.layui-table-body').addClass('layui-table-body-battle');
+                                $('.layui-table-body-battle').css('min-height', '160px');
+                            }
+                        });
+                    }
+                });
+            }
+        });
+
+        //table字段排序，重新table加载
+        layuiTableSortReload(table, 'lay-tableList');
+
+        function collapseTable(options) {
+            var trObj = options.elem;
+            if (!trObj) return;
+            var accordion = options.accordion,
+                success = options.success,
+                content = options.content || '';
+            var tableView = trObj.parents('.layui-table-view'); //当前表格视图
+            var id = tableView.attr('lay-id'); //当前表格标识
+            var index = trObj.data('index'); //当前行索引
+            var leftTr = tableView.find('.layui-table-fixed.layui-table-fixed-l tr[data-index="' + index + '"]'); //左侧当前固定行
+            var rightTr = tableView.find('.layui-table-fixed.layui-table-fixed-r tr[data-index="' + index + '"]'); //右侧当前固定行
+            var colspan = trObj.find('td').length; //获取合并长度
+            var trObjChildren = trObj.next(); //展开行Dom
+            var indexChildren = id + '-' + index + '-children'; //展开行索引
+            var leftTrChildren = tableView.find('.layui-table-fixed.layui-table-fixed-l tr[data-index="' + indexChildren + '"]'); //左侧展开固定行
+            var rightTrChildren = tableView.find('.layui-table-fixed.layui-table-fixed-r tr[data-index="' + indexChildren + '"]'); //右侧展开固定行
+            var lw = leftTr.width() + 10; //左宽
+            var rw = rightTr.width() + 10; //右宽
+            //不存在就创建展开行
+            if (trObjChildren.data('index') !== indexChildren) {
+                //装载HTML元素
+                var tr = '<tr data-index="' + indexChildren + '"><td colspan="' + colspan + '"><div style="min-height: 200px;padding-left:' + lw + 'px;padding-right:' + rw + 'px" class="layui-table-cell">' + content + '</div></td></tr>';
+                trObjChildren = trObj.after(tr).next().hide(); //隐藏展开行
+                var fixTr = '<tr data-index="' + indexChildren + '"></tr>';//固定行
+                leftTrChildren = leftTr.after(fixTr).next().hide(); //左固定
+                rightTrChildren = rightTr.after(fixTr).next().hide(); //右固定
+            }
+            //展开|折叠箭头图标
+            trObj.find('td[lay-event="collapse"] i.layui-colla-icon').toggleClass("layui-icon-right layui-icon-down");
+            //显示|隐藏展开行
+            trObjChildren.toggle();
+            //开启手风琴折叠和折叠箭头
+            if (accordion) {
+                trObj.siblings().find('td[lay-event="collapse"] i.layui-colla-icon').removeClass("layui-icon-down").addClass("layui-icon-right");
+                trObjChildren.siblings('[data-index$="-children"]').hide(); //展开
+                rightTrChildren.siblings('[data-index$="-children"]').hide(); //左固定
+                leftTrChildren.siblings('[data-index$="-children"]').hide(); //右固定
+            }
+            success(trObjChildren, indexChildren); //回调函数
+            heightChildren = trObjChildren.height(); //展开高度固定
+            rightTrChildren.height(heightChildren + 0).toggle(); //左固定
+            leftTrChildren.height(heightChildren + 0).toggle(); //右固定
+        }
+    })
+
+    function copyRollData(id) {
+        $.ajax({
+            method: 'post',
+            url: "{:url('/battle/Battle/copy')}",
+            data: { battles_id: id},
+            //返回数据成功
+            success: function (data) {
+                layui.layer.msg(data.msg, {time:2000});
+                window.location.reload();
+            },
+        })
+    }
+
+    function getSpanId(obj) {
+        let data = $(obj).attr('data-value');
+        copyText(data);
+    }
+</script>
+<link href="__STATICADMIN__css/option-menu.css?v={:release()}" rel="stylesheet" type="text/css" />
+<script>
+    reloadOptionMenu();
+    photoView();
+</script>

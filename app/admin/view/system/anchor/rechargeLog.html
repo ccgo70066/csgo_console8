@@ -1,0 +1,89 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 60px">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="user_id" class="layui-input" type="text" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline" >
+                        <label class="layui-form-label" style="text-align: left;left: -10px;">统计日期</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="day" class="layui-input" id="dayTime" placeholder="统计日期">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/system/anchor/rechargeLog')}?anchor_id={$user_id}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 20,
+            limits: [20,50,100,500,1000],
+            even: true,
+            cellMinWidth:120,
+            cols: [[
+                {field:'day', title:'{:__("日期")}'},
+                {field:'user_id', title:'{:__("下级用户ID")}'},
+                {field:'user_name', title:'{:__("昵称")}'},
+                {field:'recharge_amount', title:'{:__("充值金额")}'},
+                {field:'recharge_times', title:'{:__("充值次数")}'},
+                {field:'recovery_amount', title:'{:__("取回金额")}'},
+                {field:'exchange_amount', title:'{:__("兑换金额")}'},
+                {field:'exchange_times', title:'{:__("兑换次数")}'},
+                {field:'create_time', width:180, title:'{:__("创建时间")}'},
+            ]]
+        })
+
+        //双击复制
+        table.on('rowDouble(lay-tableList)', function(obj){
+            var data = obj.data;
+            copyText(data.user_id);
+        });
+
+        //时间控件修改-日期选择组件
+        var laydate = layui.laydate;
+        dayController('#dayTime', laydate);
+    })
+</script>

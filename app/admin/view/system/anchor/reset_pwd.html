@@ -1,0 +1,43 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+
+<div class="layui-fluid "  >
+  <form class="layui-fluid layui-bg-white">
+
+    <div class="layui-form layui-form-fixed" >
+
+      <gt name="$id" value="0">
+        <input type="text" name="id" value="{$id}" hidden="">
+        <else/>
+        <input type="text" name="id" value="" hidden="">
+      </gt>
+      <div class="layui-form-item" >
+
+
+        <h3><font color="red">* </font>请确认是否重置用户 {$id} 密码? <font color="red">* </font></h3>
+
+
+      </div>
+
+      <div class="layui-form-item">
+
+
+        <input name="pwd" type="text" placeholder="{:__('请输入用户新密码')}" class="layui-input" lay-verify="required"/>
+
+      </div>
+
+
+
+      <div class="layui-footer layui-form-item layui-center">
+        <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+        <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+      </div>
+    </div>
+  </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+
+

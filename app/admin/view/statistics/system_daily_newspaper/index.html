@@ -1,0 +1,373 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-inline" onclick="showData()"><p style="font-weight: bold;font-size: 30px;">
+            {:__('每日统计')}</p></div>
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label" style="text-align: left;left: -10px;">日期范围</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="join_time" class="layui-input" id="date"
+                                   placeholder="按照日期区间搜索">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="layui-form-item">
+
+                    <div class="layui-inline" lay-filter="formSearch" lay-submit>
+                        <button class="layui-btn icon-btn">
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+
+                    <div class="layui-inline"></div>
+
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <!--                        <button auth-hide="{:$auth->check('/goods/Goods/add')}" class="layui-btn icon-btn" lay-open="" data-title="{:__('添加')}" data-area="755px,700px" data-maxmin="true" data-url="{:url('/goods/Goods/add')}" >-->
+                        <!--                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加')}-->
+                        <!--                        </button>-->
+
+                        <!--                        <button auth-hide="{:$auth->check('/goods/Goods/base_list')}" class="layui-btn icon-btn" lay-open=""-->
+                        <!--                                data-title="{:__('批量添加')}" data-area="900px,700px" data-maxmin="true" data-url="{:url('/goods/Goods/base_list')}">-->
+                        <!--                            <i class="layui-icon layui-icon-add-1"></i>{:__('批量添加')}-->
+                        <!--                        </button>-->
+
+                        <button auth-hide="{:$auth->check('/goods/Goods/syncGoodsData')}" class="layui-btn icon-btn"
+                                onclick="dayData(7)">
+                            <i class="layui-icon layui-icon-refresh"></i>{:__('7日数据')}
+                        </button>
+                        <button auth-hide="{:$auth->check('/goods/Goods/syncGoodsData')}" class="layui-btn icon-btn"
+                                onclick="dayData(30)">
+                            <i class="layui-icon layui-icon-refresh"></i>{:__('30日数据')}
+                        </button>
+
+<!--                         <div class="layui-inline" style="margin-left: 10px;"> -->
+<!--                             <input type="text" id="buildDate" class="layui-input" placeholder="yyyy-MM-dd" style="width: 120px; display: inline-block;"> -->
+<!--                         </div> -->
+<!--                         <button class="layui-btn icon-btn layui-btn-warm" onclick="buildStatistics()"> -->
+<!--                             <i class="layui-icon layui-icon-refresh"></i>{:__('构建每日统计')} -->
+<!--                         </button> -->
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <input type="hidden" id="clickCount" value="0">
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/Billboard/edit')}" class="layui-table-text" data-title="{:__('编辑')}"
+       data-area="755px,710px" data-maxmin="true"
+       data-url="{:url('/Billboard/edit')}?id={{d.id}}" lay-event="edit">{:__('编辑')}</a>
+    <div class="layui-divider layui-divider-vertical"></div>
+    <a auth-hide="{:$auth->check('/Billboard/del')}" class="layui-table-text"
+       data-url="{:url('/Billboard/del')}?id={{d.id}}" lay-event="del">{:__('删除')}</a>
+</script>
+
+<include file="/public/footer"/>
+<!--<script src="https://cdn.jsdelivr.net/npm/svgaplayerweb@2.3.1/build/svga.min.js"></script>-->
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery', 'laydate'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        /*
+         * 初始化表格
+        */
+
+        var isTable = table.render({
+            elem: "#lay-tableList"
+            , url: "{:url('statistics/SystemDailyNewspaper/index')}"
+            , page: true
+            , loading: true
+            , text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            , limit: 20
+            , limits: [20, 50, 100, 500, 1000]
+            , cellMinWidth: 100
+            , even: true
+            , cols: [[
+                {
+                    field: 'date', title: '{:__("时间")}'
+                },
+                {
+                    field: 'daily_recharge', title: '{:__("每日充值笔数")}', width: 130
+                },
+                {field: 'daily_recharge_amount', title: '{:__("每日充值金额")}'},
+                {field: 'daily_register', title: '{:__("每日注册人数")}'},
+                {
+                    field: 'daily_first_amount', title: '{:__("每日首充金额")}'
+                },
+                {
+                    field: 'customer_order_price',
+                    title: '{:__("客单价")} <i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="每日充值金额/充值人数"></i>'
+                },
+
+                {field: 'daily_recharge_num', title: '{:__("充值人数")}'},
+                //{field:'profit_rate',title:'{:__("利润率")}'},
+                {field: 'daily_retrieve_amount', title: '{:__("取回价格_平台价")}'},
+                //{field:'user_bag_balance',title:'{:__("背包余额")}'},
+                //{field:'profit_situation',title:'{:__("盈利情况")}'},
+                {field: 'daily_uv', title: '{:__("访客数(UV)")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="Microsoft Clarity 当日独立访客数"></i>'},
+                {field: 'daily_pv', title: '{:__("浏览量(PV)")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="平均页数/会话 × 会话总数 推算"></i>'},
+                {field: 'platform_stagnation_asset', title: '{:__("平台滞留资产")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="所有用户背包+平台币"></i>'},
+                {field: 'platform_profit', title: '{:__("平台利润")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="平台总充值-平台滞留资产-分佣奖励"></i>'},
+
+            ]],
+            done: function (res) {
+                // 绑定悬浮提示事件
+                $('.custom-tooltip').hover(function () {
+                    var tipsContent = $(this).data('tips');
+                    layer.tips(tipsContent, this, {
+                        tips: [1, '#333'], // 提示框样式
+                        time: 0 // 不自动关闭
+                    });
+                }, function () {
+                    layer.closeAll('tips'); // 鼠标移开时关闭提示
+                });
+            }
+
+        })
+        var laydate = layui.laydate;
+        dayController('#date', laydate, 'yyyy-MM-dd', '');
+
+        // 构建日期选择器（默认昨天）
+        var yDate = new Date(Date.now() - 86400000);
+        var yStr = yDate.getFullYear() + '-' + ('0' + (yDate.getMonth() + 1)).slice(-2) + '-' + ('0' + yDate.getDate()).slice(-2);
+        laydate.render({ elem: '#buildDate', format: 'yyyy-MM-dd', value: yStr });
+    })
+</script>
+
+<script>
+    var clickCount = 5;
+    var timer;
+
+    showData();
+
+    function showData(e) {
+        clearTimeout(timer); // 清除之前的计时器
+
+        clickCount++; // 增加点击计数
+
+        // 如果在3秒内点击了5次
+        if (clickCount >= 5) {
+            $('#clickCount').val(clickCount);
+            clickCount = 0; // 重置点击计数
+            //$('.countHidden').css('display','block');
+
+            layui.use(['table', 'admin', 'layer', 'jquery', 'laydate'], function () {
+                var table = layui.table;
+                table.reload('lay-tableList', {
+                    page: true
+                    , loading: true
+                    , text: {
+                        none: '暂无相关数据' //默认：无数据。
+                    }
+                    , limit: 20
+                    , limits: [20, 50, 100, 500, 1000]
+
+                    , url: "{:url('statistics/SystemDailyNewspaper/index')}"
+                    , cols: [[
+                        {
+                            field: 'date', title: '{:__("时间")}', width: 110
+                        },
+                        {
+                            field: 'daily_recharge', title: '{:__("每日充值笔数")}', width: 125
+                        },
+                        {field: 'daily_recharge_amount', title: '{:__("每日充值金额")}', width: 125},
+
+
+                        {field: 'daily_register', title: '{:__("每日注册人数")}', width: 125},
+                        // {field: 'daily_first_total_exchange', title: '{:__("每日首次兑换金额")}', width: 150},
+                        // {field: 'daily_total_exchange', title: '{:__("兑换金额")}'},
+                        {
+                            field: 'daily_first_amount', title: '{:__("每日首充金额")}', width: 125
+                        },
+                        {field: 'daily_total_balance', title: '{:__("当日总余额")}', width: 135},
+                        {field: 'daily_total_recharge', title: '{:__(" 当日充值总计")}', width: 125},
+                        {field: 'customer_order_price', title: '{:__("客单价")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="每日充值金额/充值人数"></i>'},
+
+                        {field: 'daily_recharge_num', title: '{:__("充值人数")}'},
+                        {field: 'profit_rate', title: '{:__("利润率")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="用户当日充值金额/取回价格_采购价*100%"></i>'},
+                        {field: 'daily_retrieve_amount', title: '{:__("取回价格_平台价")}', width: 145},
+                        {field: 'daily_retrieve_amount_v5', title: '{:__("取回价格_采购价")}', width: 145},
+                        {field: 'daily_retrieving_amount', title: '{:__("取回中金额")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="截至当日日终，已发起且未完成/未取消/未拒绝的取回单平台价合计(仅普通用户)"></i>', width: 135},
+                        {field: 'user_bag_balance', title: '{:__("背包饰品")}'},
+                        {field: 'profit_situation', title: '{:__("盈利情况")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="用户当日充值金额-取回价格_采购价"></i>'},
+                        {field: 'daily_uv', title: '{:__("访客数(UV)")}', width: 110},
+                        {field: 'daily_pv', title: '{:__("浏览量(PV)")}', width: 110},
+                        {field: 'platform_stagnation_asset', title: '{:__("平台滞留资产")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="所有用户背包+平台币"></i>', width: 135},
+                        {field: 'platform_profit', title: '{:__("平台利润")}<i class="custom-tooltip layui-icon layui-icon-about" style="font-size: 12px; color: #999;" data-tips="平台总充值-平台滞留资产-分佣奖励"></i>', width: 125},
+
+                    ]]
+                    ,done: function (res) {
+                        // 绑定悬浮提示事件
+                        $('.custom-tooltip').hover(function () {
+                            var tipsContent = $(this).data('tips');
+                            layer.tips(tipsContent, this, {
+                                tips: [1, '#333'], // 提示框样式
+                                time: 0 // 不自动关闭
+                            });
+                        }, function () {
+                            layer.closeAll('tips'); // 鼠标移开时关闭提示
+                        });
+                    }
+                });
+            })
+
+        } else {
+            // 否则，启动一个新的3秒计时器
+            timer = setTimeout(() => {
+                clickCount = 0; // 清空点击计数
+            }, 3000);
+        }
+    }
+
+    function dayData(date) {
+        var clickCount = $('#clickCount').val();
+        let data;
+        if (clickCount >= 5) {
+            data = [[
+                // {
+                //     field: 'date', title: '{:__("时间")}'
+                // },
+                // {
+                //     field: 'daily_recharge', title: '{:__("每日充值笔数")}'
+                // },
+                // {field: 'daily_recharge_amount', title: '{:__("每日充值金额")}'},
+                // {field: 'daily_register', title: '{:__("每日注册人数")}'},
+                // {
+                //     field: 'daily_first_amount', title: '{:__("每日首充金额")}'
+                // },
+                // {field: 'customer_order_price', title: '{:__("客单价")}'},
+                //
+                // {field: 'daily_recharge_num', title: '{:__("充值人数")}'},
+                // {field: 'profit_rate', title: '{:__("利润率")}'},
+                // {field: 'daily_retrieve_amount', title: '{:__("取回价格")}'},
+                // {field: 'user_bag_balance', title: '{:__("背包余额")}'},
+                // {field: 'profit_situation', title: '{:__("盈利情况")}'},
+                {
+                    field: 'date', title: '{:__("时间")}', width: 110
+                },
+                {
+                    field: 'daily_recharge', title: '{:__("每日充值笔数")}', width: 125
+                },
+                {field: 'daily_recharge_amount', title: '{:__("每日充值金额")}', width: 125},
+
+
+                {field: 'daily_register', title: '{:__("每日注册人数")}', width: 125},
+                // {field: 'daily_first_total_exchange', title: '{:__("每日首次兑换金额")}', width: 150},
+                // {field: 'daily_total_exchange', title: '{:__("兑换金额")}'},
+                {
+                    field: 'daily_first_amount', title: '{:__("每日首充金额")}', width: 125
+                },
+                {field: 'daily_total_balance', title: '{:__("当日总余额")}', width: 135},
+                {field: 'daily_total_recharge', title: '{:__(" 当日充值总计")}', width: 125},
+                {field: 'customer_order_price', title: '{:__("客单价")}'},
+
+                {field: 'daily_recharge_num', title: '{:__("充值人数")}'},
+                {field: 'profit_rate', title: '{:__("利润率")}'},
+                {field: 'daily_retrieve_amount', title: '{:__("取回价格_平台价")}', width: 135},
+                {field: 'daily_retrieve_amount_v5', title: '{:__("取回价格_采购价")}', width: 135},
+                {field: 'daily_retrieving_amount', title: '{:__("取回中金额")}', width: 135},
+                {field: 'user_bag_balance', title: '{:__("背包余额")}'},
+                {field: 'profit_situation', title: '{:__("盈利情况")}'},
+                {field: 'daily_uv', title: '{:__("访客数(UV)")}'},
+                {field: 'daily_pv', title: '{:__("浏览量(PV)")}'},
+                {field: 'platform_stagnation_asset', title: '{:__("平台滞留资产")}'},
+                {field: 'platform_profit', title: '{:__("平台利润")}'},
+
+            ]]
+        } else {
+            data = [[
+                {
+                    field: 'date', title: '{:__("时间")}'
+                },
+                {
+                    field: 'daily_recharge', title: '{:__("每日充值笔数")}'
+                },
+                {field: 'daily_recharge_amount', title: '{:__("每日充值金额")}'},
+                {field: 'daily_register', title: '{:__("每日注册人数")}'},
+                {
+                    field: 'daily_first_amount', title: '{:__("每日首充金额")}'
+                },
+                {field: 'customer_order_price', title: '{:__("客单价")}'},
+
+                {field: 'daily_recharge_num', title: '{:__("充值人数")}'},
+                //{field:'profit_rate',title:'{:__("利润率")}'},
+                {field: 'daily_retrieve_amount', title: '{:__("取回价格")}'},
+                //{field:'user_bag_balance',title:'{:__("背包余额")}'},
+                //{field:'profit_situation',title:'{:__("盈利情况")}'},
+                {field: 'daily_uv', title: '{:__("访客数(UV)")}'},
+                {field: 'daily_pv', title: '{:__("浏览量(PV)")}'},
+                {field: 'platform_stagnation_asset', title: '{:__("平台滞留资产")}'},
+                {field: 'platform_profit', title: '{:__("平台利润")}'},
+
+            ]]
+        }
+        layui.use(['table', 'admin', 'layer', 'jquery', 'laydate'], function () {
+            var table = layui.table;
+            table.reload('lay-tableList', {
+                where: {
+                    time: date
+                    //,test: '新的 test2'
+                    //,token: '新的 token2'
+                }
+                , page: true
+                , loading: true
+                , text: {
+                    none: '暂无相关数据' //默认：无数据。
+                }
+                , limit: 20
+                , limits: [20, 50, 100, 500, 1000]
+
+                , url: "{:url('statistics/SystemDailyNewspaper/index')}"
+                , cols: data,
+            });
+        })
+    }
+
+    // 手动构建指定日期的平台每日统计（每次构建消耗一次 Clarity 调用额度，每日限 10 次）
+    function buildStatistics() {
+        var date = layui.jquery('#buildDate').val();
+        if (!date) {
+            layui.layer.msg('{:__("请选择构建日期")}');
+            return;
+        }
+        layui.layer.confirm('{:__("确认构建")} ' + date + ' {:__("的每日统计数据？将调用一次 Clarity 接口")}', function (index) {
+            layui.layer.close(index);
+            var loadIndex = layui.layer.load(2);
+            layui.jquery.post("{:url('/statistics/SystemDailyNewspaper/build')}", { date: date }, function (res) {
+                layui.layer.close(loadIndex);
+                if (res.code == 0 || res.code == 200) {
+                    layui.layer.msg('{:__("构建成功")}', { icon: 1 });
+                    layui.table.reload('lay-tableList');
+                } else {
+                    layui.layer.msg(res.msg || '{:__("构建失败")}', { icon: 2 });
+                }
+            }).fail(function () {
+                layui.layer.close(loadIndex);
+                layui.layer.msg('{:__("请求失败")}', { icon: 2 });
+            });
+        });
+    }
+
+</script>

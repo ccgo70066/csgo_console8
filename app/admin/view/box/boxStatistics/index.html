@@ -1,0 +1,188 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('名称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="name" class="layui-input" type="text" placeholder="{:__('名称')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('分类')}</div>
+                        <div class="layui-input-inline">
+                            <select name="category_id">
+                                <option value="">{:__('分类')}</option>
+                                <volist name="categoryArray" id="vo">
+                                    <option value="{$vo.id}">{$vo.name}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('状态')}</div>
+                        <div class="layui-input-inline">
+                            <select name="status">
+                                <option value="999">{:__('状态')}</option>
+                                <option value="1" selected>{:__('正常')}</option>
+                                <option value="0" >{:__('禁用')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+<!--                    <div class="layui-inline">-->
+<!--                        <div class="layui-form-label" style="text-align: left;left: -10px;width: 30px">{:__('箱子类型')}</div>-->
+<!--                        <div class="layui-input-inline">-->
+<!--                            <select name="play_type">-->
+<!--                                <option value="">{:__('全部')}</option>-->
+<!--                                <volist name="openTypeArray" id="item" key="key1">-->
+<!--                                    <option value="{$key1}">{$item}-->
+<!--                                    </option>-->
+<!--                                </volist>-->
+<!--                            </select>-->
+<!--                        </div>-->
+<!--                    </div>-->
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button id="search_btn" class="layui-btn icon-btn buttonSearch" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+
+                    <div class="layui-inline">
+                        <button onclick="export_all()" type="button" class="layui-btn layui-btn-sm layui-btn-export">
+                            <i class="layui-icon layui-icon-export"></i>导出
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+</script>
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    var dataLists;
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        dataLists = [];
+
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/box/BoxStatistics/index')}",
+            page: true,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limit: 20,
+            limits: [20,50,100],
+            even: true,
+            cellMinWidth:150,
+            cols: [[
+                {field:'image', templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.image+'">';
+                    },title:'{:__("封面")}'},
+                {field:'box_name', width:220, title:'{:__("箱子名称")}'},
+                {field:'category_name', title: '{:__("类别")}'},
+                {field:'play_type', title: '{:__("箱子类型")}'},
+                {field:'suggested_price', title:'{:__("市场建议价格")}'},
+                {field:'price', sort: true, title:'{:__("价格")}'},
+                {field:'profit_margin', title:'{:__("玩家利润率")}'},
+                {field:'discount_ratio', title:'{:__("折扣")}'},
+                {field:'discount_price', title:'{:__("折扣价")}'},
+                {field:'open_times', title:'{:__("开箱次数")}'},
+                {field:'sort', title:'{:__("排序")}'},
+                {
+                    field: 'box_status', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['0'] = '禁用';
+                        colsArr['1'] = '启用';
+                        var colorArr = [];
+                        colorArr['0'] = 'red';
+                        colorArr['1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.box_status] + '">' + colsArr[d.box_status] + '</span>';
+                    }, title: '{:__("状态")}'
+                },
+                {field:'open_1day_times', title:'{:__("当日开箱数")}'},
+                {field:'profit_1day', title:'{:__("当日利润")}'},
+                {field:'profit_7day', title:'{:__("近7天利润")}'},
+                {field:'profit_total', title:'{:__("总利润")}'},
+            ]],
+            done: function (res, curr, count) {
+
+                $('.buttonSearch').click(function (){
+                    isTable.config.url = "{:url('/box/BoxStatistics/index')}"
+                })
+                dataLists = res.data;
+            }
+        })
+
+        //导出按钮默认能点击
+        $('#search_btn').attr('value', 0);
+        // 监听第一个按钮的点击事件---搜索
+        $('#search_btn').click(function() {
+            // 禁用按钮--导出后状态还原=不能点
+            $(this).attr('value', 1);
+            var where_type=  layui.$('.layui-form').parent().serialize();
+            $('#search_btn').attr('where_type', where_type);
+        });
+
+    })
+</script>
+
+<script>
+    photoView();
+
+    //导出data
+    function export_all() {
+        // 获取where_type属性的值
+        var whereType = $('#search_btn').attr('where_type');
+        const params = new URLSearchParams(whereType);
+        const arr = [];
+        for (const [key, value] of params) {
+            arr.push({name: key, value: value || ''});
+        }
+        let filteredArr = arr.filter(obj => obj.value !== '');
+        if(dataLists == null || dataLists == undefined || dataLists.length == 0){
+            layui.layer.confirm('暂无导出数据！', {
+                btn: ['确定'],
+                shade: false //不显示遮罩
+            });
+        }else {
+            if(filteredArr.length > 0 && $('#search_btn').val()>0){
+                window.location.href = "{:url('/box/BoxStatistics/export_all')}?" + whereType;
+            } else {
+                layui.layer.confirm('导出前，请先进行数据的查询过滤！', {
+                    btn: ['确定'],
+                    shade: false //不显示遮罩
+                });
+            }
+        }
+    }
+</script>

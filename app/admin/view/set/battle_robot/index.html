@@ -1,0 +1,194 @@
+<include file="/public/header"/>
+<style>
+    .layui-bg-white .layui-input {
+        border: 0px;
+    }
+    .layui-form-item .layui-input-inline {
+        /*width: 220px;*/
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="uid" class="layui-input" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('昵称')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="nickname" class="layui-input" type="text" placeholder="{:__('昵称')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('状态')}</div>
+                        <div class="layui-input-inline">
+                            <select name="status">
+                                <option value="">{:__('状态')}</option>
+                                <option value="1">{:__('正常')}</option>
+                                <option value="0">{:__('封禁')}</option>
+                                <option value="-1">{:__('注销')}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+
+                    <div class="layui-inline">
+                        <button id="search_btn"  class="layui-btn icon-btn btn-s" lay-filter="formSearch" lay-submit >
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button auth-hide="{:$auth->check('/set/BattleRobot/add_user')}" class="layui-btn icon-btn" lay-open=""
+                                data-title="{:__('添加对战机器人')}" data-area="755px, 560px" data-maxmin="true" data-url="{:url('/set/BattleRobot/add_user')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('添加对战机器人')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <!-- // 打开添加页面 -->
+                        <button auth-hide="{:$auth->check('/set/BattleRobot/batch_add_user')}" class="layui-btn icon-btn" lay-open=""
+                                data-title="{:__('批量生成对战机器人')}" data-area="640px, 360px" data-maxmin="true" data-url="{:url('/set/BattleRobot/batch_add_user')}" >
+                            <i class="layui-icon layui-icon-add-1"></i>{:__('批量添加对战机器人')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <button onclick="export_all()" type="button" class="layui-btn layui-btn-sm layui-btn-export">
+                            <i class="layui-icon layui-icon-export"></i>导出
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    <a auth-hide="{:$auth->check('/set/BattleRobot/detail')}" class="layui-table-text" data-title="{:__('详情')}"
+       data-url="{:url('/set/BattleRobot/detail')}?id={{d.id}}" lay-event="edit" data-area="755px,500px">{:__('详情')}</a>
+
+   <div class="layui-divider layui-divider-vertical"></div>
+    <a auth-hide="{:$auth->check('/set/BattleRobot/update')}" class="layui-table-text" data-title="{:__('更新')}"
+           data-url="{:url('/set/BattleRobot/update')}?id={{d.id}}" lay-event="edit" data-area="760px,700px">{:__('更新')}</a>
+</script>
+
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__layui/laydate.js?v={:release()}"></script>
+<script>
+    var dataLists;
+    layui.use(['table', 'admin', 'layer', 'jquery','form','laydate'], function () {
+        var table = layui.table;
+        var admin = layui.admin;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        var form = layui.form;
+        dataLists = [];
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/set/BattleRobot/index')}?id={$user_id}",
+            page: true,
+            limit: 30,
+            loading:true,
+            text: {
+                none: '暂无相关数据' //默认：无数据。
+            },
+            limits: [30,50,100,500],
+            even: true,
+            // cellMinWidth: 200,
+            cols: [[
+                {field: 'id', align: 'center', title: '用户ID',fixed: 'left'},
+                {field: 'nickname', align: 'left', title: '{:__("昵称")}'},
+                {field:'avatar', templet:function(d) {
+                        return '<img class="filesuffix 66buff_photo" src="'+d.avatar+'">';
+                    },title:'{:__("头像")}'},
+                {
+                    field: 'status', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '正常';
+                        colsArr['0'] = '封禁';
+                        colsArr['-1'] = '注销';
+                        var colorArr = [];
+                        colorArr['1'] = 'black';
+                        colorArr['0'] = 'red';
+                        colorArr['-1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.status] + '">' + colsArr[d.status] + '</span>';
+                    },  title: '{:__("状态")}'
+                },
+                {field: 'create_time', align: 'center', width: 200, sort: true,  title: '{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', fixed: 'right', title: '{:__("操作")}'},
+            ]],
+            done: function (res, curr, count) {
+                $('.btn-s').click(function (){
+                    isTable.config.url = "{:url('/set/BattleRobot/index')}"
+                })
+                dataLists = res.data;
+            }
+        })
+
+        //导出按钮默认能点击
+        $('#search_btn').attr('value', 0);
+
+        // 监听第一个按钮的点击事件---搜索
+        $('#search_btn').click(function() {
+            // 禁用按钮--导出后状态还原=不能点
+            $(this).attr('value', 1);
+            var where_type=  layui.$('.layui-form').parent().serialize();
+            $('#search_btn').attr('where_type', where_type);
+        });
+
+        //双击复制
+        table.on('rowDouble(lay-tableList)', function(obj){
+            var data = obj.data;
+            copyText(data.id);
+        });
+    });
+</script>
+<script>
+    photoView();
+
+    //导出data
+    function export_all() {
+        // 获取where_type属性的值
+        var whereType = $('#search_btn').attr('where_type');
+
+        const params = new URLSearchParams(whereType);
+        const arr = [];
+        for (const [key, value] of params) {
+            arr.push({name: key, value: value || ''});
+        }
+        let filteredArr = arr.filter(obj => obj.value !== '');
+        if(dataLists === null || dataLists.length === 0){
+            layui.layer.confirm('暂无导出数据！', {
+                btn: ['确定'],
+                shade: false //不显示遮罩
+            });
+        }else {
+            if(filteredArr.length > 0 && $('#search_btn').val()>0){
+                window.location.href = "{:url('/set/BattleRobot/export_all')}?" + whereType;
+            } else {
+                layui.layer.confirm('导出前，请先进行数据的查询过滤！', {
+                    btn: ['确定'],
+                    shade: false //不显示遮罩
+                });
+            }
+        }
+    }
+</script>

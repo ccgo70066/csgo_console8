@@ -1,0 +1,132 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <?php $lock = (isset($data['id']) && $data['id']) ? ' disabled' : ''; ?>
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"  ><font color="red">* </font>{:__('用户ID')}</label>
+                <div class="layui-input-inline" style="width: 130px!important">
+                    <input class="layui-input" lay-verify="required" name="user_id" id="user_id" placeholder="{:__('点击选择用户')}"
+                           readonly="readonly" autocomplete="off" style="cursor:pointer;background-color:<?php echo $lock ? '#FAFAFA' : '#fff'; ?>;" value="{$data.user_id}" <?php echo $lock; ?>>
+                </div>
+                <?php if (!$lock): ?>
+                <div class="layui-input-inline" style="width: 70px;">
+                    <button type="button" class="layui-btn layui-btn-danger" id="clear_user_id">{:__('清除')}</button>
+                </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"  >{:__('箱子价格区间')}</label>
+                <div class="layui-input-inline" style="width: 90px!important">
+                    <input class="layui-input" name="box_price_min" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" placeholder="{:__('最低价')}"  value="{$data.box_price_min}" >
+                </div>
+                <div class="layui-form-label" style="width: 20px; padding: 9px 0">~</div>
+                <div class="layui-input-inline" style="width: 90px!important">
+                    <input class="layui-input" name="box_price_max" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" placeholder="{:__('最高价')}"  value="{$data.box_price_max}" >
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"  >{:__('箱子额度')}</label>
+                <div class="layui-input-inline" >
+                    <input class="layui-input" lay-verify="quotaMax" data-title="{:__('箱子额度')}" name="box_limit" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" placeholder="0.00"  value="{$data.box_limit}" <?php echo $lock; ?>>
+                </div>
+            </div>
+            <div class="layui-form-item" >
+                <label class="layui-form-label"  >{:__('升级额度')}</label>
+                <div class="layui-input-inline" >
+                    <input class="layui-input" lay-verify="quotaMax" data-title="{:__('升级额度')}" name="upgrade_limit" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" placeholder="0.00"  value="{$data.upgrade_limit}" <?php echo $lock; ?>>
+                </div>
+            </div>
+
+            <gt name="$data.id" value="0">
+                <div class="layui-form-item" >
+                    <label class="layui-form-label"  >{:__('箱子剩余额度')}</label>
+                    <div class="layui-input-inline" style="width: 188px!important">
+                        <input class="layui-input" name="box_quota" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" placeholder="0.00"  value="{$data.box_quota}" <?php echo $lock; ?>>
+                    </div>
+                </div>
+                <div class="layui-form-item" >
+                    <label class="layui-form-label"  >{:__('升级剩余额度')}</label>
+                    <div class="layui-input-inline" style="width: 188px!important">
+                        <input class="layui-input" name="upgrade_quota" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" placeholder="0.00"  value="{$data.upgrade_quota}" <?php echo $lock; ?>>
+                    </div>
+                </div>
+            </gt>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <volist name="statusList" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"<?php echo $lock ? ' disabled ' : ' '; ?>
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+<script>
+    layui.use(['form', 'layer', 'jquery'], function () {
+        var form = layui.form;
+        var $ = layui.jquery;
+
+        // 额度上限拦截: 新增页只提交两个额度字段(剩余额度由后端默认取额度), 置灰字段不校, 避免存量超额记录无法保存
+        var quotaMax = <?php echo \app\common\model\user\UserDemo::QUOTA_MAX; ?>;
+        form.verify({
+            quotaMax: function (value, item) {
+                if (!$(item).prop('disabled') && value !== '' && Number(value) > quotaMax) {
+                    return $(item).attr('data-title') + '不能大于' + quotaMax;
+                }
+            }
+        });
+        $('#clear_user_id').on('click', function () {
+            $('#user_id').val('');
+        });
+        $('#user_id').on('click', function () {
+            var uid = $(this).val() || 0;
+            // 注册回调到顶层窗口，供选择用户弹窗回填数据
+            top.__payDiscountUserSelected = function (row) {
+                $('#user_id').val(row.user_id);
+            };
+            // 使用 top.layer 打开，使选择用户弹窗与当前新增/编辑弹窗处于同一层级
+            top.layer.open({
+                type: 2,
+                title: '{:__("选择用户")}',
+                area: ['1000px', '640px'],
+                maxmin: true,
+                shadeClose: false,
+                content: "{:url('/ajax/select_user')}?user_id=" + uid,
+                end: function () {
+                    try {
+                        delete top.__payDiscountUserSelected;
+                    } catch (e) {
+                        top.__payDiscountUserSelected = null;
+                    }
+                }
+            });
+        });
+    });
+</script>

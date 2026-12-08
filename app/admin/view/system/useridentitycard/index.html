@@ -1,0 +1,207 @@
+<include file="/public/header"/>
+<!---->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+                <!-- // 自定义搜索参数 -->
+                <div class="layui-form-item">
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('用户ID')}</div>
+                        <div class="layui-input-inline ">
+                            <input name="uid" class="layui-input" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                            <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('审核状态')}</div>
+                            <div class="layui-input-inline ">
+                                <select name="status">
+                                    <option value="">{:__('全部')}</option>
+                                    <option value="2">{:__('通过')}</option>
+                                    <option value="1">{:__('待审核')}</option>
+                                    <option value="3">{:__('不通过')}</option>
+                                </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <!-- // 默认搜索 -->
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit><i
+                                class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+
+
+                        <!--formBegin-->
+                        <!--formEnd-->
+                    </div>
+
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btnr" lay-batch="" data-table="lay-tableList"
+                                data-url="{:url('/system/UserIdentityCard/through')}">
+                            <i class="layui-icon layui-icon-auz"></i>{:__('批量通过')}
+                        </button>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btnr" lay-batch="" data-table="lay-tableList"
+                                data-url="{:url('/system/UserIdentityCard/nothrough')}">
+                            <i class="layui-icon layui-icon-auz"></i>{:__('批量不通过')}
+                        </button>
+                    </div>
+
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btnr" lay-batch="" data-table="lay-tableList"
+                                data-url="{:url('/system/UserIdentityCard/del')}">
+                            <i class="layui-icon layui-icon-auz"></i>{:__('批量删除')}
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+<!-- // 列表状态栏 -->
+<script type="text/html" id="columnStatus">
+    <input type="checkbox" lay-filter="switchStatus" data-url="{:url('/system/UserIdentityCard/status')}" value="{{d.id}}"
+           lay-skin="switch" {{d.status==1?'checked':''}}/>
+</script>
+
+<!-- // 列表工具栏 -->
+<script type="text/html" id="tableBar">
+    {{# if(d.status ==1) { }}
+
+
+    <a auth-hide="{:$auth->check('/system/UserIdentityCard/through')}" class="layui-table-text" data-confirm="确定要通过吗？"
+       lay-ajax data-table="lay-tableList"
+       data-url="{:url('/system/UserIdentityCard/through')}?id[]={{d.id}}&status=2">{:__('通过')}</a>
+
+    <a auth-hide="{:$auth->check('/system/UserIdentityCard/through')}" class="layui-table-text"
+       data-confirm="确定要不通过吗？" lay-ajax data-table="lay-tableList"
+       data-url="{:url('/system/UserIdentityCard/through')}?id[]={{d.id}}&status=3">{:__('不通过')}</a>
+
+
+    {{# } }}
+    <!--formEnd-->
+
+    <a class="layui-table-text" data-url="{:url('/system/UserIdentityCard/through')}?id[]={{d.id}}"
+       lay-event="del">{:__('删除')}</a>
+    <div class="layui-divider layui-divider-vertical"></div>
+
+</script>
+
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['admin', 'table'], function () {
+
+        var admin = layui.admin;
+        var table = layui.table;
+
+        /*
+         * 初始化表格
+        */
+        var isTable = table.render({
+            elem: "#lay-tableList"
+            , url: "{:url('/system/UserIdentityCard/index')}"
+
+            , defaultToolbar: []
+            , cellMinWidth: 80
+            , page: true
+            , loading: true
+            , text: {
+                none: '暂无相关数据' //默认：无数据。
+            }
+            , limit: 20
+            , limits: [20, 50, 100, 500, 1000]
+            , cols: [[
+                {type: 'checkbox'},
+                {
+                    field: 'user_id', align: 'center', width: 120, title: '用户ID', templet: function (d) {
+                        return '<span data-value="' + d.user_id + '" onDblClick="getSpanId(this)">' + d.user_id + '</span>';
+                    }
+                },
+                {field: 'nickname', title: '{:__("昵称")}'},
+                {field: 'number', width: 200,title: '{:__("身份证号")}'},
+                {field: 'real_name', width: 100,title: '{:__("姓名")}'},
+                // {field:'img_url',templet:function(d) {
+                //         return '<a href="'+d.img_url+'" target="_blank" ><img class="filesuffix" src="'+d.img_url+'"></a>';
+                //     },title:'{:__("新头像")}'},
+                {
+                    field: 'front', templet: function (d) {
+                        return '<img class="filesuffix 1v1_photo" src="' + d.front + '">';
+                    }, title: '{:__("身份证正面")}'
+                },
+                {
+                    field: 'back', templet: function (d) {
+                        return '<img class="filesuffix 1v1_photo" src="' + d.back + '">';
+                    }, title: '{:__("身份证反面")}'
+                },
+                {
+                    field: 'u_type',width: 120, templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '用户';
+                        colsArr['2'] = '主播';
+
+                        return colsArr[d.u_type];
+                    }, title: '{:__("用户类型")}'
+                },
+                {
+                    field: 'status', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '待审核';
+                        colsArr['2'] = '通过';
+                        colsArr['3'] = '不通过';
+                        return colsArr[d.status];
+                    }, title: '{:__("状态")}'
+                },
+                {field: 'audit_name', title: '{:__("审核人")}'},
+                {field: 'audit_time', width: 180, title: '{:__("审核时间")}'},
+
+                {field: 'create_time', width: 180, title: '{:__("创建时间")}'},
+                {align: 'center', toolbar: '#tableBar', width: 180, fixed: 'right', title: '{:__("操作")}'},
+            ]]
+        })
+
+
+    })
+
+    function getSpanId(obj) {
+        let data = $(obj).attr('data-value');
+        copyText(data);
+    }
+
+    $(function () {
+        $('body').on('click', '.1v1_photo', function (e, value, row, index) {
+            var Layer = layui.layer;
+            var data = [];
+            arr = $(this).parent().find("img");
+            $.each(arr, function (index, value) {
+                url = value.src;
+
+                data.push({
+                    src: url,
+                    thumb: url
+                });
+            });
+            Layer.photos({
+                photos: {
+                    "start": $(this).index(),
+                    "data": data
+                },
+                shadeClose: true,
+                closeBtn: 2,
+                anim: 10 //0-6的选择，指定弹出图片动画类型，默认随机（请注意，3.0之前的版本用shift参数）
+            });
+        })
+
+
+    })
+</script>

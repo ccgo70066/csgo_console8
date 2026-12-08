@@ -1,0 +1,86 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label" style="width: 66px">{:__('昵称')}</label>
+                <div class="layui-input-inline">
+                    <input value="{$data['nickname']}" name="nickname" placeholder="{:__('请输入昵称')}" type="text" class="layui-input"/>
+                </div>
+
+                <label class="layui-form-label" style="width: 66px"><font color="red">* </font>{:__('类型')}</label>
+                <div class="layui-input-inline">
+                    <select name="type">
+                        <volist name="userTypes" id="item" key="key1">
+                            <option value="{$key1}">{$item}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 66px"><font color="red">* </font>{:__('steamID')}</label>
+                <div class="layui-input-inline">
+                    <input value="{$data['mobile']}" name="mobile" placeholder="{:__('请输入steamID')}" type="text" class="layui-input" lay-verify="required"/>
+                </div>
+                <label class="layui-form-label" style="width: 66px"><font color="red">* </font>{:__('密码')}</label>
+                <div class="layui-input-inline">
+                    <input value="{$data['password']}" name="password" placeholder="{:__('请输入密码')}" type="text" class="layui-input"  lay-verify="required" />
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"  style="width: 66px">头像</label>
+                <div class="layui-input-block" style="margin: 0">
+                    <input style="width: 200px;" readonly="readonly" type="text" name="avatar" value="{$data['avatar']}"
+                           class="layui-input layui-input-upload avatar">
+                    <button type="button" class="layui-btn" upload-dir="user" lay-upload="avatar" data-type="images"
+                            data-accept="avatar" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+                    <div class="layui-upload-drag layui-uplpad-image mt10" style="margin-left: 96px">
+                        <div class="
+                        <if ($data['avatar']) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg avatar" src="{:cdnurl($data['avatar'])}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+
+<script>
+    layui.use(['table', 'admin', 'layer', 'jquery'], function () {
+        var $ = layui.$,
+            form = layui.form;
+        var laydate = layui.laydate;
+        //常规用法
+        laydate.render({
+            elem: '#birthday'
+        });
+    });
+</script>

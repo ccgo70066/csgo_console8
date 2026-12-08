@@ -1,0 +1,64 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<!---->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<style>
+   .layui-input-inline input{
+      width:466px
+   }
+   .layui-form-label{
+      width:100px
+   }
+</style>
+<div class="layui-fluid">
+   <form class="layui-fluid layui-bg-white" >
+
+      <div class="layui-form layui-form-fixed">
+         <gt name="$data.id" value="0">
+            <input type="text" name="id" value="{$data.id}" hidden="">
+            <else/>
+            <input type="text" name="id" value="" hidden="">
+         </gt>
+         <div class="layui-form-item">
+            <label class="layui-form-label">{:__('用户ID')}</label>
+            <div class="layui-input-inline">
+               <input name="user_id" value="{$data['user_id']}" readonly type="text" class="layui-input"  />
+            </div>
+         </div>
+         <div class="layui-form-item">
+            <label class="layui-form-label">{:__('系统订单号')}</label>
+            <div class="layui-input-inline">
+               <input name="order_no" value="{$data['order_no']}" readonly type="text" class="layui-input"  />
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label">{:__('订单金额')}</label>
+            <div class="layui-input-inline">
+               <input name="card_price" value="{$data['amount']}" readonly type="text" class="layui-input"  />
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label">{:__('实付金额')}</label>
+            <div class="layui-input-inline">
+               <input name="amount" value="{$data['amount']}" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" type="text" class="layui-input"  />
+            </div>
+         </div>
+
+         <div class="layui-form-item">
+            <label class="layui-form-label">{:__('第三方订单号')}</label>
+            <div class="layui-input-inline">
+               <input name="trade_no" value="{$data['trade_no']}" placeholder="补单系统不会核对第三方支付、请自行核对" type="text" class="layui-input"  />
+            </div>
+         </div>
+
+
+         <div class="layui-footer layui-form-item layui-center">
+            <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+            <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+         </div>
+   </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

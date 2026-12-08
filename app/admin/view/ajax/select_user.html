@@ -1,0 +1,160 @@
+<include file="/public/header"/>
+<!--Developer-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- // 默认操作按钮 -->
+        <div class="layui-card-header layadmin-card-header-auto ">
+            <div class="layui-form">
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('用户ID')}</div>
+                        <div class="layui-input-inline">
+                            <input name="user_id" class="layui-input" type="text" placeholder="{:__('用户ID')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('用户名')}</div>
+                        <div class="layui-input-inline">
+                            <input name="nickname" class="layui-input" type="text" placeholder="{:__('用户名')}"/>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline">
+                        <div class="layui-form-label" style="text-align: left;left: -10px;">{:__('分类')}</div>
+                        <div class="layui-input-inline">
+                            <select name="type">
+                                <option value="">{:__('类别')}</option>
+                                <volist name="typeArray" id="item" key="key1">
+                                    <option value="{$key1}">{$item}</option>
+                                </volist>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="formSearch" lay-submit>
+                            <i class="layui-icon layui-icon-search"></i>{:__('搜索')}
+                        </button>
+                    </div>
+                    <button class="layui-btn icon-btn" type="button" onclick="confirmSelect()">
+                        <i class="layui-icon layui-icon-ok"></i>{:__('确定选择')}
+                    </button>
+                </div>
+                <input type="hidden" value="{$user_id}" id="currentUserId"/>
+            </div>
+        </div>
+
+        <!-- // 创建数据实例 -->
+        <table id="lay-tableList" lay-filter="lay-tableList"></table>
+    </div>
+</div>
+
+
+<include file="/public/footer"/>
+<script src="__STATICADMIN__js/function.js?v={:release()}"></script>
+<script>
+    layui.use(['table', 'layer', 'jquery', 'form'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var form  = layui.form;
+        var $     = layui.jquery;
+
+        /*
+         * 初始化表格
+        */
+        table.render({
+            elem: "#lay-tableList",
+            url: "{:url('/ajax/select_user')}",
+            page: true,
+            loading: true,
+            text: {
+                none: '暂无相关数据'
+            },
+            limit: 10,
+            limits: [10, 20, 50, 100],
+            even: true,
+            cellMinWidth: 100,
+            cols: [[
+                {type: 'radio', fixed: 'left'},
+                {field: 'user_id', title: '{:__("用户ID")}'},
+                {field: 'nickname', title: '{:__("用户名")}'},
+                {field: 'avatar', width: 80, templet: function (d) {
+                        return '<img class="filesuffix 66buff_photo" src="' + d.avatar + '">';
+                    }, title: '{:__("头像")}'},
+                {field: 'type', templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '用户';
+                        colsArr['2'] = '主播';
+                        colsArr['3'] = 'robot';
+                        var colorArr = [];
+                        colorArr['1'] = '';
+                        colorArr['2'] = 'blue';
+                        colorArr['3'] = 'red';
+                        return '<span style="color:' + colorArr[d.type] + '">' + colsArr[d.type] + '</span>';
+                    }, title: '{:__("类型")}'},
+                {field: 'total_recharge', align: 'center', width: 90, title: '{:__("累计充值")}'},
+                {field: 'amount', align: 'center', width: 90, title: '{:__("Ⓖ币余额")}'},
+                {
+                    field: 'is_online', align: 'center', width: 90, templet: function (d) {
+                        var colsArr = [];
+                        colsArr['1'] = '在线';
+                        colsArr['0'] = '离线';
+                        var colorArr = [];
+                        colorArr['0'] = 'red';
+                        colorArr['1'] = 'blue';
+                        return '<span style="color:' + colorArr[d.is_online] + '">' + colsArr[d.is_online] + '</span>';
+                    }, title: '{:__("是否在线")}'
+                },
+                {field: 'join_time', align: 'center', width: 160, sort: true, title: '{:__("注册时间")}'},
+                {field: 'login_time', align: 'center', width: 160, sort: true, title: '{:__("登录时间")}'},
+            ]]
+        });
+
+        // 双击行直接选中并回填
+        table.on('rowDouble(lay-tableList)', function (obj) {
+            applySelect(obj.data);
+        });
+
+        // 搜索
+        form.on('submit(formSearch)', function (data) {
+            table.reload('lay-tableList', {where: data.field, page: {curr: 1}});
+            return false;
+        });
+    });
+
+    function confirmSelect() {
+        var checkStatus = layui.table.checkStatus('lay-tableList');
+        var data = checkStatus.data;
+        if (!data || data.length === 0) {
+            layui.layer.msg('请选择一个用户', {icon: 2, time: 2000});
+            return;
+        }
+        applySelect(data[0]);
+    }
+
+    function applySelect(row) {
+        try {
+            // 通过顶层窗口注册的回调回填到新增/编辑表单
+            if (typeof top.__payDiscountUserSelected === 'function') {
+                top.__payDiscountUserSelected(row);
+            } else if (parent && parent !== window && parent.layui && parent.layui.$) {
+                // 兜底：非 top.layer 打开时，直接写入 parent
+                parent.layui.$('input[name="user_id"]').val(row.user_id);
+            }
+            // 关闭当前弹窗（弹窗挂在 top 层级）
+            var idx = top.layer.getFrameIndex(window.name);
+            top.layer.close(idx);
+        } catch (e) {
+            layui.layer.msg('回填失败：' + e.message, {icon: 2});
+        }
+    }
+</script>
+
+<script>
+    photoView();
+</script>

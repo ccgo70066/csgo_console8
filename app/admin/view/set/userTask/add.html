@@ -1,0 +1,148 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>任务名称</label>
+                <div class="layui-input-inline" >
+                    <input class="layui-input" lay-verify="required"  name="name" placeholder=""  value="{$data.name}" >
+                </div>
+                <label class="layui-form-label">任务类型</label>
+                <div class="layui-input-inline">
+                    <select name="module" lay-search="" id="module" lay-filter="select1">
+                        <volist name="ModuleMap" id="vo" key="i">
+                            <option value="{$i}"
+                            <if (isset($data[
+                            'module']) && $data['module']) >
+                            <in name="$i" value="$data.module">selected</in>
+                            </if>
+                            >{$vo}</option>
+                        </volist>
+                    </select>
+                </div>
+            </div>
+
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">跳转</label>
+                <div class="layui-input-inline">
+                    <select name="action" lay-search="" id="action" lay-filter="select1">
+                        <volist name="JumpActionList" id="vo">
+                            <option value="{$vo.action}"
+                            <if (isset($data[
+                            'id']) && $data['id']) >
+                            <in name="$vo.action" value="$data.action">selected</in>
+                            </if>
+                            >{$vo.name}</option>
+                        </volist>
+                    </select>
+                </div>
+                <label class="layui-form-label"><font color="red">* </font>完成目标</label>
+                <div class="layui-input-inline" >
+                    <input class="layui-input" lay-verify="required" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" name="target" placeholder=""  value="{$data.target}" >
+                </div>
+            </div>
+            <div class="layui-form-item" id="action_url_div">
+                <label class="layui-form-label">动作地址</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" lay-verify=”url” id="action_url" name="action_url" placeholder="请输入"
+                           lay-verify="" value="{$data.action_url}">
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>说明</label>
+                <div class="layui-input-block">
+                    <input class="layui-input" lay-verify="required" style="width: 90%" name="explain" placeholder=""  value="{$data.explain}" >
+                </div>
+            </div>
+            <div class="layui-form-item" id="timeDiv">
+                <label class="layui-form-label"><font color="red">* </font>开始日期</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" lay-verify="required" name="start_time" id="startTime" placeholder="" value="{$data.start_time}" />
+                </div>
+
+                <label class="layui-form-label"><font color="red">* </font>结束日期</label>
+                <div class="layui-input-inline">
+                    <input class="layui-input" lay-verify="required" name="end_time" id="endTime" placeholder="" value="{$data.end_time}" />
+                </div>
+            </div>
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>奖励JKB</label>
+                <div class="layui-input-inline"><input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" class="layui-input" name="reward_amount" placeholder="请输入" lay-verify="required" value="{$data.reward_amount}"></div>
+                <label class="layui-form-label"><font color="red">* </font>排序</label>
+                <div class="layui-input-inline"><input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="sort" placeholder="请输入" lay-verify="required" value="{$data.sort|default=100}"></div>
+
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <volist name="statusList" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />
+<script>
+
+    layui.use(['table', 'admin', 'layer', 'jquery', 'form'], function () {
+        var layer = layui.layer,
+            $ = layui.jquery,
+            form = layui.form;
+        show_config_value_div($("#action").val());
+        //时间控件修改-日期选择组件
+        var laydate = layui.laydate;
+        laydate.render({
+            elem: '#startTime',
+            format: 'yyyy-MM-dd',
+            type: 'date',
+        });
+        laydate.render({
+            elem: '#endTime',
+            format: 'yyyy-MM-dd',
+            type: 'date',
+        });
+
+        form.on('select(select1)', function (data) {
+            console.log(123);
+            show_config_value_div($("#action").val());
+        });
+
+        function show_config_value_div(action) {
+
+            <volist name="JumpActionList" id="vo">
+                if (action == '{$vo.action}') {
+                if ("{$vo.actionUrl}" == 0) {
+                $('#action_url_div').hide();
+                return;
+            }
+                $('#action_url_div').show();
+                $('#action_url').attr('placeholder', "{$vo.input_text}");
+
+            }
+            </volist>
+        };
+    });
+</script>

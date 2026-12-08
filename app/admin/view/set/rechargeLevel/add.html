@@ -1,0 +1,119 @@
+<include file="/public/header" />
+<!-- // 重定位style -->
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css" />
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form" >
+
+        <div class="layui-fluid layui-bg-white">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+
+<!--            <div class="layui-form-item" >-->
+<!--                <label class="layui-form-label"><font color="red">* </font>名称</label>-->
+<!--                <div class="layui-input-inline" style="width: 188px!important">-->
+<!--                    <input class="layui-input" lay-verify="required"  name="name" placeholder=""  value="{$data.name}" >-->
+<!--                </div>-->
+<!--            </div>-->
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>icon</label>
+                <div class="layui-input-block">
+                    <input lay-verify="required" readonly="readonly" style="display: none;" type="text" name="icon" value="{$data.icon}" class="layui-input layui-input-upload icon" >
+                    <button type="button" class="layui-btn" upload-dir="system" lay-upload="icon" data-type="images" data-accept="images" data-size="102400">
+                        <i class="layui-icon layui-icon-upload"></i> 上传
+                    </button>
+                    <div class="clear"></div>
+                    <div class="layui-upload-drag layui-uplpad-image mt10">
+                        <div class="
+                        <if ($data.icon) ==false>
+                        layui-hide
+                        </if>">
+                            <hr>
+                            <img class="layui-upload-dragimg icon" src="{:cdnurl($data.icon)}" alt="上传成功后渲染">
+                            <span class="layui-badge layui-upload-clear">删除</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>设置等级</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <input class="layui-input" lay-verify="required" onkeyup="value=value.replace(/[^\d]/g,'')" name="level" placeholder=""  value="{$data.level}" >
+                </div>
+
+                <label class="layui-form-label" style="width: 120px!important"><font color="red">* </font>所需经验值
+                    <span class="tooltip">
+                        <span class="tooltiptext">, 充值1$=1经验值</span>
+                </span>
+                </label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <input class="layui-input" lay-verify="required" onkeyup="value=value.replace(/[^\d]/g,'')" name="accumulate_num" placeholder=""  value="{$data.accumulate_num|default=0}" >
+                </div>
+            </div>
+            <div class="layui-form-item" >
+                <label class="layui-form-label"><font color="red">* </font>每日经验衰减</label>
+                <div class="layui-input-inline" style="width: 188px!important">
+                    <input class="layui-input" lay-verify="required" onkeyup="value=value.replace(/[^\d]/g,'')" name="decr" placeholder=""  value="{$data.decr}" >
+                </div>
+                <label class="layui-form-label" style="width: 120px!important"><font color="red">* </font>排序</label>
+                <div class="layui-input-inline"><input onkeyup="value=value.replace(/[^\d]/g,'')" class="layui-input" name="sort" placeholder="请输入" lay-verify="required" value="{$data.sort}"></div>
+
+            </div>
+
+<!--            <div class="layui-form-item">-->
+<!--                <label class="layui-form-label"><font color="red">* </font>赠送比例</label>-->
+<!--                <div class="layui-input-inline"><input onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" class="layui-input" name="give_ratio" placeholder="请输入" lay-verify="required" value="{$data.give_ratio}"></div>-->
+<!--            </div>-->
+
+<!--            <div class="layui-form-item" >-->
+<!--                <label class="layui-form-label"><font color="red">* </font>头像框图</label>-->
+<!--                <div class="layui-input-block">-->
+<!--                    <input lay-verify="required" readonly="readonly" type="text" name="adornment" value="{$data.adornment}" class="layui-input layui-input-upload adornment" >-->
+<!--                    <button type="button" class="layui-btn" upload-dir="system" lay-upload="adornment" data-type="images" data-accept="images" data-size="102400">-->
+<!--                        <i class="layui-icon layui-icon-upload"></i> 上传-->
+<!--                    </button>-->
+<!--                    <div class="clear"></div>-->
+
+<!--                    <div class="layui-upload-drag layui-uplpad-image mt10">-->
+<!--                        <div class="-->
+<!--                        <if ($data.adornment) ==false>-->
+<!--                        layui-hide-->
+<!--                        </if>">-->
+<!--                            <hr>-->
+<!--                            <img class="layui-upload-dragimg adornment" src="{:cdnurl($data.adornment)}" alt="上传成功后渲染">-->
+<!--                            <span class="layui-badge layui-upload-clear">删除</span>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                </div>-->
+<!--            </div>-->
+
+            <div class="layui-form-item">
+
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <volist name="statusList" id="vo">
+                        <input type="radio" name="status" value="{$vo.value}" title="{$vo.title}"
+                        <if (isset($data['id']) && $data['id']) >
+                        <eq name="$vo.value" value="$data.status">checked</eq>
+                        <else/>
+                        <eq name="$vo.checked" value="true">checked</eq>
+                        </if>
+                        >
+                    </volist>
+                </div>
+            </div>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" lay-filter="submitIframe" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static" />
+<include file="/public/footer" />

@@ -1,0 +1,155 @@
+<include file="/public/header"/>
+<link href="__STATICADMIN__css/content.css" rel="stylesheet" type="text/css"/>
+<div class="layui-fluid layui-bg-white">
+    <form class="layui-form">
+        <div class="layui-fluid layui-form-fixed">
+            <gt name="$data.id" value="0">
+                <input type="text" name="id" value="{$data.id}" hidden="">
+                <else/>
+                <input type="text" name="id" value="" hidden="">
+            </gt>
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 85px;">{:__('头像')}</label>
+                <div class="layui-input-inline">
+                    <img class="filesuffix" src="{:cdnurl($data['avatar'])}" style="width: 100px;height: 100px;margin-bottom:10px;">
+                </div>
+                <label class="layui-form-label" style="width: 85px;">{:__('头像重置')}</label>
+                <div class="layui-input-inline">
+                    <input type="radio" name="reset" value="1" title="是">
+                    <input type="radio" name="reset" value="0" title="否" checked="">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 85px;"><font color="red">* </font>用户类型</label>
+                <div class="layui-input-inline">
+                    <select name="type" lay-filter="typeSelect">
+                        <option value="1" <eq name="$data.type" value="1">selected</eq>>用户</option>
+                        <option value="2" <eq name="$data.type" value="2">selected</eq>>主播</option>
+                    </select>
+                </div>
+                <label class="layui-form-label" style="width: 85px;">{:__('昵称')}</label>
+                <div class="layui-input-inline">
+                    <input  placeholder="{:__('昵称长度不能超过30个字符!')}" name="nickname" oninput="this.value = this.value.replace(/^\s+|\s+$/g,'')" lay-verify="required" value="{$data['nickname']}" type="text" class="layui-input"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 85px;">{:__('交易链接')}</label>
+                <div class="layui-input-inline" style="width: 505px!important">
+                    <input name="transaction_url" value="{$business['transaction_url']}" type="text" class="layui-input"/>
+                </div>
+            </div>
+
+
+            <fieldset class="layui-elem-field layui-elem-quote">
+                <legend>用户权限</legend>
+                <div class="layui-field-box">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label" style="width: 85px;">{:__('开箱功能')}</label>
+                        <div class="layui-input-inline">
+                            <input type="radio" name="base_box_power" value="1" title="是" <eq name="$business['base_box_power']" value="1">checked</eq>>
+                            <input type="radio" name="base_box_power" value="0" title="否" <eq name="$business['base_box_power']" value="0">checked</eq>>
+                        </div>
+                        <label class="layui-form-label" style="width: 85px;">{:__('ROLL房功能')}</label>
+                        <div class="layui-input-inline">
+                            <input type="radio" name="roll_power" value="1" title="是" <eq name="$business['roll_power']" value="1">checked</eq>>
+                            <input type="radio" name="roll_power" value="0" title="否" <eq name="$business['roll_power']" value="0">checked</eq>>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label" style="width: 85px;">{:__('对战功能')}</label>
+                        <div class="layui-input-inline">
+                            <input type="radio" name="battle_power" value="1" title="是" <eq name="$business['battle_power']" value="1">checked</eq>>
+                            <input type="radio" name="battle_power" value="0" title="否" <eq name="$business['battle_power']" value="0">checked</eq>>
+                        </div>
+                        <label class="layui-form-label" style="width: 85px;">{:__('充值功能')}</label>
+                        <div class="layui-input-inline">
+                            <input type="radio" name="recharge_power" value="1" title="是" <eq name="$business['recharge_power']" value="1">checked</eq>>
+                            <input type="radio" name="recharge_power" value="0" title="否" <eq name="$business['recharge_power']" value="0">checked</eq>>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label" style="width: 85px;">{:__('取回功能')}</label>
+                        <div class="layui-input-inline">
+                            <input type="radio" name="recovery_power" value="1" title="是" <eq name="$business['recovery_power']" value="1">checked</eq>>
+                            <input type="radio" name="recovery_power" value="0" title="否" <eq name="$business['recovery_power']" value="0">checked</eq>>
+                        </div>
+
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="layui-footer layui-form-item layui-center">
+                <button class="layui-btn layui-btn-primary" type="button" sa-event="closeDialog">{:__('取消')}</button>
+                <button class="layui-btn" type="button" id="update_user_submit_btn" lay-filter="updateUserSubmit" lay-submit>{:__('提交')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<include file="/public/static"/>
+<include file="/public/footer"/>
+<script>  //日期时间选择器
+layui.use(['table', 'admin', 'layer', 'form', 'jquery'], function () {
+    var $ = layui.$,
+        form = layui.form,
+        layer = layui.layer,
+        admin = layui.admin;
+
+    var laydate = layui.laydate;
+
+    // 当前用户是否存在上级：转为主播时不做限制，但存在上级需弹窗二次确认是否清除上下级关系
+    var hasParent = {:json_encode((bool)$hasParent)};
+    // 用户数据库中的原始类型，用于判断是否为「用户转为主播」
+    var originalType = {$data.type};
+
+    var doSubmit = function (field, $btn) {
+        var _url = _global_.app + '/' + _global_.controller + '/' + _global_.action;
+        $btn.attr('disabled', true);
+        $.post(_url, field, function (res) {
+            if (res.code === 200) {
+                top.layer.msg(res.msg);
+                admin.event.closeDialog($btn);
+                try {
+                    parent.layui.table.reloadData('lay-tableList');
+                } catch (e) {
+                    // 非表格页打开时忽略
+                }
+            } else {
+                $btn.attr('disabled', false);
+                top.layer.error(res.msg);
+            }
+        }, 'json').fail(function () {
+            $btn.attr('disabled', false);
+            top.layer.error('请求失败，请稍后重试！');
+        });
+    };
+
+    // 用户类型由用户切为主播时，页面上直接将取回功能置为否
+    form.on('select(typeSelect)', function (data) {
+        if (originalType == 1 && data.value == 2) {
+            $('input[name="recovery_power"][value="0"]').prop('checked', true);
+            form.render('radio');
+        }
+    });
+
+    form.on('submit(updateUserSubmit)', function (data) {
+        var field = data.field;
+        var $btn = $('#update_user_submit_btn');
+        // 转为主播且存在上级时，先弹窗提示会清除上下级关系，确认后才提交
+        if (field.type == 2 && hasParent && field.confirm_clear_parent != 1) {
+            layer.confirm('{:__("该用户存在上级，转为主播将清除上下级关系，是否继续？")}', {
+                title: '{:__("提示")}',
+                btn: ['{:__("确定")}', '{:__("取消")}'],
+                icon: 0
+            }, function (index) {
+                layer.close(index);
+                field.confirm_clear_parent = 1;
+                doSubmit(field, $btn);
+            });
+            return false;
+        }
+        doSubmit(field, $btn);
+        return false;
+    });
+});
+</script>
